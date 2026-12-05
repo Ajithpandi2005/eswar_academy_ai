@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { Eye, EyeOff, Lock, ArrowLeft, KeyRound } from 'lucide-react';
+import {
+  ArrowLeft,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Lock,
+  ShieldCheck,
+  User,
+} from 'lucide-react';
 import { api, setAdminToken } from '../services/api.js';
 
 export default function AdminLogin({ onSuccess, onBackToSite }) {
@@ -9,7 +17,9 @@ export default function AdminLogin({ onSuccess, onBackToSite }) {
   const [showPassword, setShowPassword] = useState(false);
 
   const [recoveryKey, setRecoveryKey] = useState('');
+  const [showRecoveryKey, setShowRecoveryKey] = useState(false);
   const [newPassword, setNewPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState('');
 
   const [loading, setLoading] = useState(false);
@@ -22,7 +32,7 @@ export default function AdminLogin({ onSuccess, onBackToSite }) {
     setSuccessMsg('');
     setLoading(true);
     try {
-      const data = await api.loginAdmin({ username, password });
+      const data = await api.loginAdmin({ username: username.trim(), password });
       setAdminToken(data.token);
       onSuccess(data.admin);
     } catch (err) {
@@ -45,8 +55,8 @@ export default function AdminLogin({ onSuccess, onBackToSite }) {
     setLoading(true);
     try {
       const res = await api.resetAdminPassword({
-        username: username || 'admin',
-        recoveryKey,
+        username: (username || 'admin').trim(),
+        recoveryKey: recoveryKey.trim(),
         newPassword,
       });
       setSuccessMsg(res.message);
@@ -63,248 +73,304 @@ export default function AdminLogin({ onSuccess, onBackToSite }) {
   }
 
   return (
-    <div
-      style={{
-        minBlockSize: '100dvh',
-        display: 'grid',
-        placeItems: 'center',
-        padding: '1.5rem',
-        background: 'linear-gradient(135deg, #0b1628 0%, #162a45 55%, #1d3629 100%)',
-      }}
-    >
-      <div className="form-card" style={{ inlineSize: 'min(460px, 100%)', padding: '1.75rem' }}>
-        <button
-          type="button"
-          className="btn btn-outline btn-sm"
-          onClick={onBackToSite}
-          style={{ marginBlockEnd: '1rem' }}
-        >
-          <ArrowLeft size={15} aria-hidden="true" />
-          <span>Back to Public Website</span>
-        </button>
+    <main className="admin-login-page">
+      <div className="admin-login-shell">
+        <div className="admin-login-topbar">
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm admin-back-btn"
+            onClick={onBackToSite}
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span>Back to Public Website</span>
+          </button>
 
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.85rem',
-            marginBlockEnd: '0.9rem',
-          }}
-        >
-          <img
-            src="/eswar-logo.png"
-            alt="Eswar Army Academy Logo"
-            width="58"
-            height="58"
-            className="academy-logo"
-            style={{ inlineSize: '58px', blockSize: '58px' }}
-          />
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-              {mode === 'login' ? (
-                <Lock size={18} color="var(--navy)" aria-hidden="true" />
-              ) : (
-                <KeyRound size={18} color="var(--crimson)" aria-hidden="true" />
-              )}
-              <h1 style={{ margin: 0, fontSize: '1.35rem', color: 'var(--navy)' }}>
-                {mode === 'login' ? 'Admin Dashboard Login' : 'Reset Admin Password'}
-              </h1>
-            </div>
-            <p style={{ margin: '0.2rem 0 0', color: 'var(--text-muted)', fontSize: '0.88rem' }}>
-              ESWAR ARMY AND POLICE ACADEMY · Since 2016
-            </p>
-          </div>
+          <span className="badge-3d badge-3d-navy admin-portal-pill">
+            <ShieldCheck size={14} aria-hidden="true" />
+            <span>Staff Portal</span>
+          </span>
         </div>
 
-        {successMsg && (
-          <div role="status" aria-live="polite" className="alert alert-success">
-            {successMsg}
-          </div>
-        )}
-
-        {error && (
-          <div role="alert" className="alert alert-error">
-            {error}
-          </div>
-        )}
-
-        {mode === 'login' ? (
-          <form onSubmit={handleSubmit} method="POST" action="/api/auth/login">
-            <div className="form-group">
-              <label htmlFor="admin-username" className="form-label">
-                Admin Username
-              </label>
-              <input
-                id="admin-username"
-                name="username"
-                type="text"
-                className="form-control"
-                autoComplete="username"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                required
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-              />
-            </div>
-
-            <div className="form-group">
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}
-              >
-                <label htmlFor="admin-password" className="form-label">
-                  Password
-                </label>
-                <button
-                  type="button"
-                  className="btn btn-outline btn-sm"
-                  style={{ minBlockSize: '34px', padding: '0.2rem 0.6rem', fontSize: '0.8rem' }}
-                  aria-pressed={showPassword}
-                  onClick={() => setShowPassword((prev) => !prev)}
-                >
-                  {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
-                  <span>{showPassword ? 'Hide' : 'Show'}</span>
-                </button>
+        <section
+          className="admin-login-card"
+          aria-labelledby="admin-login-heading"
+        >
+          <header className="admin-login-banner">
+            <img
+              src="/eswar-logo.png"
+              alt="Eswar Army Academy Logo"
+              width="62"
+              height="62"
+              className="academy-logo admin-login-logo"
+            />
+            <div className="admin-login-banner-text">
+              <div className="admin-login-title-row">
+                {mode === 'login' ? (
+                  <Lock size={18} color="#fde68a" aria-hidden="true" />
+                ) : (
+                  <KeyRound size={18} color="#fde68a" aria-hidden="true" />
+                )}
+                <h1 id="admin-login-heading">
+                  {mode === 'login' ? 'Admin Dashboard Login' : 'Reset Admin Password'}
+                </h1>
               </div>
-              <input
-                id="admin-password"
-                name="password"
-                type={showPassword ? 'text' : 'password'}
-                className="form-control"
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
+              <p>ESWAR ARMY AND POLICE ACADEMY · Since 2016</p>
             </div>
+          </header>
 
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'flex-end',
-                marginBlockStart: '-0.6rem',
-                marginBlockEnd: '1rem',
-              }}
-            >
-              <button
-                type="button"
-                className="link-action-btn"
-                onClick={() => {
-                  setError('');
-                  setSuccessMsg('');
-                  setMode('forgot');
-                }}
-              >
-                Forgot password?
-              </button>
-            </div>
+          <div className="admin-login-body">
+            {successMsg && (
+              <div role="status" aria-live="polite" className="alert alert-success">
+                {successMsg}
+              </div>
+            )}
 
-            <button
-              type="submit"
-              className="btn btn-olive"
-              style={{ inlineSize: '100%' }}
-              disabled={loading}
-            >
-              {loading ? 'Signing in...' : 'Sign In to Dashboard'}
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={handleResetSubmit}>
-            <div className="alert alert-info" style={{ fontSize: '0.85rem' }}>
-              Enter your admin username and the server <code>ADMIN_RECOVERY_KEY</code> from{' '}
-              <code>backend/.env</code> to set a new password immediately.
-            </div>
+            {error && (
+              <div role="alert" className="alert alert-error">
+                {error}
+              </div>
+            )}
 
-            <div className="form-group">
-              <label htmlFor="reset-username" className="form-label">
-                Admin Username
-              </label>
-              <input
-                id="reset-username"
-                type="text"
-                className="form-control"
-                autoComplete="username"
-                required
-                placeholder="admin"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-              />
-            </div>
+            {mode === 'login' ? (
+              <form onSubmit={handleSubmit} method="POST" action="/api/auth/login">
+                <div className="form-group">
+                  <label htmlFor="admin-username" className="form-label">
+                    Admin Username
+                  </label>
+                  <div className="input-with-icon">
+                    <span className="input-leading-icon" aria-hidden="true">
+                      <User size={17} />
+                    </span>
+                    <input
+                      id="admin-username"
+                      name="username"
+                      type="text"
+                      className="form-control input-has-leading"
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      enterKeyHint="next"
+                      placeholder="admin"
+                      required
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                    />
+                  </div>
+                </div>
 
-            <div className="form-group">
-              <label htmlFor="reset-key" className="form-label">
-                Recovery Key
-              </label>
-              <input
-                id="reset-key"
-                type="password"
-                className="form-control"
-                required
-                value={recoveryKey}
-                onChange={(e) => setRecoveryKey(e.target.value)}
-              />
-            </div>
+                <div className="form-group">
+                  <label htmlFor="admin-password" className="form-label">
+                    Password
+                  </label>
+                  <div className="password-field-wrap">
+                    <span className="input-leading-icon" aria-hidden="true">
+                      <Lock size={17} />
+                    </span>
+                    <input
+                      id="admin-password"
+                      name="password"
+                      type={showPassword ? 'text' : 'password'}
+                      className="form-control input-has-leading input-has-trailing"
+                      autoComplete="current-password"
+                      enterKeyHint="done"
+                      placeholder="Enter admin password"
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="password-toggle-btn"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      aria-pressed={showPassword}
+                      onClick={() => setShowPassword((prev) => !prev)}
+                    >
+                      {showPassword ? (
+                        <EyeOff size={18} aria-hidden="true" />
+                      ) : (
+                        <Eye size={18} aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                </div>
 
-            <div className="form-group">
-              <label htmlFor="reset-new-pw" className="form-label">
-                New Password (min 6 characters)
-              </label>
-              <input
-                id="reset-new-pw"
-                type="password"
-                className="form-control"
-                autoComplete="new-password"
-                minLength={6}
-                required
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-              />
-            </div>
+                <div className="admin-login-meta-row">
+                  <span className="admin-login-hint">Authorized academy staff only</span>
+                  <button
+                    type="button"
+                    className="link-action-btn"
+                    onClick={() => {
+                      setError('');
+                      setSuccessMsg('');
+                      setMode('forgot');
+                    }}
+                  >
+                    Forgot password?
+                  </button>
+                </div>
 
-            <div className="form-group">
-              <label htmlFor="reset-confirm-pw" className="form-label">
-                Confirm New Password
-              </label>
-              <input
-                id="reset-confirm-pw"
-                type="password"
-                className="form-control"
-                autoComplete="new-password"
-                minLength={6}
-                required
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-              />
-            </div>
+                <button
+                  type="submit"
+                  className="btn btn-olive admin-submit-btn"
+                  disabled={loading}
+                >
+                  <Lock size={17} aria-hidden="true" />
+                  <span>{loading ? 'Signing in...' : 'Sign In to Dashboard'}</span>
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleResetSubmit}>
+                <div className="alert alert-info" style={{ fontSize: '0.86rem' }}>
+                  Enter your admin username and the server <code>ADMIN_RECOVERY_KEY</code> to
+                  update your password.
+                </div>
 
-            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-              <button
-                type="submit"
-                className="btn btn-crimson"
-                style={{ flex: '1 1 180px' }}
-                disabled={loading}
-              >
-                {loading ? 'Updating...' : 'Reset Password'}
-              </button>
-              <button
-                type="button"
-                className="btn btn-outline"
-                onClick={() => {
-                  setError('');
-                  setMode('login');
-                }}
-              >
-                Back to Sign In
-              </button>
-            </div>
-          </form>
-        )}
+                <div className="form-group">
+                  <label htmlFor="reset-username" className="form-label">
+                    Admin Username
+                  </label>
+                  <div className="input-with-icon">
+                    <span className="input-leading-icon" aria-hidden="true">
+                      <User size={17} />
+                    </span>
+                    <input
+                      id="reset-username"
+                      name="username"
+                      type="text"
+                      className="form-control input-has-leading"
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      enterKeyHint="next"
+                      required
+                      placeholder="admin"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="reset-key" className="form-label">
+                    Recovery Key
+                  </label>
+                  <div className="password-field-wrap">
+                    <span className="input-leading-icon" aria-hidden="true">
+                      <KeyRound size={17} />
+                    </span>
+                    <input
+                      id="reset-key"
+                      name="recoveryKey"
+                      type={showRecoveryKey ? 'text' : 'password'}
+                      className="form-control input-has-leading input-has-trailing"
+                      autoComplete="off"
+                      enterKeyHint="next"
+                      required
+                      value={recoveryKey}
+                      onChange={(e) => setRecoveryKey(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="password-toggle-btn"
+                      aria-label={showRecoveryKey ? 'Hide recovery key' : 'Show recovery key'}
+                      aria-pressed={showRecoveryKey}
+                      onClick={() => setShowRecoveryKey((prev) => !prev)}
+                    >
+                      {showRecoveryKey ? (
+                        <EyeOff size={18} aria-hidden="true" />
+                      ) : (
+                        <Eye size={18} aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="reset-new-pw" className="form-label">
+                    New Password (min 6 characters)
+                  </label>
+                  <div className="password-field-wrap">
+                    <span className="input-leading-icon" aria-hidden="true">
+                      <Lock size={17} />
+                    </span>
+                    <input
+                      id="reset-new-pw"
+                      name="newPassword"
+                      type={showNewPassword ? 'text' : 'password'}
+                      className="form-control input-has-leading input-has-trailing"
+                      autoComplete="new-password"
+                      enterKeyHint="next"
+                      minLength={6}
+                      required
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="password-toggle-btn"
+                      aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
+                      aria-pressed={showNewPassword}
+                      onClick={() => setShowNewPassword((prev) => !prev)}
+                    >
+                      {showNewPassword ? (
+                        <EyeOff size={18} aria-hidden="true" />
+                      ) : (
+                        <Eye size={18} aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="reset-confirm-pw" className="form-label">
+                    Confirm New Password
+                  </label>
+                  <div className="input-with-icon">
+                    <span className="input-leading-icon" aria-hidden="true">
+                      <Lock size={17} />
+                    </span>
+                    <input
+                      id="reset-confirm-pw"
+                      name="confirmPassword"
+                      type={showNewPassword ? 'text' : 'password'}
+                      className="form-control input-has-leading"
+                      autoComplete="new-password"
+                      enterKeyHint="done"
+                      minLength={6}
+                      required
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="admin-reset-actions">
+                  <button
+                    type="submit"
+                    className="btn btn-crimson"
+                    style={{ flex: '1 1 180px' }}
+                    disabled={loading}
+                  >
+                    {loading ? 'Updating...' : 'Reset Password'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => {
+                      setError('');
+                      setMode('login');
+                    }}
+                  >
+                    Back to Sign In
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }

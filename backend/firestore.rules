@@ -1,19 +1,79 @@
 rules_version = '2';
 
+// ===============================================================
+// Assumed Data Model & Architecture
+// ===============================================================
+//
+// Application: ESWAR ARMY AND POLICE ACADEMY
+// Access Pattern:
+//   All Cloud Firestore reads and writes are performed exclusively
+//   by the Node.js / Express backend using the `firebase-admin` SDK
+//   (which uses service account credentials and bypasses Security Rules).
+//   The React + Vite frontend communicates solely via the backend
+//   REST API (`/api/*`) and does NOT access Firestore from the client SDK.
+//
+// Therefore, ALL direct client-side read and write access is denied
+// across every collection and document path.
+//
+// Collections managed by the backend (`firebase-admin`):
+//
+// 1. Collection: settings
+//    - Document ID: default
+//      Fields: key (string), academyName (string), googleMapsUrl (string),
+//              address (string), landmark (string), openingHours (string),
+//              whatsappNumber (string), humanSupportContact (string),
+//              admissionProcess (string), chatbotEnabled (bool),
+//              courses (map), faqs (list), createdAt (string), updatedAt (string)
+//    - Document ID: admin_auth (SENSITIVE)
+//      Fields: passwordHash (string), updatedAt (string)
+//
+// 2. Collection: enquiries (CONTAINS STUDENT PII)
+//    - Document ID: auto-generated
+//      Fields: studentName (string), phone (string), course (string),
+//              age (number|null), areaOrTown (string), preferredLanguage (string),
+//              message (string), consentGiven (bool), status (string),
+//              notes (string), source (string), humanHandoffRequested (bool),
+//              conversationId (string|null), createdAt (string), updatedAt (string)
+//
+// 3. Collection: conversations (CONTAINS CHAT & DRAFT ENQUIRY PII)
+//    - Document ID: base64url(sessionId)
+//      Fields: sessionId (string), channel (string), language (string),
+//              selectedCourse (string|null), humanHandoffRequested (bool),
+//              enquiryId (string|null), draftEnquiry (map), messages (list),
+//              createdAt (string), updatedAt (string)
+//
+// 4. Collection: processed_messages
+//    - Document ID: base64url(externalId)
+//      Fields: externalId (string), processedAt (string)
+//
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // This rule allows anyone with your Firestore database reference to view, edit,
-    // and delete all data in your Firestore database. It is useful for getting
-    // started, but it is configured to expire after 30 days because it
-    // leaves your app open to attackers. At that time, all client
-    // requests to your Firestore database will be denied.
-    //
-    // Make sure to write security rules for your app before that time, or else
-    // all client requests to your Firestore database will be denied until you Update
-    // your rules
+    // All database access goes through the `firebase-admin` backend.
+    // Explicitly lock down all known collections and any nested subcollections
+    // against direct client-side access (unauthenticated or Firebase Auth).
+
+    match /settings/{docId} {
+      allow read, write: if false;
+    }
+
+    match /enquiries/{enquiryId} {
+      allow read, write: if false;
+    }
+
+    match /conversations/{conversationId} {
+      allow read, write: if false;
+    }
+
+    match /processed_messages/{messageId} {
+      allow read, write: if false;
+    }
+
+    // Default deny catch-all for any other collections or subcollections.
     match /{document=**} {
-      allow read, write: if request.time < timestamp.date(2027, 1, 2);
+      allow read, write: if false;
     }
   }
 }

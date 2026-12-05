@@ -1,5 +1,38 @@
 const TOKEN_KEY = 'eswar_admin_token';
-const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const PROD_BACKEND_URL = 'https://eswararmypoliceacademybackend.vercel.app';
+
+function resolveApiBase(rawValue) {
+  if (!rawValue || typeof rawValue !== 'string') {
+    return PROD_BACKEND_URL;
+  }
+
+  const candidates = rawValue
+    .split(/[\s,]+/)
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+
+  for (const candidate of candidates) {
+    try {
+      const parsed = new URL(candidate);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        continue;
+      }
+      if (
+        parsed.hostname.includes('eswararmypoliceacademybackend-gom17rj9m.vercel.app') ||
+        parsed.hostname.includes('eswararmypoliceacademysince2016')
+      ) {
+        continue;
+      }
+      return parsed.origin;
+    } catch {
+      continue;
+    }
+  }
+
+  return PROD_BACKEND_URL;
+}
+
+const API_BASE = resolveApiBase(import.meta.env.VITE_API_URL);
 
 export function getAdminToken() {
   return sessionStorage.getItem(TOKEN_KEY) || '';

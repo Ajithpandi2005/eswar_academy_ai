@@ -6,9 +6,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: path.resolve(__dirname, '.env') });
+
+dotenv.config({
+  path: path.resolve(__dirname, '.env'),
+});
 
 import { store } from './config/store.js';
+
 import authRoutes from './routes/authRoutes.js';
 import enquiryRoutes from './routes/enquiryRoutes.js';
 import settingsRoutes from './routes/settingsRoutes.js';
@@ -16,29 +20,57 @@ import chatRoutes from './routes/chatRoutes.js';
 import whatsappRoutes from './routes/whatsappRoutes.js';
 
 const app = express();
+
 const PORT = Number(process.env.PORT) || 5000;
 
 app.set('trust proxy', 1);
 
+// ==========================================
+// 1. CORS CONFIGURATION
+// ==========================================
+
 const defaultOrigins = [
   'http://localhost:5173',
   'http://127.0.0.1:5173',
-  'https://eswararmypoliceacademysince2016.vercel.app'
+
+  // Production Frontend
+  'https://eswararmypoliceacademysince2016-ivstd9wh9.vercel.app',
+
+  // Other Frontend Deployments
+  'https://eswararmypoliceacademysince2016.vercel.app',
+  'https://ewar-army-police-academy.vercel.app',
+  'https://ewar-army-police-academy.netlify.app',
 ];
 
+// Environment variable origins
 const envOrigins = (process.env.FRONTEND_URL || '')
   .split(',')
-  .map((s) => s.trim().replace(/\/$/, ''))
+  .map((origin) => origin.trim().replace(/\/$/, ''))
   .filter(Boolean);
 
-const allowedOrigins = Array.from(new Set([...defaultOrigins, ...envOrigins]));
-const vercelPreviewRegex = /^https:\/\/(?:ewar|eswar)[a-z0-9-]*\.vercel\.app$/i;
+// Combine allowed origins
+const allowedOrigins = Array.from(
+  new Set([
+    ...defaultOrigins,
+    ...envOrigins,
+  ])
+);
 
+// Netlify preview URLs
+const netlifyPreviewRegex =
+  /^https:\/\/[a-z0-9-]+--ewar-army-police-academy\.netlify\.app$/i;
+
+// Vercel preview URLs
+const vercelPreviewRegex =
+  /^https:\/\/(?:ewar|eswar)[a-z0-9-]*\.vercel\.app$/i;
+
+// CORS Options
 const corsOptions = {
   origin(origin, callback) {
     const normalizedOrigin = origin
       ? origin.trim().replace(/\/$/, '')
       : '';
+
     if (
       !normalizedOrigin ||
       allowedOrigins.includes(normalizedOrigin) ||
@@ -46,37 +78,84 @@ const corsOptions = {
     ) {
       return callback(null, true);
     }
-    // Return a normal CORS rejection instead of throwing. Throwing here can
-    // make Vercel return a generic 500 response without CORS headers.
+
+    console.error('[CORS] Blocked Origin:', origin);
+
+    // Do not throw from the origin callback. Throwing here causes Express /
+    // Vercel to turn the preflight into a generic 500 response without CORS
+    // headers, which hides the actual rejection from the browser.
     return callback(null, false);
   },
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+
+  methods: [
+    'GET',
+    'POST',
+    'PUT',
+    'PATCH',
+    'DELETE',
+    'OPTIONS',
+  ],
+
+  allowedHeaders: [
+    'Content-Type',
+    'Authorization',
+  ],
+
   credentials: true,
+
   optionsSuccessStatus: 204,
 };
 
+// Apply CORS middleware (before helmet, store init, and all routes)
 app.use(cors(corsOptions));
 app.options('*', cors(corsOptions));
-app.use(helmet({ crossOriginResourcePolicy: false }));
-app.use(express.json({ limit: '1mb' }));
 
-// Ensure Firebase/store initialization completes before handling requests (serverless-safe)
+// ==========================================
+// 2. SECURITY & BODY PARSER
+// ==========================================
+
+app.use(
+  helmet({
+    crossOriginResourcePolicy: false,
+  })
+);
+
+app.use(
+  express.json({
+    limit: '1mb',
+  })
+);
+
+// ==========================================
+// 3. FIREBASE / STORE INITIALIZATION
+// ==========================================
+
+// Ensure Firebase initialization before API requests
 app.use(async (_req, _res, next) => {
   try {
     await store.init();
     next();
   } catch (err) {
+    console.error('[Store Initialization Error]', err);
     next(err);
   }
 });
 
-// Prevent browser favicon requests on API root from returning 404 errors
-app.get(['/favicon.ico', '/favicon.png'], (_req, res) => {
-  res.status(204).end();
-});
+// ==========================================
+// 4. FAVICON ROUTES
+// ==========================================
 
-// Root API status
+app.get(
+  ['/favicon.ico', '/favicon.png'],
+  (_req, res) => {
+    res.status(204).end();
+  }
+);
+
+// ==========================================
+// 5. ROOT API STATUS
+// ==========================================
+
 app.get('/', (_req, res) => {
   res.json({
     service: 'eswar-academy-api',
@@ -86,7 +165,10 @@ app.get('/', (_req, res) => {
   });
 });
 
-// Health check
+// ==========================================
+// 6. HEALTH CHECK
+// ==========================================
+
 app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
@@ -96,23 +178,60 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
+// ==========================================
+// 7. API ROUTES
+// ==========================================
+
+// Authentication
 app.use('/api/auth', authRoutes);
+
+// Enquiries
 app.use('/api/enquiries', enquiryRoutes);
+
+// Academy Settings
 app.use('/api/settings', settingsRoutes);
+
+// Chat
 app.use('/api/chat', chatRoutes);
+
+// WhatsApp
 app.use('/api/whatsapp', whatsappRoutes);
 
+// ==========================================
+// 8. 404 HANDLER
+// ==========================================
+
 app.use((_req, res) => {
-  res.status(404).json({ error: 'API route not found' });
+  res.status(404).json({
+    success: false,
+    error: 'API route not found',
+  });
 });
 
+// ==========================================
+// 9. GLOBAL ERROR HANDLER
+// ==========================================
+
 app.use((err, _req, res, _next) => {
-  const status = err.message?.startsWith('CORS blocked:') ? 403 : 500;
-  res.status(status).json({ error: err.message || 'Internal server error' });
+  console.error('[Server Error]', err);
+
+  const status = err.message?.startsWith('CORS blocked:')
+    ? 403
+    : 500;
+
+  res.status(status).json({
+    success: false,
+    error: err.message || 'Internal server error',
+  });
 });
+
+// ==========================================
+// 10. LOCAL SERVER
+// ==========================================
 
 if (!process.env.VERCEL) {
   await store.init();
+
   const server = app.listen(PORT, () => {
     console.log(
       `[Server] ESWAR ARMY AND POLICE ACADEMY API listening on http://localhost:${PORT}`
@@ -122,12 +241,18 @@ if (!process.env.VERCEL) {
   server.on('error', (err) => {
     if (err.code === 'EADDRINUSE') {
       console.error(
-        `[Server] Port ${PORT} is already in use. Stop the existing server or set a different PORT in backend/.env.`
+        `[Server] Port ${PORT} is already in use.`
       );
+
       process.exit(1);
     }
+
     throw err;
   });
 }
+
+// ==========================================
+// 11. VERCEL EXPORT
+// ==========================================
 
 export default app;

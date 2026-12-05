@@ -14,7 +14,7 @@ export default function Hero({ settings, t, onOpenChat }) {
               alt="Eswar Army Academy — Since 2016"
               width="82"
               height="82"
-              fetchPriority="high"
+              fetchpriority="high"
               className="academy-logo academy-logo-hero"
             />
             <div className="hero-badge badge-3d badge-3d-crimson" style={{ marginBlockEnd: 0 }}>
@@ -58,7 +58,7 @@ export default function Hero({ settings, t, onOpenChat }) {
               alt="ESWAR ARMY ACADEMY — Since 2016 Campus & Training Ground"
               width="640"
               height="420"
-              fetchPriority="high"
+              fetchpriority="high"
               className="hero-banner-photo"
             />
             <span
