@@ -19,6 +19,12 @@ import {
   buildConversationDocument,
 } from '../models/Conversation.js';
 
+import {
+  VIDEOS_COLLECTION,
+  VIDEO_CHUNKS_COLLECTION,
+  buildVideoDocument,
+} from '../models/Video.js';
+
 const ADMIN_AUTH_DOC_ID = 'admin_auth';
 
 export { DEFAULT_SETTINGS };
@@ -38,6 +44,8 @@ class DataStore {
       enquiries: [],
       conversations: [],
       processedMessageIds: new Set(),
+      videos: [],
+      videoChunks: new Map(),
     };
   }
 
@@ -536,6 +544,191 @@ class DataStore {
     this.memory.processedMessageIds.add(externalId);
 
     return false;
+  }
+
+  // ==========================================
+  // ACADEMY VIDEOS & CHUNKS
+  // ==========================================
+
+  async listVideos({ includePending = false } = {}) {
+    let list;
+
+    if (this.firestore) {
+      const snap = await this.firestore
+        .collection(VIDEOS_COLLECTION)
+        .orderBy('createdAt', 'desc')
+        .get();
+
+      list = snap.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+    } else {
+      list = [...this.memory.videos].sort(
+        (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+      );
+    }
+
+    return includePending
+      ? list
+      : list.filter((item) => item.status === 'ready');
+  }
+
+  async getVideoById(id) {
+    if (this.firestore) {
+      const snap = await this.firestore
+        .collection(VIDEOS_COLLECTION)
+        .doc(id)
+        .get();
+
+      if (!snap.exists) {
+        return null;
+      }
+
+      return {
+        id: snap.id,
+        ...snap.data(),
+      };
+    }
+
+    return this.memory.videos.find((v) => v.id === id) || null;
+  }
+
+  async createVideo(payload) {
+    const docData = buildVideoDocument(payload);
+
+    if (this.firestore) {
+      const ref = await this.firestore
+        .collection(VIDEOS_COLLECTION)
+        .add(docData);
+
+      return {
+        id: ref.id,
+        ...docData,
+      };
+    }
+
+    const item = {
+      id: crypto.randomUUID(),
+      ...docData,
+    };
+
+    this.memory.videos.unshift(item);
+
+    return item;
+  }
+
+  async saveVideoChunk(videoId, index, dataBase64) {
+    const chunkId = `${videoId}_${index}`;
+    const record = {
+      videoId,
+      index: Number(index),
+      data: dataBase64,
+      createdAt: new Date().toISOString(),
+    };
+
+    if (this.firestore) {
+      await this.firestore
+        .collection(VIDEO_CHUNKS_COLLECTION)
+        .doc(chunkId)
+        .set(record);
+      return;
+    }
+
+    this.memory.videoChunks.set(chunkId, Buffer.from(dataBase64, 'base64'));
+  }
+
+  async getVideoChunkBuffer(videoId, index) {
+    const chunkId = `${videoId}_${index}`;
+
+    if (this.firestore) {
+      const snap = await this.firestore
+        .collection(VIDEO_CHUNKS_COLLECTION)
+        .doc(chunkId)
+        .get();
+
+      if (!snap.exists) {
+        return null;
+      }
+
+      const b64 = snap.data()?.data;
+      return b64 ? Buffer.from(b64, 'base64') : null;
+    }
+
+    return this.memory.videoChunks.get(chunkId) || null;
+  }
+
+  async completeVideoUpload(videoId) {
+    const updates = {
+      status: 'ready',
+      updatedAt: new Date().toISOString(),
+    };
+
+    if (this.firestore) {
+      const ref = this.firestore
+        .collection(VIDEOS_COLLECTION)
+        .doc(videoId);
+      const snap = await ref.get();
+      if (!snap.exists) {
+        return null;
+      }
+      await ref.update(updates);
+      return {
+        id: snap.id,
+        ...snap.data(),
+        ...updates,
+      };
+    }
+
+    const idx = this.memory.videos.findIndex((v) => v.id === videoId);
+    if (idx === -1) {
+      return null;
+    }
+
+    this.memory.videos[idx] = {
+      ...this.memory.videos[idx],
+      ...updates,
+    };
+
+    return this.memory.videos[idx];
+  }
+
+  async deleteVideo(videoId) {
+    const existing = await this.getVideoById(videoId);
+    if (!existing) {
+      return false;
+    }
+
+    if (this.firestore) {
+      const totalChunks = Number(existing.totalChunks) || 0;
+      const batchSize = 400;
+
+      for (let offset = 0; offset < totalChunks; offset += batchSize) {
+        const batch = this.firestore.batch();
+        const end = Math.min(offset + batchSize, totalChunks);
+        for (let i = offset; i < end; i += 1) {
+          const chunkRef = this.firestore
+            .collection(VIDEO_CHUNKS_COLLECTION)
+            .doc(`${videoId}_${i}`);
+          batch.delete(chunkRef);
+        }
+        await batch.commit();
+      }
+
+      await this.firestore
+        .collection(VIDEOS_COLLECTION)
+        .doc(videoId)
+        .delete();
+
+      return true;
+    }
+
+    const totalChunks = Number(existing.totalChunks) || 0;
+    for (let i = 0; i < totalChunks; i += 1) {
+      this.memory.videoChunks.delete(`${videoId}_${i}`);
+    }
+    this.memory.videos = this.memory.videos.filter((v) => v.id !== videoId);
+    return true;
   }
 }
 

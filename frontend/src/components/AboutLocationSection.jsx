@@ -11,9 +11,11 @@ import {
   Sparkles,
   Copy,
   Check,
+  Video,
 } from 'lucide-react';
+import { getVideoStreamUrl } from '../services/api.js';
 
-export default function AboutLocationSection({ settings, language, t }) {
+export default function AboutLocationSection({ settings, videos = [], language, t }) {
   const [copied, setCopied] = useState(false);
 
   const googleMapsUrl =
@@ -221,26 +223,77 @@ export default function AboutLocationSection({ settings, language, t }) {
             </div>
           </div>
 
-          <div className="panel-card">
-            <h3 style={{ marginTop: 0, color: 'var(--navy)' }}>{t.faqHeading}</h3>
-            <div className="faq-list">
-              {faqs.length === 0 ? (
-                <p className="unconfirmed-pill">{t.toBeConfirmed}</p>
+          <div className="info-right-stack">
+            <div className="panel-card">
+              <h3 style={{ marginTop: 0, color: 'var(--navy)' }}>{t.faqHeading}</h3>
+              <div className="faq-list">
+                {faqs.length === 0 ? (
+                  <p className="unconfirmed-pill">{t.toBeConfirmed}</p>
+                ) : (
+                  faqs.map((faq) => {
+                    const q =
+                      language === 'Tamil' && faq.questionTa
+                        ? faq.questionTa
+                        : faq.questionEn;
+                    const a =
+                      language === 'Tamil' && faq.answerTa ? faq.answerTa : faq.answerEn;
+                    return (
+                      <details key={faq.id} className="faq-item">
+                        <summary>{q}</summary>
+                        <p>{a}</p>
+                      </details>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+
+            {/* Academy Videos Gallery — fills right column under FAQs */}
+            <div className="panel-card academy-videos-panel">
+              <div className="videos-panel-head">
+                <span className="detail-icon-badge detail-accent-crimson" aria-hidden="true">
+                  <Video size={18} />
+                </span>
+                <div>
+                  <h3 style={{ margin: 0, color: 'var(--navy)' }}>{t.videosHeading}</h3>
+                </div>
+              </div>
+
+              {videos.length === 0 ? (
+                <div className="video-empty-box">{t.videosEmptyNote}</div>
               ) : (
-                faqs.map((faq) => {
-                  const q =
-                    language === 'Tamil' && faq.questionTa
-                      ? faq.questionTa
-                      : faq.questionEn;
-                  const a =
-                    language === 'Tamil' && faq.answerTa ? faq.answerTa : faq.answerEn;
-                  return (
-                    <details key={faq.id} className="faq-item">
-                      <summary>{q}</summary>
-                      <p>{a}</p>
-                    </details>
-                  );
-                })
+                <div className="video-gallery-list">
+                  {videos.map((video) => (
+                    <article key={video.id} className="video-item-card">
+                      <div className="video-player-frame">
+                        {video.sourceType === 'youtube' && video.embedUrl ? (
+                          <iframe
+                            src={video.embedUrl}
+                            title={video.title}
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                            loading="lazy"
+                          />
+                        ) : (
+                          <video
+                            controls
+                            preload="metadata"
+                            playsInline
+                            src={
+                              video.sourceType === 'upload'
+                                ? getVideoStreamUrl(video.id)
+                                : video.url
+                            }
+                          />
+                        )}
+                      </div>
+                      <div className="video-meta">
+                        <h4>{video.title}</h4>
+                        {video.caption && <p>{video.caption}</p>}
+                      </div>
+                    </article>
+                  ))}
+                </div>
               )}
             </div>
           </div>

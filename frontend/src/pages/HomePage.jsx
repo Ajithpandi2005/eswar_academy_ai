@@ -9,6 +9,7 @@ import WhatsAppChatWidget from '../components/WhatsAppChatWidget.jsx';
 
 export default function HomePage({
   settings,
+  videos,
   language,
   onToggleLanguage,
   t,
@@ -49,7 +50,7 @@ export default function HomePage({
         onAskCourse={handleAskCourse}
         onSelectCourseForForm={setSelectedFormCourse}
       />
-      <AboutLocationSection settings={settings} language={language} t={t} />
+      <AboutLocationSection settings={settings} videos={videos} language={language} t={t} />
       <EnquiryFormSection
         language={language}
         t={t}
