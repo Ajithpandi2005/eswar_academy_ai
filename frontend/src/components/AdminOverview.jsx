@@ -1,0 +1,160 @@
+import { Bot, AlertTriangle, CheckCircle2 } from 'lucide-react';
+
+export default function AdminOverview({
+  summary,
+  settings,
+  whatsappStatus,
+  onToggleChatbot,
+  onFilterHandoff,
+}) {
+  const s = summary || {
+    total: 0,
+    newCount: 0,
+    followedUpCount: 0,
+    admittedCount: 0,
+    handoffCount: 0,
+    byCourse: { Police: 0, Army: 0, SSC: 0, General: 0 },
+  };
+
+  return (
+    <div>
+      <div className="stats-grid">
+        <div className="stat-card">
+          <div className="stat-label">Total Enquiries</div>
+          <div className="stat-value">{s.total}</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-label">New Enquiries</div>
+          <div className="stat-value" style={{ color: '#1e40af' }}>
+            {s.newCount}
+          </div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-label">Followed-Up</div>
+          <div className="stat-value" style={{ color: '#5b21b6' }}>
+            {s.followedUpCount}
+          </div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-label">Admitted</div>
+          <div className="stat-value" style={{ color: '#166534' }}>
+            {s.admittedCount}
+          </div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-label">Human Handoff Alerts</div>
+          <div
+            className="stat-value"
+            style={{ color: s.handoffCount > 0 ? '#b91c1c' : 'var(--navy)' }}
+          >
+            {s.handoffCount}
+          </div>
+          {s.handoffCount > 0 && (
+            <button
+              type="button"
+              className="btn btn-danger btn-sm"
+              style={{ marginBlockStart: '0.5rem' }}
+              onClick={onFilterHandoff}
+            >
+              View Handoff Requests
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="admin-detail-grid">
+        <div className="panel-card">
+          <h3 style={{ marginTop: 0, color: 'var(--navy)' }}>Course-Wise Enquiries</h3>
+          <div className="info-list" style={{ marginBottom: 0 }}>
+            {['Police', 'Army', 'SSC', 'General'].map((course) => (
+              <div
+                key={course}
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  padding: '0.5rem 0.75rem',
+                  background: 'var(--bg)',
+                  borderRadius: 'var(--radius-sm)',
+                }}
+              >
+                <strong>{course}</strong>
+                <span>{s.byCourse?.[course] ?? 0}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="panel-card">
+          <h3 style={{ marginTop: 0, color: 'var(--navy)' }}>
+            Chatbot &amp; WhatsApp Cloud API Status
+          </h3>
+
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '1rem',
+              padding: '0.85rem',
+              background: 'var(--bg)',
+              borderRadius: 'var(--radius-sm)',
+              marginBlockEnd: '0.85rem',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+              <Bot size={20} color="var(--olive)" aria-hidden="true" />
+              <div>
+                <strong style={{ display: 'block' }}>AI Enquiry Chatbot</strong>
+                <small style={{ color: 'var(--text-muted)' }}>
+                  {settings?.chatbotEnabled
+                    ? 'Active for web & webhook enquiries'
+                    : 'Paused — visitors directed to enquiry form'}
+                </small>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className={`btn btn-sm ${
+                settings?.chatbotEnabled ? 'btn-olive' : 'btn-outline'
+              }`}
+              aria-pressed={Boolean(settings?.chatbotEnabled)}
+              onClick={onToggleChatbot}
+            >
+              {settings?.chatbotEnabled ? 'Enabled (Pause)' : 'Disabled (Enable)'}
+            </button>
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '0.6rem',
+              padding: '0.85rem',
+              background: whatsappStatus?.configured ? '#dcfce7' : 'var(--gold-soft)',
+              borderRadius: 'var(--radius-sm)',
+            }}
+          >
+            {whatsappStatus?.configured ? (
+              <CheckCircle2 size={20} color="#166534" aria-hidden="true" />
+            ) : (
+              <AlertTriangle size={20} color="#92400e" aria-hidden="true" />
+            )}
+            <div>
+              <strong style={{ display: 'block' }}>
+                {whatsappStatus?.configured
+                  ? 'Meta WhatsApp Cloud API Connected'
+                  : 'WhatsApp Cloud API Pending Dedicated Number'}
+              </strong>
+              <small>
+                {whatsappStatus?.configured
+                  ? 'Webhook and outgoing token configured in backend environment.'
+                  : 'Simulated web AI assistant is active. Add Meta credentials & dedicated academy number in backend .env when ready.'}
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
