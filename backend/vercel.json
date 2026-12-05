@@ -5,6 +5,10 @@
       "source": "/api/(.*)",
       "headers": [
         {
+          "key": "Access-Control-Allow-Origin",
+          "value": "https://eswararmypoliceacademysince2016.vercel.app"
+        },
+        {
           "key": "Access-Control-Allow-Credentials",
           "value": "true"
         },

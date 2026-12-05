@@ -1,11 +1,12 @@
 {
   "name": "eswar-academy-backend",
   "version": "1.0.0",
+  "private": true,
   "description": "Backend API, AI Enquiry Assistant, and WhatsApp Cloud API Webhook for ESWAR ARMY AND POLICE ACADEMY",
   "main": "server.js",
   "type": "module",
   "engines": {
-    "node": ">=22.0.0"
+    "node": "22.x"
   },
   "scripts": {
     "start": "node server.js",

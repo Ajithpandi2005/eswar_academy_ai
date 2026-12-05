@@ -1,5 +1,11 @@
 const TOKEN_KEY = 'eswar_admin_token';
-const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const PROD_BACKEND_URL = 'https://eswararmypoliceacademybackend.vercel.app';
+const rawApiUrl = (import.meta.env.VITE_API_URL || PROD_BACKEND_URL)
+  .trim()
+  .replace(/\/$/, '');
+const API_BASE = rawApiUrl.includes('eswararmypoliceacademybackend-gom17rj9m.vercel.app')
+  ? PROD_BACKEND_URL
+  : rawApiUrl;
 
 export function getAdminToken() {
   return sessionStorage.getItem(TOKEN_KEY) || '';
