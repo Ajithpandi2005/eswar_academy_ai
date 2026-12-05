@@ -25,16 +25,18 @@ function normalizePrivateKey(rawKey = '') {
     .replace(/\r\n/g, '\n')
     .trim();
 
-  // If spaces replaced PEM line breaks inside the header/body/footer, restore line breaks
-  if (
-    cleaned.includes('BEGIN PRIVATE KEY') &&
-    !cleaned.includes('\n')
-  ) {
-    cleaned = cleaned
-      .replace('-----BEGIN PRIVATE KEY-----', '-----BEGIN PRIVATE KEY-----\n')
-      .replace('-----END PRIVATE KEY-----', '\n-----END PRIVATE KEY-----')
-      .replace(/\s+(?=[A-Za-z0-9+/=]{10,})/g, '\n')
-      .trim();
+  // Reconstruct clean 64-char PEM lines whenever BEGIN/END markers are present,
+  // handling literal \n, double-escaped \\n, spaces, backslashes, or JSON snippets.
+  const pemMatch = cleaned.match(
+    /-----BEGIN ([A-Z0-9 ]*PRIVATE KEY)-----([\s\S]*?)-----END \1-----/
+  );
+  if (pemMatch) {
+    const label = pemMatch[1];
+    const base64Body = pemMatch[2]
+      .replace(/\\[rn]/g, '')
+      .replace(/[^A-Za-z0-9+/=]/g, '');
+    const lines = base64Body.match(/.{1,64}/g) || [];
+    return `-----BEGIN ${label}-----\n${lines.join('\n')}\n-----END ${label}-----\n`;
   }
 
   return cleaned;
