@@ -83,6 +83,7 @@ class DataStore {
         );
 
         this.firestore = null;
+        this.initPromise = null;
 
         // Never silently use memory storage in production.
         if (process.env.VERCEL) {

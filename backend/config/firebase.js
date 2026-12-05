@@ -7,13 +7,37 @@ import {
 
 import { getFirestore } from 'firebase-admin/firestore';
 
-function normalizePrivateKey(rawKey = '') {
-  return String(rawKey)
+function cleanEnvValue(rawValue = '') {
+  return String(rawValue)
     .trim()
-    .replace(/^["']|["']$/g, '')
-    .replace(/\\r\\n/g, '\n')
-    .replace(/\\n/g, '\n')
+    .replace(/,+$/, '')
+    .trim()
+    .replace(/^["']+|["']+$/g, '')
     .trim();
+}
+
+function normalizePrivateKey(rawKey = '') {
+  let cleaned = cleanEnvValue(rawKey)
+    .replace(/^FIREBASE_PRIVATE_KEY=/i, '')
+    .trim()
+    .replace(/^["']+|["']+$/g, '')
+    .replace(/\\+r?\\+n/g, '\n')
+    .replace(/\r\n/g, '\n')
+    .trim();
+
+  // If spaces replaced PEM line breaks inside the header/body/footer, restore line breaks
+  if (
+    cleaned.includes('BEGIN PRIVATE KEY') &&
+    !cleaned.includes('\n')
+  ) {
+    cleaned = cleaned
+      .replace('-----BEGIN PRIVATE KEY-----', '-----BEGIN PRIVATE KEY-----\n')
+      .replace('-----END PRIVATE KEY-----', '\n-----END PRIVATE KEY-----')
+      .replace(/\s+(?=[A-Za-z0-9+/=]{10,})/g, '\n')
+      .trim();
+  }
+
+  return cleaned;
 }
 
 function resolveCredential() {
@@ -26,15 +50,22 @@ function resolveCredential() {
     if (parsed.private_key) {
       parsed.private_key = normalizePrivateKey(parsed.private_key);
     }
+    if (parsed.client_email) {
+      parsed.client_email = cleanEnvValue(parsed.client_email);
+    }
+    const projectId = cleanEnvValue(parsed.projectId || parsed.project_id || '');
+    if (projectId) {
+      parsed.project_id = projectId;
+    }
 
     return {
       credential: cert(parsed),
-      projectId: parsed.projectId || parsed.project_id,
+      projectId,
     };
   }
 
   // Option 2: Base64 Service Account JSON
-  const base64Json = process.env.FIREBASE_SERVICE_ACCOUNT_BASE64?.trim();
+  const base64Json = cleanEnvValue(process.env.FIREBASE_SERVICE_ACCOUNT_BASE64 || '');
 
   if (base64Json) {
     const parsed = JSON.parse(
@@ -44,25 +75,31 @@ function resolveCredential() {
     if (parsed.private_key) {
       parsed.private_key = normalizePrivateKey(parsed.private_key);
     }
+    if (parsed.client_email) {
+      parsed.client_email = cleanEnvValue(parsed.client_email);
+    }
+    const projectId = cleanEnvValue(parsed.projectId || parsed.project_id || '');
+    if (projectId) {
+      parsed.project_id = projectId;
+    }
 
     return {
       credential: cert(parsed),
-      projectId: parsed.projectId || parsed.project_id,
+      projectId,
     };
   }
 
   // Option 3: Individual Environment Variables
-  const projectId = process.env.FIREBASE_PROJECT_ID?.trim();
-
-  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim();
-
-  const privateKey = normalizePrivateKey(
-    process.env.FIREBASE_PRIVATE_KEY
-  );
+  const projectId = cleanEnvValue(process.env.FIREBASE_PROJECT_ID || '');
+  const clientEmail = cleanEnvValue(process.env.FIREBASE_CLIENT_EMAIL || '');
+  const privateKey = normalizePrivateKey(process.env.FIREBASE_PRIVATE_KEY || '');
 
   if (projectId && clientEmail && privateKey) {
+    if (!clientEmail.includes('@')) {
+      throw new Error('Invalid FIREBASE_CLIENT_EMAIL format.');
+    }
     if (!privateKey.includes('BEGIN PRIVATE KEY')) {
-      throw new Error('Invalid Firebase private key format.');
+      throw new Error('Invalid FIREBASE_PRIVATE_KEY format.');
     }
 
     return {
@@ -76,7 +113,8 @@ function resolveCredential() {
   }
 
   // Option 4: Google Application Default Credentials
-  if (process.env.GOOGLE_APPLICATION_CREDENTIALS?.trim()) {
+  const adcPath = cleanEnvValue(process.env.GOOGLE_APPLICATION_CREDENTIALS || '');
+  if (adcPath) {
     return {
       credential: applicationDefault(),
       projectId: projectId || undefined,
@@ -112,7 +150,7 @@ export function initFirebaseFirestore() {
           : {}),
       });
 
-  const databaseId = process.env.FIREBASE_DATABASE_ID?.trim();
+  const databaseId = cleanEnvValue(process.env.FIREBASE_DATABASE_ID || '');
 
   const db = databaseId
     ? getFirestore(firebaseApp, databaseId)
