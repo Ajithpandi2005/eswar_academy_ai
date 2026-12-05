@@ -34,7 +34,7 @@ const envOrigins = (process.env.FRONTEND_URL || '')
 
 const allowedOrigins = Array.from(new Set([...defaultOrigins, ...envOrigins]));
 const netlifyPreviewRegex = /^https:\/\/[a-z0-9-]+--ewar-army-police-academy\.netlify\.app$/i;
-const vercelPreviewRegex = /^https:\/\/ewar-army-police-academy[a-z0-9-]*\.vercel\.app$/i;
+const vercelPreviewRegex = /^https:\/\/(?:ewar|eswar)[a-z0-9-]*\.vercel\.app$/i;
 
 app.use(helmet());
 app.use(

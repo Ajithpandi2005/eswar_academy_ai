@@ -33,7 +33,11 @@ async function request(path, options = {}) {
   const data = contentType.includes('application/json') ? await res.json() : null;
 
   if (!res.ok) {
-    const err = new Error(data?.error || `Request failed (${res.status})`);
+    const fallbackMessage =
+      res.status === 405 && !API_BASE
+        ? 'Backend API URL is not configured (405). Set VITE_API_URL in Vercel Environment Variables and redeploy.'
+        : `Request failed (${res.status})`;
+    const err = new Error(data?.error || fallbackMessage);
     err.status = res.status;
     throw err;
   }
