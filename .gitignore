@@ -4,7 +4,5 @@ build/
 .env
 backend/.env
 frontend/.env
-backend/data/*.json
-!backend/data/.gitkeep
 *.log
 .DS_Store
