@@ -16,9 +16,18 @@ function verifyPasswordHash(password, storedHash) {
   return derived.length === keyBuf.length && crypto.timingSafeEqual(derived, keyBuf);
 }
 
+function cleanAuthEnv(value, fallback = '') {
+  if (value === undefined || value === null) return fallback;
+  const cleaned = String(value)
+    .trim()
+    .replace(/^["']+|["']+$/g, '')
+    .trim();
+  return cleaned || fallback;
+}
+
 export async function loginAdmin(req, res) {
   const { username = '', password = '' } = req.body || {};
-  const expectedUser = process.env.ADMIN_USERNAME || 'admin';
+  const expectedUser = cleanAuthEnv(process.env.ADMIN_USERNAME, 'admi@eswar');
 
   if (!timingSafeMatch(username.trim(), expectedUser)) {
     return res.status(401).json({ error: 'Invalid admin credentials.' });
@@ -27,7 +36,10 @@ export async function loginAdmin(req, res) {
   const overrideHash = await store.getAdminPasswordOverride();
   const isValid = overrideHash
     ? verifyPasswordHash(password, overrideHash)
-    : timingSafeMatch(password, process.env.ADMIN_PASSWORD || 'eswar-admin-change-me');
+    : timingSafeMatch(
+        password,
+        cleanAuthEnv(process.env.ADMIN_PASSWORD, 'eswar-admin-change-me')
+      );
 
   if (!isValid) {
     return res.status(401).json({ error: 'Invalid admin credentials.' });
@@ -46,8 +58,8 @@ export async function verifySession(req, res) {
 
 export async function resetAdminPassword(req, res) {
   const { username = '', recoveryKey = '', newPassword = '' } = req.body || {};
-  const expectedUser = process.env.ADMIN_USERNAME || 'admin';
-  const expectedKey = process.env.ADMIN_RECOVERY_KEY?.trim();
+  const expectedUser = cleanAuthEnv(process.env.ADMIN_USERNAME, 'admi@eswar');
+  const expectedKey = cleanAuthEnv(process.env.ADMIN_RECOVERY_KEY);
 
   if (!expectedKey) {
     return res.status(400).json({

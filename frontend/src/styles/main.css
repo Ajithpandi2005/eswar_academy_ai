@@ -152,17 +152,6 @@ a {
   min-inline-size: 0;
 }
 
-.brand-crest {
-  inline-size: 42px;
-  block-size: 42px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--gold), #a67412);
-  color: var(--navy);
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-
 .academy-logo {
   display: block;
   aspect-ratio: 1 / 1;

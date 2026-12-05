@@ -55,7 +55,7 @@ export default function AdminLogin({ onSuccess, onBackToSite }) {
     setLoading(true);
     try {
       const res = await api.resetAdminPassword({
-        username: (username || 'admin').trim(),
+        username: username.trim(),
         recoveryKey: recoveryKey.trim(),
         newPassword,
       });
@@ -151,7 +151,7 @@ export default function AdminLogin({ onSuccess, onBackToSite }) {
                       autoCorrect="off"
                       spellCheck={false}
                       enterKeyHint="next"
-                      placeholder="admin"
+                      placeholder="admi@eswar"
                       required
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
@@ -245,7 +245,7 @@ export default function AdminLogin({ onSuccess, onBackToSite }) {
                       spellCheck={false}
                       enterKeyHint="next"
                       required
-                      placeholder="admin"
+                      placeholder="admi@eswar"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                     />
