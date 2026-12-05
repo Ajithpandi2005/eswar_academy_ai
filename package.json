@@ -1,0 +1,14 @@
+{
+  "name": "eswar-academy-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Root Render compatibility shim that installs and starts the backend service",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "postinstall": "npm install --prefix backend --omit=dev",
+    "build": "npm install --prefix backend --omit=dev",
+    "start": "npm start --prefix backend"
+  }
+}
