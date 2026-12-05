@@ -31,7 +31,7 @@ A full-stack React + Node.js/Express application built from `ESWAR_Academy_AI_Wh
    ```
 2. **Configure environment**:
    Copy `.env.example` to `backend/.env` and set your `ADMIN_PASSWORD` and `JWT_SECRET`.
-   - *Database*: Uses **Firebase Admin SDK (Cloud Firestore)** when Firebase credentials (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `FIREBASE_SERVICE_ACCOUNT_JSON`, or `GOOGLE_APPLICATION_CREDENTIALS`) are configured in `backend/.env`. If left blank, the backend automatically persists data locally in `backend/data/db.json`.
+   - *Database*: Uses **Firebase Admin SDK (Cloud Firestore)** via `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` (or `FIREBASE_SERVICE_ACCOUNT_JSON` / `FIREBASE_SERVICE_ACCOUNT_BASE64`) in `backend/.env` or Vercel/Render environment variables. If omitted locally, it uses a read-safe in-memory store (no `db.json` file writes, compatible with read-only serverless environments like Vercel).
 3. **Run frontend and backend separately**:
    - **Backend API** (terminal 1, in `backend/`): `npm run dev` -> `http://localhost:5000`
    - **Frontend Web App** (terminal 2, in `frontend/`): `npm run dev` -> `http://localhost:5173` (configured via `VITE_API_URL=http://localhost:5000` in `frontend/.env`)

@@ -34,6 +34,7 @@ const envOrigins = (process.env.FRONTEND_URL || '')
 
 const allowedOrigins = Array.from(new Set([...defaultOrigins, ...envOrigins]));
 const netlifyPreviewRegex = /^https:\/\/[a-z0-9-]+--ewar-army-police-academy\.netlify\.app$/i;
+const vercelPreviewRegex = /^https:\/\/ewar-army-police-academy[a-z0-9-]*\.vercel\.app$/i;
 
 app.use(helmet());
 app.use(
@@ -43,7 +44,8 @@ app.use(
       if (
         !normalizedOrigin ||
         allowedOrigins.includes(normalizedOrigin) ||
-        netlifyPreviewRegex.test(normalizedOrigin)
+        netlifyPreviewRegex.test(normalizedOrigin) ||
+        vercelPreviewRegex.test(normalizedOrigin)
       ) {
         return callback(null, true);
       }
@@ -54,11 +56,27 @@ app.use(
 );
 app.use(express.json({ limit: '1mb' }));
 
+// Ensure Firebase/store initialization completes before handling requests (serverless-safe)
+app.use(async (_req, _res, next) => {
+  try {
+    await store.init();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Prevent browser favicon requests on API root from returning 404 errors
+app.get(['/favicon.ico', '/favicon.png'], (_req, res) => {
+  res.status(204).end();
+});
+
 // Root API status
 app.get('/', (_req, res) => {
   res.json({
     service: 'eswar-academy-api',
     status: 'running',
+    storageMode: store.getMode(),
     health: '/api/health',
   });
 });
@@ -83,18 +101,23 @@ app.use((_req, res) => {
   res.status(404).json({ error: 'API route not found' });
 });
 
-await store.init();
-
-const server = app.listen(PORT, () => {
-  console.log(`[Server] ESWAR ARMY AND POLICE ACADEMY API listening on http://localhost:${PORT}`);
-});
-
-server.on('error', (err) => {
-  if (err.code === 'EADDRINUSE') {
-    console.error(
-      `[Server] Port ${PORT} is already in use. Stop the existing server or set a different PORT in backend/.env.`
+if (!process.env.VERCEL) {
+  await store.init();
+  const server = app.listen(PORT, () => {
+    console.log(
+      `[Server] ESWAR ARMY AND POLICE ACADEMY API listening on http://localhost:${PORT}`
     );
-    process.exit(1);
-  }
-  throw err;
-});
+  });
+
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(
+        `[Server] Port ${PORT} is already in use. Stop the existing server or set a different PORT in backend/.env.`
+      );
+      process.exit(1);
+    }
+    throw err;
+  });
+}
+
+export default app;

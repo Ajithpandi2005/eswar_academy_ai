@@ -1,7 +1,4 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import crypto from 'node:crypto';
-import { fileURLToPath } from 'node:url';
 import { initFirebaseFirestore } from './firebase.js';
 import { ENQUIRIES_COLLECTION, buildEnquiryDocument } from '../models/Enquiry.js';
 import {
@@ -15,9 +12,7 @@ import {
   buildConversationDocument,
 } from '../models/Conversation.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DATA_DIR = path.resolve(__dirname, '../data');
-const DB_FILE = path.join(DATA_DIR, 'db.json');
+const ADMIN_AUTH_DOC_ID = 'admin_auth';
 
 export { DEFAULT_SETTINGS };
 
@@ -28,43 +23,42 @@ function toSafeDocId(rawId) {
 class DataStore {
   constructor() {
     this.firestore = null;
-    this.writeQueue = Promise.resolve();
+    this.initPromise = null;
+    this.memory = {
+      settings: structuredClone(DEFAULT_SETTINGS),
+      adminAuth: null,
+      enquiries: [],
+      conversations: [],
+      processedMessageIds: new Set(),
+    };
   }
 
   async init() {
-    try {
-      const db = initFirebaseFirestore();
-      if (db) {
-        this.firestore = db;
-        await this.ensureDefaultSettingsFirestore();
-        console.log('[DB] Connected to Firebase Firestore via firebase-admin');
-        return;
-      }
-    } catch (err) {
-      console.warn(
-        '[DB] Firebase Admin initialization failed, falling back to local JSON store:',
-        err.message
-      );
-      this.firestore = null;
-    }
+    if (this.initPromise) return this.initPromise;
 
-    await fs.mkdir(DATA_DIR, { recursive: true });
-    try {
-      await fs.access(DB_FILE);
-    } catch {
-      const initial = {
-        settings: structuredClone(DEFAULT_SETTINGS),
-        enquiries: [],
-        conversations: [],
-        processedMessageIds: [],
-      };
-      await fs.writeFile(DB_FILE, JSON.stringify(initial, null, 2), 'utf8');
-    }
-    console.log(`[DB] Using local JSON store at ${DB_FILE} (Firebase credentials not configured)`);
+    this.initPromise = (async () => {
+      try {
+        const db = initFirebaseFirestore();
+        if (db) {
+          this.firestore = db;
+          await this.ensureDefaultSettingsFirestore();
+          console.log('[DB] Connected to Firebase Firestore via firebase-admin');
+          return;
+        }
+        console.warn(
+          '[DB] Firebase Admin credentials not configured; using read-safe in-memory store (set FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY).'
+        );
+      } catch (err) {
+        console.error('[DB] Firebase Admin initialization failed:', err.message);
+        this.firestore = null;
+      }
+    })();
+
+    return this.initPromise;
   }
 
   getMode() {
-    return this.firestore ? 'firebase-firestore' : 'json-file';
+    return this.firestore ? 'firebase-firestore' : 'in-memory';
   }
 
   async ensureDefaultSettingsFirestore() {
@@ -80,29 +74,6 @@ class DataStore {
     }
   }
 
-  async readJson() {
-    const raw = await fs.readFile(DB_FILE, 'utf8');
-    const parsed = JSON.parse(raw);
-    if (!parsed.settings) parsed.settings = structuredClone(DEFAULT_SETTINGS);
-    if (!Array.isArray(parsed.enquiries)) parsed.enquiries = [];
-    if (!Array.isArray(parsed.conversations)) parsed.conversations = [];
-    if (!Array.isArray(parsed.processedMessageIds)) parsed.processedMessageIds = [];
-    return parsed;
-  }
-
-  async mutateJson(mutator) {
-    const task = this.writeQueue.then(async () => {
-      const data = await this.readJson();
-      const result = await mutator(data);
-      const tmp = `${DB_FILE}.tmp`;
-      await fs.writeFile(tmp, JSON.stringify(data, null, 2), 'utf8');
-      await fs.rename(tmp, DB_FILE);
-      return result;
-    });
-    this.writeQueue = task.catch(() => {});
-    return task;
-  }
-
   // ---------------- SETTINGS ----------------
   async getSettings() {
     if (this.firestore) {
@@ -114,8 +85,7 @@ class DataStore {
       }
       return { ...structuredClone(DEFAULT_SETTINGS), ...snap.data() };
     }
-    const data = await this.readJson();
-    return data.settings;
+    return this.memory.settings;
   }
 
   async updateSettings(updates) {
@@ -135,18 +105,44 @@ class DataStore {
       return merged;
     }
 
-    return this.mutateJson((data) => {
-      data.settings = {
-        ...data.settings,
-        ...updates,
-        courses: {
-          ...data.settings.courses,
-          ...(updates.courses || {}),
-        },
-        updatedAt: new Date().toISOString(),
-      };
-      return data.settings;
-    });
+    this.memory.settings = {
+      ...this.memory.settings,
+      ...updates,
+      courses: {
+        ...this.memory.settings.courses,
+        ...(updates.courses || {}),
+      },
+      updatedAt: new Date().toISOString(),
+    };
+    return this.memory.settings;
+  }
+
+  // ---------------- ADMIN AUTH OVERRIDE (No .env disk writes) ----------------
+  async getAdminPasswordOverride() {
+    if (this.firestore) {
+      const snap = await this.firestore
+        .collection(SETTINGS_COLLECTION)
+        .doc(ADMIN_AUTH_DOC_ID)
+        .get();
+      if (!snap.exists) return null;
+      return snap.data()?.passwordHash || null;
+    }
+    return this.memory.adminAuth?.passwordHash || null;
+  }
+
+  async setAdminPasswordOverride(passwordHash) {
+    const record = {
+      passwordHash,
+      updatedAt: new Date().toISOString(),
+    };
+    if (this.firestore) {
+      await this.firestore
+        .collection(SETTINGS_COLLECTION)
+        .doc(ADMIN_AUTH_DOC_ID)
+        .set(record, { merge: true });
+      return;
+    }
+    this.memory.adminAuth = record;
   }
 
   // ---------------- ENQUIRIES ----------------
@@ -159,8 +155,7 @@ class DataStore {
         .get();
       list = snap.docs.map((doc) => ({ _id: doc.id, ...doc.data() }));
     } else {
-      const data = await this.readJson();
-      list = [...data.enquiries];
+      list = [...this.memory.enquiries];
     }
 
     if (course && course !== 'All') {
@@ -190,8 +185,7 @@ class DataStore {
       if (!snap.exists) return null;
       return { _id: snap.id, ...snap.data() };
     }
-    const data = await this.readJson();
-    return data.enquiries.find((e) => e._id === id) || null;
+    return this.memory.enquiries.find((e) => e._id === id) || null;
   }
 
   async createEnquiry(payload) {
@@ -200,14 +194,12 @@ class DataStore {
       const ref = await this.firestore.collection(ENQUIRIES_COLLECTION).add(docData);
       return { _id: ref.id, ...docData };
     }
-    return this.mutateJson((data) => {
-      const entry = {
-        _id: crypto.randomUUID(),
-        ...buildEnquiryDocument(payload),
-      };
-      data.enquiries.unshift(entry);
-      return entry;
-    });
+    const entry = {
+      _id: crypto.randomUUID(),
+      ...buildEnquiryDocument(payload),
+    };
+    this.memory.enquiries.unshift(entry);
+    return entry;
   }
 
   async updateEnquiry(id, updates) {
@@ -223,16 +215,14 @@ class DataStore {
       await ref.set(merged, { merge: true });
       return { _id: snap.id, ...merged };
     }
-    return this.mutateJson((data) => {
-      const idx = data.enquiries.findIndex((e) => e._id === id);
-      if (idx === -1) return null;
-      data.enquiries[idx] = {
-        ...data.enquiries[idx],
-        ...updates,
-        updatedAt: new Date().toISOString(),
-      };
-      return data.enquiries[idx];
-    });
+    const idx = this.memory.enquiries.findIndex((e) => e._id === id);
+    if (idx === -1) return null;
+    this.memory.enquiries[idx] = {
+      ...this.memory.enquiries[idx],
+      ...updates,
+      updatedAt: new Date().toISOString(),
+    };
+    return this.memory.enquiries[idx];
   }
 
   async deleteEnquiry(id) {
@@ -243,11 +233,9 @@ class DataStore {
       await ref.delete();
       return true;
     }
-    return this.mutateJson((data) => {
-      const before = data.enquiries.length;
-      data.enquiries = data.enquiries.filter((e) => e._id !== id);
-      return data.enquiries.length < before;
-    });
+    const before = this.memory.enquiries.length;
+    this.memory.enquiries = this.memory.enquiries.filter((e) => e._id !== id);
+    return this.memory.enquiries.length < before;
   }
 
   // ---------------- CONVERSATIONS ----------------
@@ -260,8 +248,7 @@ class DataStore {
       if (!snap.exists) return null;
       return { _id: snap.id, ...snap.data() };
     }
-    const data = await this.readJson();
-    return data.conversations.find((c) => c.sessionId === sessionId) || null;
+    return this.memory.conversations.find((c) => c.sessionId === sessionId) || null;
   }
 
   async upsertConversation(sessionId, payload) {
@@ -280,24 +267,23 @@ class DataStore {
       await ref.set(merged, { merge: true });
       return { _id: ref.id, ...merged };
     }
-    return this.mutateJson((data) => {
-      const idx = data.conversations.findIndex((c) => c.sessionId === sessionId);
-      const now = new Date().toISOString();
-      if (idx === -1) {
-        const created = {
-          _id: crypto.randomUUID(),
-          ...buildConversationDocument(sessionId, payload),
-        };
-        data.conversations.push(created);
-        return created;
-      }
-      data.conversations[idx] = {
-        ...data.conversations[idx],
-        ...payload,
-        updatedAt: now,
+
+    const idx = this.memory.conversations.findIndex((c) => c.sessionId === sessionId);
+    const now = new Date().toISOString();
+    if (idx === -1) {
+      const created = {
+        _id: crypto.randomUUID(),
+        ...buildConversationDocument(sessionId, payload),
       };
-      return data.conversations[idx];
-    });
+      this.memory.conversations.push(created);
+      return created;
+    }
+    this.memory.conversations[idx] = {
+      ...this.memory.conversations[idx],
+      ...payload,
+      updatedAt: now,
+    };
+    return this.memory.conversations[idx];
   }
 
   async markExternalMessageProcessed(externalId) {
@@ -311,16 +297,11 @@ class DataStore {
       await ref.set({ externalId, processedAt: new Date().toISOString() });
       return false;
     }
-    return this.mutateJson((data) => {
-      if (data.processedMessageIds.includes(externalId)) {
-        return true;
-      }
-      data.processedMessageIds.push(externalId);
-      if (data.processedMessageIds.length > 5000) {
-        data.processedMessageIds = data.processedMessageIds.slice(-2500);
-      }
-      return false;
-    });
+    if (this.memory.processedMessageIds.has(externalId)) {
+      return true;
+    }
+    this.memory.processedMessageIds.add(externalId);
+    return false;
   }
 }
 
