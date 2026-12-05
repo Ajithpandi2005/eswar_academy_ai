@@ -18,6 +18,7 @@ import enquiryRoutes from './routes/enquiryRoutes.js';
 import settingsRoutes from './routes/settingsRoutes.js';
 import chatRoutes from './routes/chatRoutes.js';
 import whatsappRoutes from './routes/whatsappRoutes.js';
+import videoRoutes from './routes/videoRoutes.js';
 
 const app = express();
 
@@ -74,7 +75,6 @@ const corsOptions = {
     if (
       !normalizedOrigin ||
       allowedOrigins.includes(normalizedOrigin) ||
-      netlifyPreviewRegex.test(normalizedOrigin) ||
       vercelPreviewRegex.test(normalizedOrigin)
     ) {
       return callback(null, true);
@@ -123,7 +123,7 @@ app.use(
 
 app.use(
   express.json({
-    limit: '1mb',
+    limit: '2mb',
   })
 );
 
@@ -197,6 +197,9 @@ app.use('/api/chat', chatRoutes);
 
 // WhatsApp
 app.use('/api/whatsapp', whatsappRoutes);
+
+// Academy Videos
+app.use('/api/videos', videoRoutes);
 
 // ==========================================
 // 8. 404 HANDLER

@@ -29,6 +29,7 @@ export default function App() {
   const [view, setView] = useState(isAdminPath() ? 'admin' : 'public');
   const [language, setLanguage] = useState('English');
   const [settings, setSettings] = useState(FALLBACK_SETTINGS);
+  const [videos, setVideos] = useState([]);
 
   useEffect(() => {
     document.documentElement.lang = language === 'Tamil' ? 'ta' : 'en';
@@ -39,6 +40,13 @@ export default function App() {
       .getSettings()
       .then((res) => {
         if (res?.settings) setSettings(res.settings);
+      })
+      .catch(() => {});
+
+    api
+      .getVideos()
+      .then((res) => {
+        if (Array.isArray(res?.videos)) setVideos(res.videos);
       })
       .catch(() => {});
   }, []);
@@ -66,6 +74,7 @@ export default function App() {
       <AdminPage
         settings={settings}
         onSettingsUpdated={setSettings}
+        onVideosUpdated={setVideos}
         onBackToSite={() => navigateTo('public')}
       />
     );
@@ -74,6 +83,7 @@ export default function App() {
   return (
     <HomePage
       settings={settings}
+      videos={videos}
       language={language}
       onToggleLanguage={() =>
         setLanguage((prev) => (prev === 'English' ? 'Tamil' : 'English'))

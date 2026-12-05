@@ -79,6 +79,8 @@ export const TRANSLATIONS = {
     statusConfirmed: 'Confirmed',
     statusPending: 'Pending Confirmation',
     faqHeading: 'Frequently Asked Questions',
+    videosHeading: 'Academy Training Videos',
+    videosEmptyNote: 'Academy training videos uploaded by our team will appear here.',
     enquiryHeading: 'Student Enquiry Form',
     enquirySubheading:
       'Leave your contact and course preference below. We store your details only with your consent so our academy staff can follow up.',
@@ -204,6 +206,8 @@ export const TRANSLATIONS = {
     statusConfirmed: 'உறுதிப்படுத்தப்பட்டது',
     statusPending: 'உறுதிப்படுத்தப்படும்',
     faqHeading: 'அடிக்கடி கேட்கப்படும் கேள்விகள்',
+    videosHeading: 'அகாடமி பயிற்சி வீடியோக்கள்',
+    videosEmptyNote: 'அகாடமி நிர்வாகத்தால் பதிவேற்றப்படும் பயிற்சி வீடியோக்கள் இங்கே காட்டப்படும்.',
     enquiryHeading: 'மாணவர் விசாரணைப் படிவம்',
     enquirySubheading:
       'உங்கள் பெயர், தொலைபேசி எண் மற்றும் விருப்பப் பயிற்சியைப் பகிரவும். உங்கள் சம்மதத்துடன் மட்டுமே விவரங்கள் சேமிக்கப்படும்.',

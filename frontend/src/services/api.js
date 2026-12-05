@@ -142,4 +142,88 @@ export const api = {
     }),
 
   getWhatsAppStatus: () => request('/api/whatsapp/status', { auth: true }),
+
+  getVideos: () => request('/api/videos'),
+
+  getAdminVideos: () => request('/api/videos/admin', { auth: true }),
+
+  addVideoLink: (payload) =>
+    request('/api/videos/admin/link', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      auth: true,
+    }),
+
+  deleteVideo: (id) =>
+    request(`/api/videos/admin/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      auth: true,
+    }),
+
+  async uploadVideoFile({ file, title, caption, onProgress }) {
+    const CHUNK_SIZE = 512 * 1024;
+    const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
+    const mimeType = file.type || 'video/mp4';
+
+    const initRes = await request('/api/videos/admin/upload/init', {
+      method: 'POST',
+      body: JSON.stringify({
+        title,
+        caption,
+        fileName: file.name,
+        mimeType,
+        fileSize: file.size,
+        totalChunks,
+      }),
+      auth: true,
+    });
+
+    const videoId = initRes.video.id;
+    onProgress?.(5);
+
+    try {
+      for (let i = 0; i < totalChunks; i += 1) {
+        const start = i * CHUNK_SIZE;
+        const end = Math.min(start + CHUNK_SIZE, file.size);
+        const buf = await file.slice(start, end).arrayBuffer();
+        const dataBase64 = arrayBufferToBase64(buf);
+
+        await request(`/api/videos/admin/upload/${encodeURIComponent(videoId)}/chunk`, {
+          method: 'POST',
+          body: JSON.stringify({ index: i, dataBase64 }),
+          auth: true,
+        });
+
+        const pct = Math.min(95, Math.round(((i + 1) / totalChunks) * 90) + 5);
+        onProgress?.(pct);
+      }
+
+      const doneRes = await request(
+        `/api/videos/admin/upload/${encodeURIComponent(videoId)}/complete`,
+        { method: 'POST', auth: true }
+      );
+      onProgress?.(100);
+      return doneRes;
+    } catch (err) {
+      await request(`/api/videos/admin/${encodeURIComponent(videoId)}`, {
+        method: 'DELETE',
+        auth: true,
+      }).catch(() => {});
+      throw err;
+    }
+  },
 };
+
+export function getVideoStreamUrl(videoId) {
+  return `${API_BASE}/api/videos/${encodeURIComponent(videoId)}/stream`;
+}
+
+function arrayBufferToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  const parts = [];
+  const step = 0x8000;
+  for (let i = 0; i < bytes.length; i += step) {
+    parts.push(String.fromCharCode(...bytes.subarray(i, i + step)));
+  }
+  return btoa(parts.join(''));
+}
