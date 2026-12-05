@@ -23,6 +23,7 @@ app.set('trust proxy', 1);
 const defaultOrigins = [
   'http://localhost:5173',
   'http://127.0.0.1:5173',
+  'https://eswararmypoliceacademysince2016.vercel.app',
   'https://ewar-army-police-academy.vercel.app',
   'https://ewar-army-police-academy.netlify.app',
 ];
@@ -34,26 +35,30 @@ const envOrigins = (process.env.FRONTEND_URL || '')
 
 const allowedOrigins = Array.from(new Set([...defaultOrigins, ...envOrigins]));
 const netlifyPreviewRegex = /^https:\/\/[a-z0-9-]+--ewar-army-police-academy\.netlify\.app$/i;
-const vercelPreviewRegex = /^https:\/\/(?:ewar-army-police-academy[a-z0-9-]*|eswararmypoliceacademysince2016-[a-z0-9]+)\.vercel\.app$/i;
+const vercelPreviewRegex = /^https:\/\/(?:ewar|eswar)[a-z0-9-]*\.vercel\.app$/i;
 
-app.use(helmet());
-app.use(
-  cors({
-    origin(origin, callback) {
-      const normalizedOrigin = origin ? origin.replace(/\/$/, '') : '';
-      if (
-        !normalizedOrigin ||
-        allowedOrigins.includes(normalizedOrigin) ||
-        netlifyPreviewRegex.test(normalizedOrigin) ||
-        vercelPreviewRegex.test(normalizedOrigin)
-      ) {
-        return callback(null, true);
-      }
-      return callback(new Error(`Origin ${origin} not allowed by CORS`));
-    },
-    credentials: true,
-  })
-);
+const corsOptions = {
+  origin(origin, callback) {
+    const normalizedOrigin = origin ? origin.replace(/\/$/, '') : '';
+    if (
+      !normalizedOrigin ||
+      allowedOrigins.includes(normalizedOrigin) ||
+      netlifyPreviewRegex.test(normalizedOrigin) ||
+      vercelPreviewRegex.test(normalizedOrigin)
+    ) {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS blocked: ${origin}`));
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,
+  optionsSuccessStatus: 204,
+};
+
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
+app.use(helmet({ crossOriginResourcePolicy: false }));
 app.use(express.json({ limit: '1mb' }));
 
 // Ensure Firebase/store initialization completes before handling requests (serverless-safe)
@@ -99,6 +104,11 @@ app.use('/api/whatsapp', whatsappRoutes);
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'API route not found' });
+});
+
+app.use((err, _req, res, _next) => {
+  const status = err.message?.startsWith('CORS blocked:') ? 403 : 500;
+  res.status(status).json({ error: err.message || 'Internal server error' });
 });
 
 if (!process.env.VERCEL) {
