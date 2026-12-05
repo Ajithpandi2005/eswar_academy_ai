@@ -23,9 +23,7 @@ app.set('trust proxy', 1);
 const defaultOrigins = [
   'http://localhost:5173',
   'http://127.0.0.1:5173',
-  'https://eswararmypoliceacademysince2016.vercel.app',
-  'https://ewar-army-police-academy.vercel.app',
-  'https://ewar-army-police-academy.netlify.app',
+  'https://eswararmypoliceacademysince2016.vercel.app'
 ];
 
 const envOrigins = (process.env.FRONTEND_URL || '')
@@ -34,7 +32,6 @@ const envOrigins = (process.env.FRONTEND_URL || '')
   .filter(Boolean);
 
 const allowedOrigins = Array.from(new Set([...defaultOrigins, ...envOrigins]));
-const netlifyPreviewRegex = /^https:\/\/[a-z0-9-]+--ewar-army-police-academy\.netlify\.app$/i;
 const vercelPreviewRegex = /^https:\/\/(?:ewar|eswar)[a-z0-9-]*\.vercel\.app$/i;
 
 const corsOptions = {
@@ -43,7 +40,6 @@ const corsOptions = {
     if (
       !normalizedOrigin ||
       allowedOrigins.includes(normalizedOrigin) ||
-      netlifyPreviewRegex.test(normalizedOrigin) ||
       vercelPreviewRegex.test(normalizedOrigin)
     ) {
       return callback(null, true);
