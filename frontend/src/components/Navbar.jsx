@@ -177,8 +177,8 @@ export default function Navbar({
             <button
               type="button"
               className="btn btn-nav-menu btn-sm menu-button"
-              popoverTarget={supportsPopover ? 'site-menu' : undefined}
-              popoverTargetAction={supportsPopover ? 'toggle' : undefined}
+              popovertarget={supportsPopover ? 'site-menu' : undefined}
+              popovertargetaction={supportsPopover ? 'toggle' : undefined}
               aria-controls="site-menu"
               aria-expanded={menuOpen}
               onClick={supportsPopover ? undefined : handleFallbackToggle}
