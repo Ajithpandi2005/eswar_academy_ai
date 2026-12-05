@@ -39,7 +39,9 @@ const vercelPreviewRegex = /^https:\/\/(?:ewar|eswar)[a-z0-9-]*\.vercel\.app$/i;
 
 const corsOptions = {
   origin(origin, callback) {
-    const normalizedOrigin = origin ? origin.replace(/\/$/, '') : '';
+    const normalizedOrigin = origin
+      ? origin.trim().replace(/\/$/, '')
+      : '';
     if (
       !normalizedOrigin ||
       allowedOrigins.includes(normalizedOrigin) ||
@@ -48,7 +50,9 @@ const corsOptions = {
     ) {
       return callback(null, true);
     }
-    return callback(new Error(`CORS blocked: ${origin}`));
+    // Return a normal CORS rejection instead of throwing. Throwing here can
+    // make Vercel return a generic 500 response without CORS headers.
+    return callback(null, false);
   },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
