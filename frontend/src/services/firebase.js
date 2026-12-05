@@ -1,5 +1,4 @@
 import { getApps, initializeApp } from 'firebase/app';
-import { getAnalytics, isSupported } from 'firebase/analytics';
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyCqDaH__M2BW4TAJ7215ulspVJyB931PAY',
@@ -14,14 +13,3 @@ const firebaseConfig = {
 
 export const firebaseApp =
   getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
-
-export let analytics = null;
-if (typeof window !== 'undefined') {
-  isSupported()
-    .then((supported) => {
-      if (supported) {
-        analytics = getAnalytics(firebaseApp);
-      }
-    })
-    .catch(() => {});
-}
