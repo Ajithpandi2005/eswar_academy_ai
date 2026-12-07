@@ -160,10 +160,12 @@ export const api = {
       auth: true,
     }),
 
-  async uploadVideoFile({ file, title, caption, onProgress }) {
-    const CHUNK_SIZE = 512 * 1024;
+  async uploadVideoFile({ file, title, caption, onProgress, signal }) {
+    const CHUNK_SIZE = 640 * 1024;
+    const CONCURRENCY = 3;
+    const MAX_RETRIES = 3;
     const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
-    const mimeType = file.type || 'video/mp4';
+    const mimeType = file.type || inferMimeFromName(file.name) || 'video/mp4';
 
     const initRes = await request('/api/videos/admin/upload/init', {
       method: 'POST',
@@ -176,31 +178,67 @@ export const api = {
         totalChunks,
       }),
       auth: true,
+      signal,
     });
 
     const videoId = initRes.video.id;
     onProgress?.(5);
 
-    try {
-      for (let i = 0; i < totalChunks; i += 1) {
-        const start = i * CHUNK_SIZE;
-        const end = Math.min(start + CHUNK_SIZE, file.size);
-        const buf = await file.slice(start, end).arrayBuffer();
-        const dataBase64 = arrayBufferToBase64(buf);
+    let completedChunks = 0;
 
-        await request(`/api/videos/admin/upload/${encodeURIComponent(videoId)}/chunk`, {
-          method: 'POST',
-          body: JSON.stringify({ index: i, dataBase64 }),
-          auth: true,
-        });
+    async function sendChunkWithRetry(index) {
+      const start = index * CHUNK_SIZE;
+      const end = Math.min(start + CHUNK_SIZE, file.size);
+      const buf = await file.slice(start, end).arrayBuffer();
+      const dataBase64 = arrayBufferToBase64(buf);
 
-        const pct = Math.min(95, Math.round(((i + 1) / totalChunks) * 90) + 5);
-        onProgress?.(pct);
+      let lastErr;
+      for (let attempt = 1; attempt <= MAX_RETRIES; attempt += 1) {
+        if (signal?.aborted) {
+          throw new Error('Upload cancelled.');
+        }
+        try {
+          await request(`/api/videos/admin/upload/${encodeURIComponent(videoId)}/chunk`, {
+            method: 'POST',
+            body: JSON.stringify({ index, dataBase64 }),
+            auth: true,
+            signal,
+          });
+          completedChunks += 1;
+          const pct = Math.min(95, Math.round((completedChunks / totalChunks) * 90) + 5);
+          onProgress?.(pct);
+          return;
+        } catch (err) {
+          lastErr = err;
+          if (signal?.aborted || err.name === 'AbortError' || err.status === 401) {
+            throw err;
+          }
+          if (attempt < MAX_RETRIES) {
+            await new Promise((r) => setTimeout(r, 500 * attempt));
+          }
+        }
       }
+      throw lastErr;
+    }
+
+    try {
+      let nextIndex = 0;
+      const workers = Array.from(
+        { length: Math.min(CONCURRENCY, totalChunks) },
+        async () => {
+          while (nextIndex < totalChunks) {
+            const idx = nextIndex;
+            nextIndex += 1;
+            await sendChunkWithRetry(idx);
+          }
+        }
+      );
+
+      await Promise.all(workers);
 
       const doneRes = await request(
         `/api/videos/admin/upload/${encodeURIComponent(videoId)}/complete`,
-        { method: 'POST', auth: true }
+        { method: 'POST', auth: true, signal }
       );
       onProgress?.(100);
       return doneRes;
@@ -209,6 +247,9 @@ export const api = {
         method: 'DELETE',
         auth: true,
       }).catch(() => {});
+      if (err.name === 'AbortError') {
+        throw new Error('Video upload was cancelled.');
+      }
       throw err;
     }
   },
@@ -218,10 +259,26 @@ export function getVideoStreamUrl(videoId) {
   return `${API_BASE}/api/videos/${encodeURIComponent(videoId)}/stream`;
 }
 
+function inferMimeFromName(fileName = '') {
+  const ext = fileName.split('.').pop().trim().toLowerCase();
+  const map = {
+    mp4: 'video/mp4',
+    m4v: 'video/mp4',
+    mov: 'video/quicktime',
+    webm: 'video/webm',
+    ogg: 'video/ogg',
+    ogv: 'video/ogg',
+    mkv: 'video/x-matroska',
+    '3gp': 'video/3gpp',
+    avi: 'video/x-msvideo',
+  };
+  return map[ext] || '';
+}
+
 function arrayBufferToBase64(buffer) {
   const bytes = new Uint8Array(buffer);
   const parts = [];
-  const step = 0x8000;
+  const step = 0x1000;
   for (let i = 0; i < bytes.length; i += step) {
     parts.push(String.fromCharCode(...bytes.subarray(i, i + step)));
   }

@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
-import { Film, Link2, Trash2, Upload, Video } from 'lucide-react';
+import { Film, Link2, Trash2, Upload, Video, X } from 'lucide-react';
 import { api, getVideoStreamUrl } from '../services/api.js';
 
-const MAX_FILE_BYTES = 25 * 1024 * 1024;
+const MAX_FILE_BYTES = 50 * 1024 * 1024;
+const ALLOWED_EXT_REGEX = /\.(mp4|m4v|mov|webm|ogg|ogv|mkv|3gp|avi|mpeg|mpg)$/i;
 
 function formatBytes(bytes) {
   if (!bytes) return '0 MB';
@@ -23,11 +24,22 @@ export default function AdminVideos({ videos, onRefresh }) {
   const [feedback, setFeedback] = useState({ type: '', text: '' });
 
   const fileInputRef = useRef(null);
+  const abortRef = useRef(null);
 
-  function handleFileChange(e) {
+  function acceptSelectedFile(file) {
     setFeedback({ type: '', text: '' });
-    const file = e.target.files?.[0];
     if (!file) {
+      setSelectedFile(null);
+      return;
+    }
+
+    const looksLikeVideo =
+      (file.type && file.type.startsWith('video/')) || ALLOWED_EXT_REGEX.test(file.name);
+    if (!looksLikeVideo) {
+      setFeedback({
+        type: 'error',
+        text: 'Please choose a valid video file (MP4, MOV, WebM, MKV, or 3GP).',
+      });
       setSelectedFile(null);
       return;
     }
@@ -35,10 +47,9 @@ export default function AdminVideos({ videos, onRefresh }) {
     if (file.size > MAX_FILE_BYTES) {
       setFeedback({
         type: 'error',
-        text: `File size is ${formatBytes(file.size)}. Maximum direct upload size is 25 MB (or paste a YouTube / video URL instead).`,
+        text: `File size is ${formatBytes(file.size)}. Maximum direct upload size is 50 MB — for larger videos, switch to "YouTube / Google Drive Link".`,
       });
       setSelectedFile(null);
-      e.target.value = '';
       return;
     }
 
@@ -49,16 +60,28 @@ export default function AdminVideos({ videos, onRefresh }) {
     }
   }
 
+  function handleFileChange(e) {
+    const file = e.target.files?.[0];
+    acceptSelectedFile(file);
+    e.target.value = '';
+  }
+
   async function handleFileUpload(e) {
     e.preventDefault();
+    if (!title.trim()) {
+      setFeedback({ type: 'error', text: 'Please enter a video title.' });
+      return;
+    }
     if (!selectedFile) {
-      setFeedback({ type: 'error', text: 'Please select a video file to upload.' });
+      setFeedback({ type: 'error', text: 'Please choose a video file to upload.' });
       return;
     }
 
     setFeedback({ type: '', text: '' });
     setUploading(true);
     setProgress(0);
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     try {
       await api.uploadVideoFile({
@@ -66,20 +89,21 @@ export default function AdminVideos({ videos, onRefresh }) {
         title: title.trim(),
         caption: caption.trim(),
         onProgress: setProgress,
+        signal: controller.signal,
       });
 
       setTitle('');
       setCaption('');
       setSelectedFile(null);
-      if (fileInputRef.current) fileInputRef.current.value = '';
       setFeedback({
         type: 'success',
-        text: 'Video uploaded successfully. Visitors can now watch it on the website.',
+        text: 'Video uploaded successfully! Visitors can now watch it on the website.',
       });
       await onRefresh();
     } catch (err) {
       setFeedback({ type: 'error', text: err.message || 'Video upload failed.' });
     } finally {
+      abortRef.current = null;
       setUploading(false);
       setProgress(0);
     }
@@ -87,6 +111,14 @@ export default function AdminVideos({ videos, onRefresh }) {
 
   async function handleAddLink(e) {
     e.preventDefault();
+    if (!title.trim()) {
+      setFeedback({ type: 'error', text: 'Please enter a video title.' });
+      return;
+    }
+    if (!videoUrl.trim()) {
+      setFeedback({ type: 'error', text: 'Please enter a valid video URL.' });
+      return;
+    }
     setFeedback({ type: '', text: '' });
     setUploading(true);
 
@@ -162,7 +194,7 @@ export default function AdminVideos({ videos, onRefresh }) {
               disabled={uploading}
             >
               <Link2 size={15} aria-hidden="true" />
-              <span>YouTube / Video URL</span>
+              <span>YouTube / Google Drive Link</span>
             </button>
           </div>
         </div>
@@ -181,6 +213,7 @@ export default function AdminVideos({ videos, onRefresh }) {
         <form
           onSubmit={uploadMode === 'file' ? handleFileUpload : handleAddLink}
           style={{ marginBlockStart: '1.1rem' }}
+          noValidate
         >
           <div className="admin-detail-grid" style={{ marginBlockStart: 0 }}>
             <div className="form-group">
@@ -219,42 +252,54 @@ export default function AdminVideos({ videos, onRefresh }) {
 
           {uploadMode === 'file' ? (
             <div className="form-group">
-              <label htmlFor="video-file-input" className="form-label">
-                Select Video File (MP4, WebM, MOV — max 25 MB) <span className="required-mark">*</span>
-              </label>
-              <label className="upload-dropzone" htmlFor="video-file-input">
+              <span className="form-label">
+                Select Video File (MP4, MOV, WebM, MKV — max 50 MB) <span className="required-mark">*</span>
+              </span>
+              <input
+                ref={fileInputRef}
+                id="video-file-input"
+                type="file"
+                accept="video/*,.mp4,.mov,.webm,.m4v,.mkv,.3gp"
+                className="visually-hidden"
+                disabled={uploading}
+                onChange={handleFileChange}
+              />
+              <button
+                type="button"
+                className="upload-dropzone"
+                disabled={uploading}
+                onClick={() => fileInputRef.current?.click()}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  if (!uploading) {
+                    acceptSelectedFile(e.dataTransfer.files?.[0]);
+                  }
+                }}
+              >
                 <Film size={24} color="var(--navy)" aria-hidden="true" />
-                <div>
+                <div style={{ textAlign: 'start' }}>
                   <strong>
-                    {selectedFile ? selectedFile.name : 'Tap to choose a video from phone or PC'}
+                    {selectedFile ? selectedFile.name : 'Tap or drag a video from phone or PC'}
                   </strong>
                   <span>
                     {selectedFile
                       ? `${formatBytes(selectedFile.size)} · Ready to upload`
-                      : 'Supports MP4, WebM, MOV up to 25 MB'}
+                      : 'Supports MP4, MOV, WebM, MKV, 3GP up to 50 MB'}
                   </span>
                 </div>
-                <input
-                  ref={fileInputRef}
-                  id="video-file-input"
-                  type="file"
-                  accept="video/mp4,video/webm,video/quicktime,video/ogg,video/x-m4v"
-                  className="visually-hidden"
-                  disabled={uploading}
-                  onChange={handleFileChange}
-                />
-              </label>
+              </button>
             </div>
           ) : (
             <div className="form-group">
               <label htmlFor="video-url-input" className="form-label">
-                YouTube or Direct Video Link <span className="required-mark">*</span>
+                YouTube, Google Drive, Vimeo, or Direct Video URL <span className="required-mark">*</span>
               </label>
               <input
                 id="video-url-input"
                 type="url"
                 className="form-control"
-                placeholder="https://www.youtube.com/watch?v=... or https://.../video.mp4"
+                placeholder="https://www.youtube.com/watch?v=... or https://drive.google.com/file/d/.../view"
                 required
                 disabled={uploading}
                 value={videoUrl}
@@ -275,22 +320,35 @@ export default function AdminVideos({ videos, onRefresh }) {
             </div>
           )}
 
-          <button type="submit" className="btn btn-primary" disabled={uploading}>
-            {uploadMode === 'file' ? (
-              <Upload size={17} aria-hidden="true" />
-            ) : (
-              <Link2 size={17} aria-hidden="true" />
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem' }}>
+            <button type="submit" className="btn btn-primary" disabled={uploading}>
+              {uploadMode === 'file' ? (
+                <Upload size={17} aria-hidden="true" />
+              ) : (
+                <Link2 size={17} aria-hidden="true" />
+              )}
+              <span>
+                {uploading
+                  ? uploadMode === 'file'
+                    ? `Uploading (${progress}%)...`
+                    : 'Saving...'
+                  : uploadMode === 'file'
+                    ? 'Upload Video'
+                    : 'Add Video Link'}
+              </span>
+            </button>
+
+            {uploading && uploadMode === 'file' && (
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => abortRef.current?.abort()}
+              >
+                <X size={16} aria-hidden="true" />
+                <span>Cancel</span>
+              </button>
             )}
-            <span>
-              {uploading
-                ? uploadMode === 'file'
-                  ? `Uploading (${progress}%)...`
-                  : 'Saving...'
-                : uploadMode === 'file'
-                  ? 'Upload Video'
-                  : 'Add Video Link'}
-            </span>
-          </button>
+          </div>
         </form>
       </div>
 
@@ -311,7 +369,7 @@ export default function AdminVideos({ videos, onRefresh }) {
             {readyVideos.map((video) => (
               <article key={video.id} className="video-item-card">
                 <div className="video-player-frame">
-                  {video.sourceType === 'youtube' && video.embedUrl ? (
+                  {video.embedUrl ? (
                     <iframe
                       src={video.embedUrl}
                       title={video.title}
@@ -341,7 +399,9 @@ export default function AdminVideos({ videos, onRefresh }) {
                         ? formatBytes(video.fileSize)
                         : video.sourceType === 'youtube'
                           ? 'YouTube'
-                          : 'Video Link'}
+                          : video.embedUrl
+                            ? 'Embedded Video'
+                            : 'Video Link'}
                     </span>
                   </div>
                   {video.caption && <p>{video.caption}</p>}
