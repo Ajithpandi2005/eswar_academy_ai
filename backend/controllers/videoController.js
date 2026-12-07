@@ -1,13 +1,13 @@
 import { store } from '../config/store.js';
 import { cleanString } from '../utils/sanitize.js';
 import {
-  ALLOWED_VIDEO_MIME_TYPES,
   CHUNK_SIZE_BYTES,
   MAX_UPLOAD_BYTES,
   normalizeExternalVideoUrl,
+  resolveVideoMimeType,
 } from '../models/Video.js';
 
-const MAX_STREAM_WINDOW_BYTES = 3 * CHUNK_SIZE_BYTES; // 1.5 MB per HTTP 206 window
+const MAX_STREAM_WINDOW_BYTES = 2 * CHUNK_SIZE_BYTES; // ~1.28 MB per HTTP 206 window
 
 export async function getPublicVideos(_req, res) {
   try {
@@ -76,10 +76,10 @@ export async function initVideoUpload(req, res) {
       return res.status(400).json({ error: 'Please enter a video title.' });
     }
 
-    const cleanMime = String(mimeType || '').split(';')[0].trim().toLowerCase();
-    if (!ALLOWED_VIDEO_MIME_TYPES.has(cleanMime)) {
+    const cleanMime = resolveVideoMimeType(mimeType, fileName);
+    if (!cleanMime) {
       return res.status(400).json({
-        error: 'Unsupported video format. Please upload MP4, WebM, MOV, or OGG video.',
+        error: 'Unsupported video format. Please upload MP4, WebM, MOV, MKV, 3GP, or OGG video.',
       });
     }
 
@@ -89,7 +89,7 @@ export async function initVideoUpload(req, res) {
     }
     if (numericSize > MAX_UPLOAD_BYTES) {
       return res.status(400).json({
-        error: 'Video file exceeds 25 MB direct upload limit. For larger files, use the Video URL / YouTube tab.',
+        error: 'Video file exceeds 50 MB direct upload limit. For larger files, use the YouTube / Google Drive Link tab.',
       });
     }
 

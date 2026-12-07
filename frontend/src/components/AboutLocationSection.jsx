@@ -266,7 +266,7 @@ export default function AboutLocationSection({ settings, videos = [], language, 
                   {videos.map((video) => (
                     <article key={video.id} className="video-item-card">
                       <div className="video-player-frame">
-                        {video.sourceType === 'youtube' && video.embedUrl ? (
+                        {video.embedUrl ? (
                           <iframe
                             src={video.embedUrl}
                             title={video.title}
