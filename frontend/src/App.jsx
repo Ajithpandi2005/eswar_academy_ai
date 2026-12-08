@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import HomePage from './pages/HomePage.jsx';
+import EnquiryPage from './pages/EnquiryPage.jsx';
+import AboutCoachPage from './pages/AboutCoachPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 import { api } from './services/api.js';
 import { TRANSLATIONS } from './i18n/translations.js';
@@ -18,15 +20,23 @@ const FALLBACK_SETTINGS = {
   faqs: [],
 };
 
-function isAdminPath() {
-  return (
-    window.location.pathname.startsWith('/admin') ||
-    window.location.hash === '#/admin'
-  );
+function resolveViewFromLocation() {
+  const { pathname, hash } = window.location;
+  if (pathname.startsWith('/admin') || hash === '#/admin') {
+    return 'admin';
+  }
+  if (pathname.startsWith('/about-coach') || hash === '#/about-coach' || hash === '#about-coach') {
+    return 'about-coach';
+  }
+  if (pathname.startsWith('/enquiry') || hash === '#/enquiry' || hash === '#enquiry') {
+    return 'enquiry';
+  }
+  return 'public';
 }
 
 export default function App() {
-  const [view, setView] = useState(isAdminPath() ? 'admin' : 'public');
+  const [view, setView] = useState(resolveViewFromLocation);
+  const [selectedFormCourse, setSelectedFormCourse] = useState('Police');
   const [language, setLanguage] = useState('English');
   const [settings, setSettings] = useState(FALLBACK_SETTINGS);
   const [videos, setVideos] = useState([]);
@@ -60,7 +70,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const onPopState = () => setView(isAdminPath() ? 'admin' : 'public');
+    const onPopState = () => setView(resolveViewFromLocation());
     window.addEventListener('popstate', onPopState);
     window.addEventListener('hashchange', onPopState);
     return () => {
@@ -69,10 +79,42 @@ export default function App() {
     };
   }, []);
 
-  function navigateTo(nextView) {
+  function navigateTo(nextView, options = {}) {
+    const { hash = '#top', course } = options;
+    if (course) {
+      setSelectedFormCourse(course);
+    }
     setView(nextView);
-    const nextUrl = nextView === 'admin' ? '#/admin' : '#top';
-    window.history.pushState({}, '', nextUrl);
+
+    if (nextView === 'admin') {
+      window.history.pushState({}, '', '#/admin');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+
+    if (nextView === 'enquiry') {
+      window.history.pushState({}, '', '#/enquiry');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+
+    if (nextView === 'about-coach') {
+      window.history.pushState({}, '', '#/about-coach');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+
+    window.history.pushState({}, '', hash || '#top');
+    requestAnimationFrame(() => {
+      if (hash && hash !== '#top') {
+        const target = document.querySelector(hash);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
   }
 
   const t = TRANSLATIONS[language] || TRANSLATIONS.English;
@@ -89,6 +131,43 @@ export default function App() {
     );
   }
 
+  if (view === 'about-coach') {
+    return (
+      <AboutCoachPage
+        settings={settings}
+        language={language}
+        onToggleLanguage={() =>
+          setLanguage((prev) => (prev === 'English' ? 'Tamil' : 'English'))
+        }
+        t={t}
+        onOpenAdmin={() => navigateTo('admin')}
+        onBackToSite={() => navigateTo('public', { hash: '#top' })}
+        onNavigateSection={(sectionHash) => navigateTo('public', { hash: sectionHash })}
+        onOpenEnquiry={(course) => navigateTo('enquiry', { course })}
+        onOpenAboutCoach={() => navigateTo('about-coach')}
+      />
+    );
+  }
+
+  if (view === 'enquiry') {
+    return (
+      <EnquiryPage
+        settings={settings}
+        language={language}
+        onToggleLanguage={() =>
+          setLanguage((prev) => (prev === 'English' ? 'Tamil' : 'English'))
+        }
+        t={t}
+        selectedFormCourse={selectedFormCourse}
+        onOpenAdmin={() => navigateTo('admin')}
+        onBackToSite={() => navigateTo('public', { hash: '#top' })}
+        onNavigateSection={(sectionHash) => navigateTo('public', { hash: sectionHash })}
+        onOpenEnquiry={(course) => navigateTo('enquiry', { course })}
+        onOpenAboutCoach={() => navigateTo('about-coach')}
+      />
+    );
+  }
+
   return (
     <HomePage
       settings={settings}
@@ -100,6 +179,8 @@ export default function App() {
       }
       t={t}
       onOpenAdmin={() => navigateTo('admin')}
+      onOpenEnquiry={(course) => navigateTo('enquiry', { course })}
+      onOpenAboutCoach={() => navigateTo('about-coach')}
     />
   );
 }

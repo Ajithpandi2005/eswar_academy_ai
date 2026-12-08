@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../services/api.js';
 
-export default function EnquiryFormSection({ language, t, preselectedCourse }) {
+export default function EnquiryFormSection({
+  language,
+  t,
+  preselectedCourse,
+  embeddedInPage = false,
+}) {
   const [studentName, setStudentName] = useState('');
   const [phone, setPhone] = useState('');
   const [course, setCourse] = useState(preselectedCourse || 'Police');
@@ -65,29 +70,22 @@ export default function EnquiryFormSection({ language, t, preselectedCourse }) {
     }
   }
 
-  return (
-    <section id="enquiry" className="section enquiry-section-highlight">
-      <div className="container">
-        <div className="section-head">
-          <h2>{t.enquiryHeading}</h2>
-          <p>{t.enquirySubheading}</p>
-        </div>
+  const formContent = (
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      method="POST"
+      action="/api/enquiries/public"
+      className="form-card form-card-highlighted reveal-card"
+      aria-labelledby="enquiry-form-heading"
+      noValidate
+    >
+      <div className="form-highlight-header">
+        <h3 id="enquiry-form-heading">{t.enquiryCardTitle}</h3>
+        <span className="badge-3d badge-3d-gold">{t.enquiryCardBadge}</span>
+      </div>
 
-        <form
-          ref={formRef}
-          onSubmit={handleSubmit}
-          method="POST"
-          action="/api/enquiries/public"
-          className="form-card form-card-highlighted"
-          aria-labelledby="enquiry-form-heading"
-          noValidate
-        >
-          <div className="form-highlight-header">
-            <h3 id="enquiry-form-heading">{t.enquiryCardTitle}</h3>
-            <span className="badge-3d badge-3d-gold">{t.enquiryCardBadge}</span>
-          </div>
-
-          <div className="form-card-body">
+      <div className="form-card-body">
 
           {feedback.text && (
             <div
@@ -263,8 +261,22 @@ export default function EnquiryFormSection({ language, t, preselectedCourse }) {
           <button type="submit" className="btn btn-crimson" disabled={submitting}>
             {submitting ? t.formSubmitting : t.formSubmit}
           </button>
-          </div>
-        </form>
+      </div>
+    </form>
+  );
+
+  if (embeddedInPage) {
+    return formContent;
+  }
+
+  return (
+    <section id="enquiry" className="section enquiry-section-highlight">
+      <div className="container">
+        <div className="section-head reveal-block">
+          <h2>{t.enquiryHeading}</h2>
+          <p>{t.enquirySubheading}</p>
+        </div>
+        {formContent}
       </div>
     </section>
   );

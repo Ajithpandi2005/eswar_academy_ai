@@ -50,7 +50,7 @@ export default function AnnouncementsSection({
   return (
     <section id="announcements" className="section announcements-section">
       <div className="container">
-        <div className="announcements-header-row">
+        <div className="announcements-header-row reveal-block">
           <div className="section-head" style={{ marginBlockEnd: 0 }}>
             <div className="badge-3d badge-3d-crimson" style={{ marginBlockEnd: '0.65rem' }}>
               <Sparkles size={14} aria-hidden="true" />
@@ -103,7 +103,7 @@ export default function AnnouncementsSection({
                   : null;
 
               return (
-                <article key={item.id} className={`announcement-card ${cfg.cardClass}`}>
+                <article key={item.id} className={`announcement-card reveal-card ${cfg.cardClass}`}>
                   {item.imageUrl && (
                     <div className="announcement-image-wrap">
                       <img
@@ -154,9 +154,12 @@ export default function AnnouncementsSection({
 
                   <div className="ann-card-actions">
                     <a
-                      href="#enquiry"
+                      href="#/enquiry"
                       className="btn btn-olive btn-sm"
-                      onClick={() => mappedCourse && onSelectCourseForForm?.(mappedCourse)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onSelectCourseForForm?.(mappedCourse || 'Police');
+                      }}
                     >
                       <span>
                         {item.category === 'discount'

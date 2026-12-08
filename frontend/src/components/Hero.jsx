@@ -1,6 +1,6 @@
 import { MessageSquare, MapPin, ClipboardList, Sparkles } from 'lucide-react';
 
-export default function Hero({ settings, t, onOpenChat }) {
+export default function Hero({ settings, t, onOpenChat, onOpenEnquiry }) {
   const googleMapsUrl =
     settings?.googleMapsUrl || 'https://maps.app.goo.gl/K5pD86WKWCwFrZ2i6';
 
@@ -32,7 +32,16 @@ export default function Hero({ settings, t, onOpenChat }) {
               <span>{t.heroPrimaryCta}</span>
             </button>
 
-            <a href="#enquiry" className="btn btn-primary">
+            <a
+              href="#/enquiry"
+              className="btn btn-primary"
+              onClick={(e) => {
+                if (onOpenEnquiry) {
+                  e.preventDefault();
+                  onOpenEnquiry();
+                }
+              }}
+            >
               <ClipboardList size={18} aria-hidden="true" />
               <span>{t.heroSecondaryCta}</span>
             </a>

@@ -6,7 +6,11 @@ export default function PublicLayout({
   language,
   onToggleLanguage,
   t,
+  currentView = 'public',
   onOpenAdmin,
+  onOpenEnquiry,
+  onOpenAboutCoach,
+  onNavigateSection,
   children,
 }) {
   return (
@@ -16,10 +20,19 @@ export default function PublicLayout({
         language={language}
         onToggleLanguage={onToggleLanguage}
         t={t}
+        currentView={currentView}
         onOpenAdmin={onOpenAdmin}
+        onOpenEnquiry={onOpenEnquiry}
+        onOpenAboutCoach={onOpenAboutCoach}
+        onNavigateSection={onNavigateSection}
       />
       <main>{children}</main>
-      <Footer settings={settings} t={t} onOpenAdmin={onOpenAdmin} />
+      <Footer
+        settings={settings}
+        t={t}
+        onOpenAdmin={onOpenAdmin}
+        onOpenAboutCoach={onOpenAboutCoach}
+      />
     </div>
   );
 }
