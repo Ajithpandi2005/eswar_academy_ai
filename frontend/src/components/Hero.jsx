@@ -8,19 +8,9 @@ export default function Hero({ settings, t, onOpenChat, onOpenEnquiry }) {
     <section id="top" className="hero hero-with-banner">
       <div className="container hero-grid">
         <div>
-          <div className="hero-emblem-row">
-            <img
-              src="/eswar-logo.png"
-              alt="Eswar Army Academy — Since 2016"
-              width="82"
-              height="82"
-              fetchpriority="high"
-              className="academy-logo academy-logo-hero"
-            />
-            <div className="hero-badge badge-3d badge-3d-crimson" style={{ marginBlockEnd: 0 }}>
-              <Sparkles size={15} aria-hidden="true" />
-              <span>{t.heroBadge}</span>
-            </div>
+          <div className="hero-badge badge-3d badge-3d-crimson">
+            <Sparkles size={15} aria-hidden="true" />
+            <span>{t.heroBadge}</span>
           </div>
 
           <h1>{t.heroTitle}</h1>
