@@ -151,7 +151,7 @@ export default function AdminLogin({ onSuccess, onBackToSite }) {
                       autoCorrect="off"
                       spellCheck={false}
                       enterKeyHint="next"
-                      placeholder="admi@eswar"
+                      placeholder="Username"
                       required
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
@@ -245,7 +245,7 @@ export default function AdminLogin({ onSuccess, onBackToSite }) {
                       spellCheck={false}
                       enterKeyHint="next"
                       required
-                      placeholder="admi@eswar"
+                      placeholder="Username"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                     />

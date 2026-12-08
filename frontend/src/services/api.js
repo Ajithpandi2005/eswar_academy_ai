@@ -145,6 +145,35 @@ export const api = {
 
   getVideos: () => request('/api/videos'),
 
+  getAnnouncements: (category = '') =>
+    request(
+      `/api/announcements${
+        category && category !== 'all' ? `?category=${encodeURIComponent(category)}` : ''
+      }`
+    ),
+
+  getAdminAnnouncements: () => request('/api/announcements/admin', { auth: true }),
+
+  createAnnouncement: (payload) =>
+    request('/api/announcements/admin', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      auth: true,
+    }),
+
+  updateAnnouncement: (id, payload) =>
+    request(`/api/announcements/admin/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+      auth: true,
+    }),
+
+  deleteAnnouncement: (id) =>
+    request(`/api/announcements/admin/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      auth: true,
+    }),
+
   getAdminVideos: () => request('/api/videos/admin', { auth: true }),
 
   addVideoLink: (payload) =>

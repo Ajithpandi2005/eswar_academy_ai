@@ -30,6 +30,7 @@ export default function App() {
   const [language, setLanguage] = useState('English');
   const [settings, setSettings] = useState(FALLBACK_SETTINGS);
   const [videos, setVideos] = useState([]);
+  const [announcements, setAnnouncements] = useState([]);
 
   useEffect(() => {
     document.documentElement.lang = language === 'Tamil' ? 'ta' : 'en';
@@ -47,6 +48,13 @@ export default function App() {
       .getVideos()
       .then((res) => {
         if (Array.isArray(res?.videos)) setVideos(res.videos);
+      })
+      .catch(() => {});
+
+    api
+      .getAnnouncements()
+      .then((res) => {
+        if (Array.isArray(res?.announcements)) setAnnouncements(res.announcements);
       })
       .catch(() => {});
   }, []);
@@ -75,6 +83,7 @@ export default function App() {
         settings={settings}
         onSettingsUpdated={setSettings}
         onVideosUpdated={setVideos}
+        onAnnouncementsUpdated={setAnnouncements}
         onBackToSite={() => navigateTo('public')}
       />
     );
@@ -84,6 +93,7 @@ export default function App() {
     <HomePage
       settings={settings}
       videos={videos}
+      announcements={announcements}
       language={language}
       onToggleLanguage={() =>
         setLanguage((prev) => (prev === 'English' ? 'Tamil' : 'English'))

@@ -25,6 +25,11 @@ import {
   buildVideoDocument,
 } from '../models/Video.js';
 
+import {
+  ANNOUNCEMENTS_COLLECTION,
+  buildAnnouncementDocument,
+} from '../models/Announcement.js';
+
 const ADMIN_AUTH_DOC_ID = 'admin_auth';
 
 export { DEFAULT_SETTINGS };
@@ -46,6 +51,7 @@ class DataStore {
       processedMessageIds: new Set(),
       videos: [],
       videoChunks: new Map(),
+      announcements: [],
     };
   }
 
@@ -729,6 +735,124 @@ class DataStore {
     }
     this.memory.videos = this.memory.videos.filter((v) => v.id !== videoId);
     return true;
+  }
+
+  // ==========================================
+  // DAILY ANNOUNCEMENTS & DEFENCE VACANCIES
+  // ==========================================
+
+  async listAnnouncements({ activeOnly = false, category = '' } = {}) {
+    let list;
+
+    if (this.firestore) {
+      const snap = await this.firestore
+        .collection(ANNOUNCEMENTS_COLLECTION)
+        .orderBy('createdAt', 'desc')
+        .get();
+
+      list = snap.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+    } else {
+      list = [...this.memory.announcements].sort(
+        (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+      );
+    }
+
+    if (activeOnly) {
+      list = list.filter((item) => item.isActive !== false);
+    }
+    if (category) {
+      list = list.filter((item) => item.category === category);
+    }
+
+    return list.sort((a, b) => {
+      if (Boolean(a.pinned) !== Boolean(b.pinned)) {
+        return a.pinned ? -1 : 1;
+      }
+      return new Date(b.createdAt) - new Date(a.createdAt);
+    });
+  }
+
+  async createAnnouncement(payload) {
+    const docData = buildAnnouncementDocument(payload);
+
+    if (this.firestore) {
+      const ref = await this.firestore
+        .collection(ANNOUNCEMENTS_COLLECTION)
+        .add(docData);
+
+      return {
+        id: ref.id,
+        ...docData,
+      };
+    }
+
+    const item = {
+      id: crypto.randomUUID(),
+      ...docData,
+    };
+
+    this.memory.announcements.unshift(item);
+    return item;
+  }
+
+  async updateAnnouncement(id, updates) {
+    const now = new Date().toISOString();
+
+    if (this.firestore) {
+      const ref = this.firestore
+        .collection(ANNOUNCEMENTS_COLLECTION)
+        .doc(id);
+      const snap = await ref.get();
+      if (!snap.exists) {
+        return null;
+      }
+
+      const nextData = {
+        ...updates,
+        updatedAt: now,
+      };
+      await ref.update(nextData);
+
+      return {
+        id: snap.id,
+        ...snap.data(),
+        ...nextData,
+      };
+    }
+
+    const idx = this.memory.announcements.findIndex((a) => a.id === id);
+    if (idx === -1) {
+      return null;
+    }
+
+    this.memory.announcements[idx] = {
+      ...this.memory.announcements[idx],
+      ...updates,
+      updatedAt: now,
+    };
+
+    return this.memory.announcements[idx];
+  }
+
+  async deleteAnnouncement(id) {
+    if (this.firestore) {
+      const ref = this.firestore
+        .collection(ANNOUNCEMENTS_COLLECTION)
+        .doc(id);
+      const snap = await ref.get();
+      if (!snap.exists) {
+        return false;
+      }
+      await ref.delete();
+      return true;
+    }
+
+    const before = this.memory.announcements.length;
+    this.memory.announcements = this.memory.announcements.filter((a) => a.id !== id);
+    return this.memory.announcements.length < before;
   }
 }
 

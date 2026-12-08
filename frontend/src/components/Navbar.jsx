@@ -148,6 +148,7 @@ export default function Navbar({
   }
 
   const navItems = [
+    { href: '#announcements', label: t.navAnnouncements },
     { href: '#pillars', label: t.navPillars },
     { href: '#courses', label: t.navCourses },
     { href: '#location', label: t.navLocation },

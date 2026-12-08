@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import PublicLayout from '../layouts/PublicLayout.jsx';
 import Hero from '../components/Hero.jsx';
+import AnnouncementsSection from '../components/AnnouncementsSection.jsx';
 import TrainingHighlightsSection from '../components/TrainingHighlightsSection.jsx';
 import CoursesSection from '../components/CoursesSection.jsx';
 import AboutLocationSection from '../components/AboutLocationSection.jsx';
@@ -10,6 +11,7 @@ import WhatsAppChatWidget from '../components/WhatsAppChatWidget.jsx';
 export default function HomePage({
   settings,
   videos,
+  announcements,
   language,
   onToggleLanguage,
   t,
@@ -42,6 +44,12 @@ export default function HomePage({
       onOpenAdmin={onOpenAdmin}
     >
       <Hero settings={settings} t={t} onOpenChat={() => handleOpenChat()} />
+      <AnnouncementsSection
+        announcements={announcements}
+        t={t}
+        onSelectCourseForForm={setSelectedFormCourse}
+        onAskAnnouncement={(title) => handleOpenChat(`Tell me more about: ${title}`)}
+      />
       <TrainingHighlightsSection t={t} />
       <CoursesSection
         settings={settings}
