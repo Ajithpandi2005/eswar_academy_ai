@@ -109,7 +109,7 @@ export default function WhatsAppChatWidget({
         role: 'assistant',
         text:
           language === 'Tamil'
-            ? 'வணக்கம்! புதிய உரையாடல் தொடங்கப்பட்டது. எந்தப் பயிற்சி பற்றி அறிய விரும்புகிறீர்கள்? (Police / Army / SSC)'
+            ? 'வணக்கம்! புதிய உரையாடல் தொடங்கப்பட்டது. எந்தப் பயிற்சியைப் பற்றி அறிய விரும்புகிறீர்கள்? (Police / Army / SSC)'
             : 'Welcome! Started a fresh session. Which training programme would you like to know about? (Police / Army / SSC)',
       },
     ]);

@@ -32,9 +32,9 @@ export default function CoursesSection({
   onSelectCourseForForm,
 }) {
   return (
-    <section id="courses" className="section">
+    <section id="courses" className="section courses-section">
       <div className="container">
-        <div className="section-head">
+        <div className="section-head reveal-block">
           <h2>{t.coursesHeading}</h2>
           <p>{t.coursesSubheading}</p>
         </div>
@@ -52,7 +52,10 @@ export default function CoursesSection({
                 : info.eligibilityEn || info.eligibilityTa;
 
             return (
-              <article key={key} className="course-card course-card-3d">
+              <article
+                key={key}
+                className={`course-card course-card-3d course-track-${key.toLowerCase()} reveal-card`}
+              >
                 <div className="course-media-wrap">
                   <img
                     src={image}
@@ -127,9 +130,12 @@ export default function CoursesSection({
                   </button>
 
                   <a
-                    href="#enquiry"
+                    href="#/enquiry"
                     className="btn btn-outline btn-sm"
-                    onClick={() => onSelectCourseForForm(key)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onSelectCourseForForm(key);
+                    }}
                   >
                     {t.registerForCourse}
                   </a>

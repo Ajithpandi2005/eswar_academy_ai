@@ -6,13 +6,19 @@ export default function Navbar({
   language,
   onToggleLanguage,
   t,
+  currentView = 'public',
   onOpenAdmin,
+  onOpenEnquiry,
+  onOpenAboutCoach,
+  onNavigateSection,
 }) {
   const headerRef = useRef(null);
   const innerRef = useRef(null);
   const menuRef = useRef(null);
   const collapsedWidthRef = useRef(0);
   const isWideRef = useRef(true);
+  const userInteractedMenuRef = useRef(false);
+  const autoCloseTimerRef = useRef(null);
 
   const [isWide, setIsWide] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -22,6 +28,23 @@ export default function Navbar({
 
   const supportsPopover =
     typeof HTMLElement !== 'undefined' && Object.hasOwn(HTMLElement.prototype, 'popover');
+
+  const openMenu = useCallback(() => {
+    const menuEl = menuRef.current;
+    if (!menuEl || isWideRef.current) return;
+    if (supportsPopover) {
+      if (!menuEl.matches(':popover-open')) {
+        try {
+          menuEl.showPopover();
+        } catch {
+          // Ignore if already open or detached
+        }
+      }
+    } else {
+      menuEl.setAttribute('data-open', 'true');
+      setMenuOpen(true);
+    }
+  }, [supportsPopover]);
 
   const closeMenu = useCallback(() => {
     const menuEl = menuRef.current;
@@ -127,7 +150,36 @@ export default function Navbar({
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
+  // Automatically open Menu bar 3s after page open, then close 5s later so visitors notice it
+  useEffect(() => {
+    const openTimer = window.setTimeout(() => {
+      if (userInteractedMenuRef.current || isWideRef.current) return;
+      openMenu();
+      autoCloseTimerRef.current = window.setTimeout(() => {
+        if (!userInteractedMenuRef.current) {
+          closeMenu();
+        }
+      }, 5000);
+    }, 3000);
+
+    return () => {
+      window.clearTimeout(openTimer);
+      if (autoCloseTimerRef.current) {
+        window.clearTimeout(autoCloseTimerRef.current);
+      }
+    };
+  }, [openMenu, closeMenu]);
+
+  function markManualMenuInteraction() {
+    userInteractedMenuRef.current = true;
+    if (autoCloseTimerRef.current) {
+      window.clearTimeout(autoCloseTimerRef.current);
+      autoCloseTimerRef.current = null;
+    }
+  }
+
   function handleFallbackToggle() {
+    markManualMenuInteraction();
     if (supportsPopover) return;
     const menuEl = menuRef.current;
     if (!menuEl) return;
@@ -140,10 +192,32 @@ export default function Navbar({
     }
   }
 
-  function handleNavClick(href) {
+  function handleNavClick(e, href) {
+    markManualMenuInteraction();
+    if (href === '#/enquiry') {
+      e.preventDefault();
+      setActiveHash('#/enquiry');
+      if (!isWide) closeMenu();
+      onOpenEnquiry?.();
+      return;
+    }
+
+    if (href === '#/about-coach') {
+      e.preventDefault();
+      setActiveHash('#/about-coach');
+      if (!isWide) closeMenu();
+      onOpenAboutCoach?.();
+      return;
+    }
+
     setActiveHash(href);
     if (!isWide) {
       closeMenu();
+    }
+
+    if (currentView !== 'public' && onNavigateSection) {
+      e.preventDefault();
+      onNavigateSection(href);
     }
   }
 
@@ -152,14 +226,15 @@ export default function Navbar({
     { href: '#pillars', label: t.navPillars },
     { href: '#courses', label: t.navCourses },
     { href: '#location', label: t.navLocation },
-    { href: '#enquiry', label: t.navEnquiry },
+    { href: '#/about-coach', label: t.navAboutCoach },
+    { href: '#/enquiry', label: t.navEnquiry },
   ];
 
   return (
     <header ref={headerRef} className={`site-header${isWide ? ' is-wide' : ''}`}>
       <div className="header-ribbon" aria-hidden="true" />
       <div ref={innerRef} className="container header-inner">
-        <a href="#top" className="brand" onClick={() => handleNavClick('#top')}>
+        <a href="#top" className="brand" onClick={(e) => handleNavClick(e, '#top')}>
           <img
             src="/eswar-logo.png"
             alt="Eswar Army Academy Logo"
@@ -182,7 +257,7 @@ export default function Navbar({
               popovertargetaction={supportsPopover ? 'toggle' : undefined}
               aria-controls="site-menu"
               aria-expanded={menuOpen}
-              onClick={supportsPopover ? undefined : handleFallbackToggle}
+              onClick={supportsPopover ? markManualMenuInteraction : handleFallbackToggle}
             >
               {menuOpen ? (
                 <X size={17} aria-hidden="true" />
@@ -193,18 +268,26 @@ export default function Navbar({
             </button>
 
             <ul id="site-menu" ref={menuRef} className="site-menu">
-              {navItems.map((item) => (
-                <li key={item.href}>
-                  <a
-                    href={item.href}
-                    className="nav-link"
-                    aria-current={activeHash === item.href ? 'page' : undefined}
-                    onClick={() => handleNavClick(item.href)}
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
+              {navItems.map((item) => {
+                const isCurrent =
+                  item.href === '#/enquiry'
+                    ? currentView === 'enquiry'
+                    : item.href === '#/about-coach'
+                      ? currentView === 'about-coach'
+                      : currentView === 'public' && activeHash === item.href;
+                return (
+                  <li key={item.href}>
+                    <a
+                      href={item.href}
+                      className="nav-link"
+                      aria-current={isCurrent ? 'page' : undefined}
+                      onClick={(e) => handleNavClick(e, item.href)}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                );
+              })}
               <li className="menu-admin-item">
                 <button
                   type="button"
@@ -242,6 +325,9 @@ export default function Navbar({
             </button>
           </div>
         </div>
+      </div>
+      <div className="scroll-progress-track" aria-hidden="true">
+        <div className="scroll-progress-bar" />
       </div>
     </header>
   );

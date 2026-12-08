@@ -1,6 +1,6 @@
-import { Award, Flame, MapPin, Phone, ShieldCheck } from 'lucide-react';
+import { Award, Flame, MapPin, Phone, User } from 'lucide-react';
 
-export default function Footer({ settings, t, onOpenAdmin }) {
+export default function Footer({ settings, t, onOpenAdmin, onOpenAboutCoach }) {
   const googleMapsUrl =
     settings?.googleMapsUrl || 'https://maps.app.goo.gl/K5pD86WKWCwFrZ2i6';
 
@@ -9,7 +9,7 @@ export default function Footer({ settings, t, onOpenAdmin }) {
       <div className="container">
         <div className="footer-grid">
           {/* Motivational Block */}
-          <div className="footer-motivation-box">
+          <div className="footer-motivation-box reveal-card reveal-left">
             <div className="badge-3d badge-3d-crimson" style={{ marginBlockEnd: '0.8rem' }}>
               <Flame size={14} aria-hidden="true" />
               <span>{t.footerMotivationTitle}</span>
@@ -35,16 +35,23 @@ export default function Footer({ settings, t, onOpenAdmin }) {
           </div>
 
           {/* Coach Details Card */}
-          <aside className="footer-coach-card" aria-label={t.footerCoachHeading}>
+          <aside className="footer-coach-card reveal-card reveal-right" aria-label={t.footerCoachHeading}>
             <div className="badge-3d badge-3d-gold" style={{ marginBlockEnd: '0.75rem' }}>
               <Award size={14} aria-hidden="true" />
               <span>{t.footerCoachHeading}</span>
             </div>
 
             <div className="coach-header-row">
-              <span className="coach-avatar-3d" aria-hidden="true">
-                <ShieldCheck size={24} />
-              </span>
+              <div className="coach-portrait-3d-wrap">
+                <img
+                  src="/coach-eswaran.jpg"
+                  alt={t.footerCoachName}
+                  width="96"
+                  height="96"
+                  loading="lazy"
+                  className="coach-portrait-img"
+                />
+              </div>
               <div>
                 <h3 className="coach-name">{t.footerCoachName}</h3>
                 <p className="coach-role">{t.footerCoachRole}</p>
@@ -61,6 +68,16 @@ export default function Footer({ settings, t, onOpenAdmin }) {
             )}
 
             <div className="footer-action-row">
+              {onOpenAboutCoach && (
+                <button
+                  type="button"
+                  className="btn btn-crimson btn-sm"
+                  onClick={onOpenAboutCoach}
+                >
+                  <User size={15} aria-hidden="true" />
+                  <span>{t.footerViewCoach}</span>
+                </button>
+              )}
               <a
                 href={googleMapsUrl}
                 target="_blank"

@@ -88,13 +88,13 @@ export default function AboutLocationSection({ settings, videos = [], language, 
   return (
     <section id="location" className="section section-alt">
       <div className="container">
-        <div className="section-head">
+        <div className="section-head reveal-block">
           <h2>{t.locationHeading}</h2>
           <p>{t.locationSubheading}</p>
         </div>
 
         {/* Highlighted Academy Identity Spotlight */}
-        <div className="academy-spotlight-bar">
+        <div className="academy-spotlight-bar reveal-block">
           <div className="spotlight-identity">
             <img
               src="/eswar-logo.png"
@@ -135,7 +135,7 @@ export default function AboutLocationSection({ settings, videos = [], language, 
         </div>
 
         <div className="info-grid">
-          <div className="panel-card academy-details-panel">
+          <div className="panel-card academy-details-panel reveal-card reveal-left">
             <h3 style={{ marginTop: 0, color: 'var(--navy)' }}>{t.cardLocationTitle}</h3>
 
             {/* Verified Google Maps Pin Highlight */}
@@ -224,7 +224,7 @@ export default function AboutLocationSection({ settings, videos = [], language, 
           </div>
 
           <div className="info-right-stack">
-            <div className="panel-card">
+            <div className="panel-card reveal-card reveal-right">
               <h3 style={{ marginTop: 0, color: 'var(--navy)' }}>{t.faqHeading}</h3>
               <div className="faq-list">
                 {faqs.length === 0 ? (
@@ -249,7 +249,7 @@ export default function AboutLocationSection({ settings, videos = [], language, 
             </div>
 
             {/* Academy Videos Gallery — fills right column under FAQs */}
-            <div className="panel-card academy-videos-panel">
+            <div className="panel-card academy-videos-panel reveal-card reveal-right">
               <div className="videos-panel-head">
                 <span className="detail-icon-badge detail-accent-crimson" aria-hidden="true">
                   <Video size={18} />
