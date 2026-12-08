@@ -1,6 +1,10 @@
 import { store } from '../config/store.js';
 import { cleanString } from '../utils/sanitize.js';
-import { ANNOUNCEMENT_CATEGORIES, sanitizeHttpUrl } from '../models/Announcement.js';
+import {
+  ANNOUNCEMENT_CATEGORIES,
+  sanitizeHttpUrl,
+  sanitizeImageUrl,
+} from '../models/Announcement.js';
 
 export async function getPublicAnnouncements(req, res) {
   try {
@@ -42,6 +46,17 @@ export async function createAdminAnnouncement(req, res) {
       return res.status(400).json({ error: 'Please enter a valid http/https notification link.' });
     }
 
+    let safeImageUrl = '';
+    if (body.imageUrl && String(body.imageUrl).trim()) {
+      const checkedImage = sanitizeImageUrl(body.imageUrl);
+      if (checkedImage === null) {
+        return res.status(400).json({
+          error: 'Invalid or oversized image. Please upload a JPG/PNG/WebP image (or paste an http/https image URL).',
+        });
+      }
+      safeImageUrl = checkedImage;
+    }
+
     const announcement = await store.createAnnouncement({
       category,
       course: body.course,
@@ -50,6 +65,7 @@ export async function createAdminAnnouncement(req, res) {
       details: body.details,
       validUntil: body.validUntil,
       linkUrl: body.linkUrl,
+      imageUrl: safeImageUrl,
       isActive: body.isActive !== undefined ? Boolean(body.isActive) : true,
       pinned: Boolean(body.pinned),
     });
@@ -89,6 +105,19 @@ export async function updateAdminAnnouncement(req, res) {
         return res.status(400).json({ error: 'Please enter a valid http/https notification link.' });
       }
       updates.linkUrl = sanitizeHttpUrl(body.linkUrl);
+    }
+    if (body.imageUrl !== undefined) {
+      if (!String(body.imageUrl).trim()) {
+        updates.imageUrl = '';
+      } else {
+        const checkedImage = sanitizeImageUrl(body.imageUrl);
+        if (checkedImage === null) {
+          return res.status(400).json({
+            error: 'Invalid or oversized image. Please upload a JPG/PNG/WebP image (or paste an http/https image URL).',
+          });
+        }
+        updates.imageUrl = checkedImage;
+      }
     }
     if (body.isActive !== undefined) updates.isActive = Boolean(body.isActive);
     if (body.pinned !== undefined) updates.pinned = Boolean(body.pinned);

@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Calendar,
   ExternalLink,
   Eye,
   EyeOff,
+  ImagePlus,
   Megaphone,
   Pencil,
   Percent,
@@ -23,9 +24,60 @@ const EMPTY_FORM = {
   details: '',
   validUntil: '',
   linkUrl: '',
+  imageUrl: '',
   pinned: false,
   isActive: true,
 };
+
+const MAX_IMAGE_DATA_LENGTH = 680 * 1024;
+
+function compressImageToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const maxDim = 1280;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width >= height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+
+        for (const quality of [0.84, 0.72, 0.58, 0.45]) {
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          if (dataUrl.length <= MAX_IMAGE_DATA_LENGTH) {
+            resolve(dataUrl);
+            return;
+          }
+        }
+        reject(new Error('Image is still too large after compression. Please pick a smaller photo.'));
+      } catch (err) {
+        reject(err);
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('Could not read the selected image file.'));
+    };
+    img.src = objectUrl;
+  });
+}
 
 const CATEGORY_META = {
   discount: {
@@ -50,11 +102,34 @@ export default function AdminAnnouncements({ announcements = [], onRefresh }) {
   const [editingId, setEditingId] = useState('');
   const [filterCat, setFilterCat] = useState('all');
   const [saving, setSaving] = useState(false);
+  const [processingImg, setProcessingImg] = useState(false);
   const [busyId, setBusyId] = useState('');
+  const [confirmDeleteId, setConfirmDeleteId] = useState('');
   const [feedback, setFeedback] = useState({ type: '', text: '' });
+  const imageInputRef = useRef(null);
+
+  async function handleImagePicked(file) {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setFeedback({ type: 'error', text: 'Please select a valid image file (JPG, PNG, WebP).' });
+      return;
+    }
+
+    setFeedback({ type: '', text: '' });
+    setProcessingImg(true);
+    try {
+      const compressed = await compressImageToDataUrl(file);
+      setForm((prev) => ({ ...prev, imageUrl: compressed }));
+    } catch (err) {
+      setFeedback({ type: 'error', text: err.message || 'Image upload failed.' });
+    } finally {
+      setProcessingImg(false);
+    }
+  }
 
   function startEdit(item) {
     setFeedback({ type: '', text: '' });
+    setConfirmDeleteId('');
     setEditingId(item.id);
     setForm({
       category: item.category || 'notice',
@@ -64,6 +139,7 @@ export default function AdminAnnouncements({ announcements = [], onRefresh }) {
       details: item.details || '',
       validUntil: item.validUntil || '',
       linkUrl: item.linkUrl || '',
+      imageUrl: item.imageUrl || '',
       pinned: Boolean(item.pinned),
       isActive: item.isActive !== false,
     });
@@ -301,6 +377,73 @@ export default function AdminAnnouncements({ announcements = [], onRefresh }) {
             />
           </div>
 
+          <div className="form-group">
+            <span className="form-label">
+              Announcement Poster / Vacancy Image (Optional)
+            </span>
+            <input
+              ref={imageInputRef}
+              id="ann-image-input"
+              type="file"
+              accept="image/*"
+              className="visually-hidden"
+              disabled={saving || processingImg}
+              onChange={(e) => {
+                handleImagePicked(e.target.files?.[0]);
+                e.target.value = '';
+              }}
+            />
+            <button
+              type="button"
+              className="upload-dropzone"
+              disabled={saving || processingImg}
+              onClick={() => imageInputRef.current?.click()}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (!saving && !processingImg) {
+                  handleImagePicked(e.dataTransfer.files?.[0]);
+                }
+              }}
+            >
+              <ImagePlus size={22} color="var(--navy)" aria-hidden="true" />
+              <div>
+                <strong>
+                  {processingImg
+                    ? 'Optimizing image...'
+                    : form.imageUrl
+                      ? 'Tap to replace announcement image'
+                      : 'Tap or drag a poster/flyer image from phone or PC'}
+                </strong>
+                <span>Supports JPG, PNG, WebP (auto-compressed for fast loading)</span>
+              </div>
+            </button>
+
+            <input
+              id="ann-image-url"
+              type="url"
+              className="form-control"
+              style={{ marginBlockStart: '0.55rem' }}
+              placeholder="Or paste an image URL (https://...)"
+              value={form.imageUrl.startsWith('data:image/') ? '' : form.imageUrl}
+              onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
+            />
+
+            {form.imageUrl && (
+              <div className="ann-img-preview-box">
+                <img src={form.imageUrl} alt="Announcement poster preview" />
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  onClick={() => setForm((prev) => ({ ...prev, imageUrl: '' }))}
+                >
+                  <Trash2 size={14} aria-hidden="true" />
+                  <span>Remove Image</span>
+                </button>
+              </div>
+            )}
+          </div>
+
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.25rem', marginBlockEnd: '1rem' }}>
             <label className="checkbox-row" style={{ marginBlockEnd: 0, cursor: 'pointer' }}>
               <input
@@ -403,6 +546,16 @@ export default function AdminAnnouncements({ announcements = [], onRefresh }) {
                   <h4 style={{ margin: '0.35rem 0 0.25rem', color: 'var(--navy)' }}>
                     {item.title}
                   </h4>
+                  {item.imageUrl && (
+                    <div className="announcement-image-wrap announcement-image-admin">
+                      <img
+                        src={item.imageUrl}
+                        alt={item.title}
+                        loading="lazy"
+                        className="announcement-card-img"
+                      />
+                    </div>
+                  )}
                   {item.details && (
                     <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.9rem', whiteSpace: 'pre-line' }}>
                       {item.details}
@@ -452,15 +605,41 @@ export default function AdminAnnouncements({ announcements = [], onRefresh }) {
                       <span>Edit</span>
                     </button>
 
-                    <button
-                      type="button"
-                      className="btn btn-danger btn-sm"
-                      disabled={busyId === item.id}
-                      onClick={() => handleDelete(item.id)}
-                    >
-                      <Trash2 size={14} aria-hidden="true" />
-                      <span>Delete</span>
-                    </button>
+                    {confirmDeleteId === item.id ? (
+                      <>
+                        <button
+                          type="button"
+                          className="btn btn-danger btn-sm"
+                          disabled={busyId === item.id}
+                          onClick={() => {
+                            setConfirmDeleteId('');
+                            handleDelete(item.id);
+                          }}
+                        >
+                          <Trash2 size={14} aria-hidden="true" />
+                          <span>{busyId === item.id ? 'Deleting...' : 'Confirm Delete'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          disabled={busyId === item.id}
+                          onClick={() => setConfirmDeleteId('')}
+                        >
+                          <X size={14} aria-hidden="true" />
+                          <span>Cancel</span>
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn-danger btn-sm"
+                        disabled={busyId === item.id}
+                        onClick={() => setConfirmDeleteId(item.id)}
+                      >
+                        <Trash2 size={14} aria-hidden="true" />
+                        <span>Delete</span>
+                      </button>
+                    )}
                   </div>
                 </article>
               );

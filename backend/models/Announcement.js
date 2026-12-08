@@ -4,6 +4,8 @@ export const ANNOUNCEMENTS_COLLECTION = 'academy_announcements';
 
 export const ANNOUNCEMENT_CATEGORIES = ['discount', 'vacancy', 'notice'];
 
+export const MAX_IMAGE_DATA_LENGTH = 700 * 1024; // ~500 KB compressed raster image
+
 export function sanitizeHttpUrl(rawUrl = '') {
   const trimmed = String(rawUrl || '').trim();
   if (!trimmed) return '';
@@ -18,11 +20,30 @@ export function sanitizeHttpUrl(rawUrl = '') {
   return '';
 }
 
+export function sanitizeImageUrl(rawImage = '') {
+  const trimmed = String(rawImage || '').trim();
+  if (!trimmed) return '';
+
+  if (trimmed.startsWith('data:image/')) {
+    const match = /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(
+      trimmed
+    );
+    if (!match || trimmed.length > MAX_IMAGE_DATA_LENGTH) {
+      return null;
+    }
+    return trimmed;
+  }
+
+  const httpUrl = sanitizeHttpUrl(trimmed);
+  return httpUrl || null;
+}
+
 export function buildAnnouncementDocument(data = {}) {
   const now = new Date().toISOString();
   const category = ANNOUNCEMENT_CATEGORIES.includes(data.category)
     ? data.category
     : 'notice';
+  const safeImage = sanitizeImageUrl(data.imageUrl);
 
   return {
     category,
@@ -32,6 +53,7 @@ export function buildAnnouncementDocument(data = {}) {
     details: cleanString(data.details || '', 1200),
     validUntil: cleanString(data.validUntil || '', 80),
     linkUrl: sanitizeHttpUrl(data.linkUrl),
+    imageUrl: typeof safeImage === 'string' ? safeImage : '',
     isActive: data.isActive !== undefined ? Boolean(data.isActive) : true,
     pinned: Boolean(data.pinned),
     createdAt: data.createdAt || now,
