@@ -19,6 +19,7 @@ import settingsRoutes from './routes/settingsRoutes.js';
 import chatRoutes from './routes/chatRoutes.js';
 import whatsappRoutes from './routes/whatsappRoutes.js';
 import videoRoutes from './routes/videoRoutes.js';
+import announcementRoutes from './routes/announcementRoutes.js';
 
 const app = express();
 
@@ -200,6 +201,9 @@ app.use('/api/whatsapp', whatsappRoutes);
 
 // Academy Videos
 app.use('/api/videos', videoRoutes);
+
+// Daily Announcements & Defence Vacancies
+app.use('/api/announcements', announcementRoutes);
 
 // ==========================================
 // 8. 404 HANDLER

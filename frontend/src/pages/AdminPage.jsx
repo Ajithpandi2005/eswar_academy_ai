@@ -1,17 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
-import { LayoutDashboard, Users, Settings, Video } from 'lucide-react';
+import { LayoutDashboard, Megaphone, Users, Settings, Video } from 'lucide-react';
 import AdminLogin from '../components/AdminLogin.jsx';
 import AdminLayout from '../layouts/AdminLayout.jsx';
 import AdminOverview from '../components/AdminOverview.jsx';
 import AdminEnquiries from '../components/AdminEnquiries.jsx';
 import AdminSettings from '../components/AdminSettings.jsx';
 import AdminVideos from '../components/AdminVideos.jsx';
+import AdminAnnouncements from '../components/AdminAnnouncements.jsx';
 import { api, getAdminToken, setAdminToken } from '../services/api.js';
 
 export default function AdminPage({
   settings,
   onSettingsUpdated,
   onVideosUpdated,
+  onAnnouncementsUpdated,
   onBackToSite,
 }) {
   const [admin, setAdmin] = useState(null);
@@ -21,6 +23,7 @@ export default function AdminPage({
   const [summary, setSummary] = useState(null);
   const [whatsappStatus, setWhatsappStatus] = useState(null);
   const [videos, setVideos] = useState([]);
+  const [announcements, setAnnouncements] = useState([]);
   const [filters, setFilters] = useState({
     course: 'All',
     status: 'All',
@@ -44,10 +47,11 @@ export default function AdminPage({
   const loadDashboardData = useCallback(async () => {
     if (!admin) return;
     try {
-      const [enqData, waData, vidData] = await Promise.all([
+      const [enqData, waData, vidData, annData] = await Promise.all([
         api.getAdminEnquiries(filters),
         api.getWhatsAppStatus(),
         api.getAdminVideos(),
+        api.getAdminAnnouncements(),
       ]);
       setEnquiries(enqData.enquiries || []);
       setSummary(enqData.summary || null);
@@ -55,13 +59,16 @@ export default function AdminPage({
       const nextVideos = vidData?.videos || [];
       setVideos(nextVideos);
       onVideosUpdated?.(nextVideos.filter((v) => v.status === 'ready'));
+      const nextAnnouncements = annData?.announcements || [];
+      setAnnouncements(nextAnnouncements);
+      onAnnouncementsUpdated?.(nextAnnouncements.filter((a) => a.isActive !== false));
     } catch (err) {
       if (err.status === 401) {
         setAdminToken('');
         setAdmin(null);
       }
     }
-  }, [admin, filters, onVideosUpdated]);
+  }, [admin, filters, onVideosUpdated, onAnnouncementsUpdated]);
 
   useEffect(() => {
     loadDashboardData();
@@ -132,6 +139,17 @@ export default function AdminPage({
         <button
           type="button"
           role="tab"
+          aria-selected={activeTab === 'announcements'}
+          className="tab-btn"
+          onClick={() => setActiveTab('announcements')}
+        >
+          <Megaphone size={17} aria-hidden="true" />
+          <span>Announcements ({announcements.length})</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
           aria-selected={activeTab === 'videos'}
           className="tab-btn"
           onClick={() => setActiveTab('videos')}
@@ -165,6 +183,13 @@ export default function AdminPage({
 
       {activeTab === 'settings' && (
         <AdminSettings settings={settings} onSaved={onSettingsUpdated} />
+      )}
+
+      {activeTab === 'announcements' && (
+        <AdminAnnouncements
+          announcements={announcements}
+          onRefresh={loadDashboardData}
+        />
       )}
 
       {activeTab === 'videos' && (
