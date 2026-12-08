@@ -104,6 +104,17 @@ export default function AnnouncementsSection({
 
               return (
                 <article key={item.id} className={`announcement-card ${cfg.cardClass}`}>
+                  {item.imageUrl && (
+                    <div className="announcement-image-wrap">
+                      <img
+                        src={item.imageUrl}
+                        alt={item.title}
+                        loading="lazy"
+                        className="announcement-card-img"
+                      />
+                    </div>
+                  )}
+
                   <div className="announcement-card-top">
                     <span className={`ann-type-pill ${cfg.pillClass}`}>
                       <Icon size={14} aria-hidden="true" />

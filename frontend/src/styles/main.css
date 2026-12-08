@@ -2262,6 +2262,7 @@ textarea.form-control {
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
+  overflow: hidden;
 }
 
 .announcement-card.ann-card-discount {
@@ -2404,6 +2405,54 @@ textarea.form-control {
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-block-start: 0.8rem;
+}
+
+.announcement-image-wrap {
+  margin: -1.25rem -1.25rem 0.25rem;
+  background: #0b1628;
+  border-block-end: 2px solid rgba(212, 155, 39, 0.45);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  max-block-size: 290px;
+}
+
+.announcement-image-wrap.announcement-image-admin {
+  margin: 0.5rem 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  max-block-size: 220px;
+}
+
+.announcement-card-img {
+  display: block;
+  inline-size: 100%;
+  max-block-size: 290px;
+  object-fit: contain;
+}
+
+.announcement-image-admin .announcement-card-img {
+  max-block-size: 220px;
+}
+
+.ann-img-preview-box {
+  margin-block-start: 0.65rem;
+  padding: 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+.ann-img-preview-box img {
+  max-inline-size: 100%;
+  max-block-size: 200px;
+  border-radius: var(--radius-sm);
+  object-fit: contain;
+  background: #0b1628;
 }
 
 /* Mobile & Small Screen Layout Polish */
