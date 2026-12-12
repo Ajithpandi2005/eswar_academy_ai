@@ -1,22 +1,22 @@
 :root {
-  --bg: #f4f6f9;
+  --bg: #f3f2ea;
   --surface: #ffffff;
-  --surface-alt: #eef2f6;
-  --navy: #0f1c2e;
-  --navy-soft: #1a2d47;
-  --olive: #2b4c32;
-  --olive-light: #e8f1ea;
-  --crimson: #b91c1c;
-  --crimson-dark: #8f1616;
+  --surface-alt: #e8ebe0;
+  --navy: #142217;
+  --navy-soft: #263d2b;
+  --olive: #2f5233;
+  --olive-light: #e5efe4;
+  --crimson: #9e1b1b;
+  --crimson-dark: #781414;
   --gold: #d49b27;
-  --gold-soft: #fef6e2;
+  --gold-soft: #fcf4dc;
   --wa-dark: #075e54;
   --wa-teal: #128c7e;
   --wa-bubble: #e7ffdb;
-  --text: #141c24;
-  --text-muted: #4b5563;
-  --border: #d5dce4;
-  --border-strong: #767676;
+  --text: #151c17;
+  --text-muted: #475249;
+  --border: #cfd4c6;
+  --border-strong: #6f7769;
   --danger: #b91c1c;
   --danger-bg: #fef2f2;
   --success: #166534;
@@ -24,8 +24,8 @@
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 18px;
-  --shadow-sm: 0 2px 8px rgba(15, 28, 46, 0.06);
-  --shadow-md: 0 10px 30px rgba(15, 28, 46, 0.12);
+  --shadow-sm: 0 2px 8px rgba(16, 28, 19, 0.08);
+  --shadow-md: 0 10px 30px rgba(16, 28, 19, 0.14);
 }
 
 *,
@@ -49,14 +49,14 @@ body {
   margin: 0;
   overflow-x: clip;
   font-family: 'Inter', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
-  background-color: #eef2f8;
+  background-color: #eff1e8;
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='1.15' fill='%230f1c2e' fill-opacity='0.06'/%3E%3C/svg%3E"),
-    radial-gradient(circle at 8% 12%, rgba(245, 184, 46, 0.14), transparent 34%),
-    radial-gradient(circle at 92% 38%, rgba(29, 78, 216, 0.1), transparent 38%),
-    radial-gradient(circle at 15% 74%, rgba(22, 163, 74, 0.09), transparent 36%),
-    radial-gradient(circle at 88% 88%, rgba(185, 28, 28, 0.08), transparent 34%),
-    linear-gradient(180deg, #f5f7fc 0%, #edf2fa 52%, #f9f6ef 100%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='1.15' fill='%231b3220' fill-opacity='0.07'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 8% 12%, rgba(212, 155, 39, 0.14), transparent 36%),
+    radial-gradient(circle at 92% 38%, rgba(47, 82, 51, 0.12), transparent 40%),
+    radial-gradient(circle at 15% 74%, rgba(77, 93, 56, 0.1), transparent 36%),
+    radial-gradient(circle at 88% 88%, rgba(158, 27, 27, 0.08), transparent 34%),
+    linear-gradient(180deg, #f3f4ec 0%, #eaede2 52%, #f5f2e6 100%);
   color: var(--text);
   line-height: 1.65;
   min-block-size: 100dvh;
@@ -107,11 +107,11 @@ a {
   position: sticky;
   inset-block-start: 0;
   z-index: 40;
-  background: linear-gradient(90deg, rgba(10, 22, 40, 0.97) 0%, rgba(15, 35, 58, 0.97) 55%, rgba(18, 43, 45, 0.97) 100%);
+  background: linear-gradient(90deg, rgba(12, 23, 15, 0.98) 0%, rgba(22, 40, 26, 0.98) 55%, rgba(31, 52, 32, 0.98) 100%);
   backdrop-filter: blur(14px);
   color: #fff;
-  border-block-end: 2px solid rgba(245, 184, 46, 0.65);
-  box-shadow: 0 8px 24px rgba(10, 20, 35, 0.25);
+  border-block-end: 2px solid rgba(212, 155, 39, 0.72);
+  box-shadow: 0 8px 24px rgba(10, 18, 12, 0.28);
 }
 
 .site-header.is-measuring *,
@@ -122,7 +122,7 @@ a {
 
 .header-ribbon {
   block-size: 4px;
-  background: linear-gradient(90deg, #dc2626 0%, #f5b82e 33%, #16a34a 66%, #2563eb 100%);
+  background: linear-gradient(90deg, #ea580c 0%, #f5b82e 34%, #2f6f3b 68%, #991b1b 100%);
   background-size: 200% 100%;
 }
 
@@ -287,9 +287,9 @@ a {
   margin-block-start: 0.55rem;
   padding: 0.65rem;
   border-radius: var(--radius-md);
-  background: linear-gradient(165deg, #0b1628 0%, #162a45 100%);
+  background: linear-gradient(165deg, #0d1a11 0%, #1b3120 100%);
   color: #f8fafc;
-  border: 1.5px solid rgba(245, 184, 46, 0.62);
+  border: 1.5px solid rgba(245, 184, 46, 0.65);
   box-shadow: 0 20px 48px rgba(5, 12, 24, 0.52);
   overflow-y: auto;
   z-index: 80;
@@ -567,11 +567,11 @@ a {
   font-size: 0.86rem;
 }
 
-/* Hero Section */
+/* Hero Section — Army Tactical Command */
 .hero {
   background:
-    radial-gradient(circle at 85% 20%, rgba(212, 155, 39, 0.16), transparent 45%),
-    linear-gradient(135deg, #0b1523 0%, #152840 55%, #1d3629 100%);
+    radial-gradient(circle at 85% 20%, rgba(212, 155, 39, 0.18), transparent 45%),
+    linear-gradient(135deg, #0b150e 0%, #162819 55%, #233822 100%);
   color: #ffffff;
   padding-block: clamp(3rem, 6vw, 5.25rem);
 }
@@ -580,14 +580,14 @@ a {
   position: relative;
   overflow: hidden;
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M0 32 L32 0 L64 32 M0 64 L32 32 L64 64' fill='none' stroke='%23fde68a' stroke-opacity='0.06' stroke-width='1.2'/%3E%3Ccircle cx='32' cy='32' r='1.5' fill='%23ffffff' fill-opacity='0.09'/%3E%3C/svg%3E"),
-    radial-gradient(circle at 18% 22%, rgba(245, 184, 46, 0.22), transparent 46%),
-    radial-gradient(circle at 88% 72%, rgba(220, 38, 38, 0.2), transparent 44%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M0 32 L32 0 L64 32 M0 64 L32 32 L64 64' fill='none' stroke='%23fde68a' stroke-opacity='0.065' stroke-width='1.2'/%3E%3Ccircle cx='32' cy='32' r='1.5' fill='%23fde68a' fill-opacity='0.1'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 18% 22%, rgba(212, 155, 39, 0.22), transparent 46%),
+    radial-gradient(circle at 88% 72%, rgba(47, 82, 51, 0.28), transparent 46%),
     linear-gradient(
       115deg,
-      rgba(8, 16, 30, 0.94) 0%,
-      rgba(13, 29, 52, 0.86) 52%,
-      rgba(19, 44, 31, 0.84) 100%
+      rgba(9, 18, 12, 0.94) 0%,
+      rgba(20, 36, 24, 0.87) 52%,
+      rgba(36, 52, 31, 0.83) 100%
     ),
     url('/academy-banner.jpg');
   background-size: 64px 64px, auto, auto, auto, cover;
@@ -648,11 +648,11 @@ a {
 }
 
 .hero-banner-frame {
-  background: rgba(15, 28, 46, 0.88);
-  border: 2px solid rgba(212, 155, 39, 0.65);
+  background: rgba(13, 24, 16, 0.9);
+  border: 2px solid rgba(212, 155, 39, 0.72);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.36);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
   transition: transform 0.28s ease, box-shadow 0.28s ease;
 }
 
@@ -684,8 +684,8 @@ a {
   flex-direction: column;
   gap: 0.2rem;
   padding: 0.9rem 1.1rem;
-  background: linear-gradient(90deg, #0f1c2e 0%, #1a2d47 100%);
-  border-block-start: 2px solid rgba(212, 155, 39, 0.45);
+  background: linear-gradient(90deg, #101e14 0%, #1d3322 100%);
+  border-block-start: 2px solid rgba(212, 155, 39, 0.52);
 }
 
 .banner-caption-bar strong {
@@ -698,15 +698,15 @@ a {
   font-size: 0.84rem;
 }
 
-/* Training Pillars & Conditioning Body Section */
+/* Training Pillars & Conditioning Body Section — Army Olive Field */
 .pillars-section {
-  background-color: #e9f5f0;
+  background-color: #e6ece2;
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='1.3' fill='%230f766e' fill-opacity='0.14'/%3E%3Cpath d='M0 20 H40 M20 0 V40' stroke='%231d4ed8' stroke-opacity='0.045' stroke-width='1'/%3E%3C/svg%3E"),
-    radial-gradient(circle at 88% 18%, rgba(37, 99, 235, 0.13), transparent 44%),
-    radial-gradient(circle at 12% 82%, rgba(16, 185, 129, 0.13), transparent 44%),
-    linear-gradient(180deg, #ecf5ff 0%, #e4f6ee 100%);
-  border-block-end: 1px solid #cbd5e1;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='1.3' fill='%232f5233' fill-opacity='0.16'/%3E%3Cpath d='M0 20 H40 M20 0 V40' stroke='%232f5233' stroke-opacity='0.06' stroke-width='1'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 88% 18%, rgba(212, 155, 39, 0.14), transparent 44%),
+    radial-gradient(circle at 12% 82%, rgba(47, 82, 51, 0.14), transparent 44%),
+    linear-gradient(180deg, #edf2e8 0%, #e1e9dc 100%);
+  border-block-end: 1px solid #c7d1c1;
 }
 
 .pillars-grid {
@@ -750,23 +750,23 @@ a {
   transition: transform 0.24s ease;
 }
 
-.pillar-card:nth-child(1) { border-inline-start-color: #dc2626; }
-.pillar-card:nth-child(1) .pillar-icon { background: linear-gradient(145deg, #ef4444, #b91c1c); }
+.pillar-card:nth-child(1) { border-inline-start-color: #9e1b1b; }
+.pillar-card:nth-child(1) .pillar-icon { background: linear-gradient(145deg, #b91c1c, #7f1d1d); }
 
-.pillar-card:nth-child(2) { border-inline-start-color: #2563eb; }
-.pillar-card:nth-child(2) .pillar-icon { background: linear-gradient(145deg, #3b82f6, #1d4ed8); }
+.pillar-card:nth-child(2) { border-inline-start-color: #2f5233; }
+.pillar-card:nth-child(2) .pillar-icon { background: linear-gradient(145deg, #3b6940, #234027); }
 
-.pillar-card:nth-child(3) { border-inline-start-color: #16a34a; }
-.pillar-card:nth-child(3) .pillar-icon { background: linear-gradient(145deg, #22c55e, #15803d); }
+.pillar-card:nth-child(3) { border-inline-start-color: #4d5d32; }
+.pillar-card:nth-child(3) .pillar-icon { background: linear-gradient(145deg, #657a42, #3f4e27); }
 
-.pillar-card:nth-child(4) { border-inline-start-color: #d97706; }
-.pillar-card:nth-child(4) .pillar-icon { background: linear-gradient(145deg, #f59e0b, #b45309); }
+.pillar-card:nth-child(4) { border-inline-start-color: #d49b27; }
+.pillar-card:nth-child(4) .pillar-icon { background: linear-gradient(145deg, #e5aa32, #a16207); }
 
-.pillar-card:nth-child(5) { border-inline-start-color: #7c3aed; }
-.pillar-card:nth-child(5) .pillar-icon { background: linear-gradient(145deg, #8b5cf6, #6d28d9); }
+.pillar-card:nth-child(5) { border-inline-start-color: #7c4a1e; }
+.pillar-card:nth-child(5) .pillar-icon { background: linear-gradient(145deg, #9a602c, #683b14); }
 
-.pillar-card:nth-child(6) { border-inline-start-color: #0d9488; }
-.pillar-card:nth-child(6) .pillar-icon { background: linear-gradient(145deg, #14b8a6, #0f766e); }
+.pillar-card:nth-child(6) { border-inline-start-color: #1f4738; }
+.pillar-card:nth-child(6) .pillar-icon { background: linear-gradient(145deg, #2b5f4c, #17362b); }
 
 .pillar-card h3 {
   margin: 0 0 0.25rem;
@@ -793,10 +793,10 @@ a {
   gap: 0.85rem;
   padding: 0.95rem 1.15rem;
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, #0f1c2e 0%, #1d3557 58%, #214e34 100%);
+  background: linear-gradient(135deg, #111f15 0%, #1f3825 58%, #344a29 100%);
   color: #ffffff;
-  border: 1.5px solid rgba(245, 184, 46, 0.62);
-  box-shadow: 0 8px 20px rgba(15, 28, 46, 0.14);
+  border: 1.5px solid rgba(245, 184, 46, 0.65);
+  box-shadow: 0 8px 20px rgba(15, 28, 18, 0.18);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -839,13 +839,13 @@ a {
 }
 
 .section-alt {
-  background-color: #eef4ec;
+  background-color: #ebeede;
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cpath d='M0 30 Q30 10 60 30 T120 30 M0 70 Q30 50 60 70 T120 70 M0 108 Q30 88 60 108 T120 108' fill='none' stroke='%232b4c32' stroke-opacity='0.08' stroke-width='1.3'/%3E%3C/svg%3E"),
-    radial-gradient(circle at 86% 20%, rgba(47, 79, 53, 0.12), transparent 45%),
-    radial-gradient(circle at 14% 85%, rgba(212, 155, 39, 0.14), transparent 45%),
-    linear-gradient(180deg, #ebf4ec 0%, #f5edda 100%);
-  border-block: 1px solid #cbd5e1;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cpath d='M0 30 Q30 10 60 30 T120 30 M0 70 Q30 50 60 70 T120 70 M0 108 Q30 88 60 108 T120 108' fill='none' stroke='%232f5233' stroke-opacity='0.095' stroke-width='1.3'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 86% 20%, rgba(47, 82, 51, 0.13), transparent 45%),
+    radial-gradient(circle at 14% 85%, rgba(212, 155, 39, 0.15), transparent 45%),
+    linear-gradient(180deg, #eaeede 0%, #f3ecd4 100%);
+  border-block: 1px solid #cbd2c0;
 }
 
 .section-head {
@@ -877,17 +877,17 @@ a {
   max-inline-size: 68ch;
 }
 
-/* Courses Grid with Clean Graphic Pattern */
+/* Courses Grid with Army Camo-Khaki Pattern */
 .courses-section {
   position: relative;
   overflow: hidden;
-  background-color: #eff2fb;
+  background-color: #eceee1;
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M-4 28 L28 -4 M-4 4 L4 -4 M24 32 L32 24' stroke='%234338ca' stroke-opacity='0.055' stroke-width='1.2'/%3E%3C/svg%3E"),
-    radial-gradient(circle at 18% 22%, rgba(79, 70, 229, 0.1), transparent 44%),
-    radial-gradient(circle at 85% 75%, rgba(212, 155, 39, 0.13), transparent 45%),
-    linear-gradient(180deg, #eceffb 0%, #f6f2fb 100%);
-  border-block-end: 1px solid #cbd5e1;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M-4 28 L28 -4 M-4 4 L4 -4 M24 32 L32 24' stroke='%233f4e27' stroke-opacity='0.075' stroke-width='1.2'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 18% 22%, rgba(77, 93, 56, 0.13), transparent 44%),
+    radial-gradient(circle at 85% 75%, rgba(212, 155, 39, 0.15), transparent 45%),
+    linear-gradient(180deg, #eef0e4 0%, #e7eadb 100%);
+  border-block-end: 1px solid #cbd2c0;
 }
 
 .courses-section::before {
@@ -931,18 +931,18 @@ a {
 }
 
 .course-card.course-track-police {
-  border-block-end: 4px solid #2563eb;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(244, 247, 255, 0.8) 100%);
+  border-block-end: 4px solid #1e3a5f;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(242, 246, 248, 0.85) 100%);
 }
 
 .course-card.course-track-army {
-  border-block-end: 4px solid #15803d;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(242, 251, 245, 0.8) 100%);
+  border-block-end: 4px solid #2f5233;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(241, 248, 239, 0.85) 100%);
 }
 
 .course-card.course-track-ssc {
-  border-block-end: 4px solid #d97706;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 250, 240, 0.8) 100%);
+  border-block-end: 4px solid #b45309;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(253, 247, 234, 0.85) 100%);
 }
 
 .course-card:hover {
@@ -1001,7 +1001,7 @@ a {
 }
 
 .badge-3d-navy {
-  background: linear-gradient(135deg, #264166 0%, #0f1c2e 100%);
+  background: linear-gradient(135deg, #27412b 0%, #142217 100%);
   color: #fde68a;
   border-color: rgba(245, 184, 46, 0.55);
 }
@@ -1098,7 +1098,7 @@ a {
 }
 
 .course-detail-row {
-  background: rgba(244, 246, 249, 0.74);
+  background: rgba(240, 242, 232, 0.78);
   backdrop-filter: blur(2px);
   border-radius: var(--radius-sm);
   padding: 0.65rem 0.85rem;
@@ -1141,9 +1141,9 @@ a {
   padding: 1.25rem 1.4rem;
   margin-block-end: 1.5rem;
   border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, #0f1c2e 0%, #172b46 60%, #1d3629 100%);
+  background: linear-gradient(135deg, #111f15 0%, #1e3523 60%, #30492b 100%);
   color: #ffffff;
-  border: 2px solid rgba(212, 155, 39, 0.65);
+  border: 2px solid rgba(212, 155, 39, 0.68);
   box-shadow: var(--shadow-md);
 }
 
@@ -1289,7 +1289,7 @@ a {
   background: linear-gradient(135deg, #d49b27, #a16207);
 }
 .detail-accent-navy {
-  background: linear-gradient(135deg, #1a2d47, #0f1c2e);
+  background: linear-gradient(135deg, #27402b, #142217);
 }
 .detail-accent-olive {
   background: linear-gradient(135deg, #3a6443, #233f29);
@@ -1376,13 +1376,13 @@ a {
   font-size: 0.94rem;
 }
 
-/* Highlighted Student Enquiry Form */
+/* Highlighted Student Enquiry Form — Khaki Tactical */
 .enquiry-section-highlight {
-  background-color: #eef3fa;
+  background-color: #ecefe3;
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M0 48 L48 0 M-12 12 L12 -12 M36 60 L60 36' stroke='%230f1c2e' stroke-opacity='0.045' stroke-width='1'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M0 48 L48 0 M-12 12 L12 -12 M36 60 L60 36' stroke='%232f5233' stroke-opacity='0.065' stroke-width='1'/%3E%3C/svg%3E"),
     radial-gradient(circle at 85% 20%, rgba(212, 155, 39, 0.16), transparent 45%),
-    linear-gradient(180deg, #edf3fb 0%, #f8f5ec 100%);
+    linear-gradient(180deg, #eaeee1 0%, #f5efe0 100%);
 }
 
 .form-card {
@@ -1408,7 +1408,7 @@ a {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 1.2rem clamp(1.25rem, 3vw, 2rem);
-  background: linear-gradient(135deg, #0f1c2e 0%, #1c3554 58%, #234730 100%);
+  background: linear-gradient(135deg, #111f15 0%, #1d3522 58%, #304a2b 100%);
   color: #ffffff;
   border-block-end: 3px solid var(--gold);
 }
@@ -1937,11 +1937,11 @@ textarea.form-control {
 }
 
 .site-footer {
-  background-color: #0b1628;
+  background-color: #09130c;
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M0 22 H44 M22 0 V44' stroke='%23fde68a' stroke-opacity='0.05' stroke-width='1'/%3E%3C/svg%3E"),
-    radial-gradient(circle at 82% 24%, rgba(245, 184, 46, 0.12), transparent 42%),
-    linear-gradient(135deg, #091322 0%, #0f1c2e 55%, #162b23 100%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M0 22 H44 M22 0 V44' stroke='%23fde68a' stroke-opacity='0.055' stroke-width='1'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 82% 24%, rgba(212, 155, 39, 0.14), transparent 42%),
+    linear-gradient(135deg, #09120c 0%, #132217 55%, #1d331f 100%);
   color: #cbd5e1;
   padding-block: 2.75rem;
   border-block-start: 4px solid var(--gold);
@@ -2099,8 +2099,8 @@ textarea.form-control {
   padding: clamp(1rem, 3.5dvh, 2.25rem) clamp(0.75rem, 3vw, 1.5rem);
   background:
     radial-gradient(circle at 18% 18%, rgba(212, 155, 39, 0.2), transparent 42%),
-    radial-gradient(circle at 85% 82%, rgba(185, 28, 28, 0.16), transparent 44%),
-    linear-gradient(135deg, #091322 0%, #12253d 55%, #193125 100%);
+    radial-gradient(circle at 85% 82%, rgba(158, 27, 27, 0.16), transparent 44%),
+    linear-gradient(135deg, #0a140d 0%, #15281a 55%, #233822 100%);
 }
 
 .admin-login-shell {
@@ -2140,7 +2140,7 @@ textarea.form-control {
   align-items: center;
   gap: 0.9rem;
   padding: clamp(1.05rem, 3vw, 1.4rem) clamp(1.1rem, 3.5vw, 1.65rem);
-  background: linear-gradient(135deg, #0f1c2e 0%, #19314f 60%, #21422d 100%);
+  background: linear-gradient(135deg, #101e14 0%, #1c3322 60%, #2d472b 100%);
   color: #ffffff;
   border-block-end: 3px solid var(--gold);
 }
@@ -2408,13 +2408,13 @@ textarea.form-control {
 
 /* Daily Announcements, Fee Discounts & Defence Vacancies */
 .announcements-section {
-  background-color: #fffaf0;
+  background-color: #f7f3e3;
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M0 24 L24 0 L48 24 L24 48 Z' fill='none' stroke='%23d97706' stroke-opacity='0.065' stroke-width='1.1'/%3E%3C/svg%3E"),
-    radial-gradient(circle at 12% 20%, rgba(217, 119, 6, 0.16), transparent 45%),
-    radial-gradient(circle at 88% 82%, rgba(185, 28, 28, 0.09), transparent 45%),
-    linear-gradient(180deg, #fffdf2 0%, #fef0cc 100%);
-  border-block-end: 1px solid #ead8a6;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M0 24 L24 0 L48 24 L24 48 Z' fill='none' stroke='%23b45309' stroke-opacity='0.065' stroke-width='1.1'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 12% 20%, rgba(212, 155, 39, 0.17), transparent 45%),
+    radial-gradient(circle at 88% 82%, rgba(158, 27, 27, 0.08), transparent 45%),
+    linear-gradient(180deg, #faf7ea 0%, #f1e8cb 100%);
+  border-block-end: 1px solid #dfd3ad;
 }
 
 .announcements-header-row {
@@ -2543,7 +2543,7 @@ textarea.form-control {
   align-self: flex-start;
   padding: 0.3rem 0.75rem;
   border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, #0f1c2e 0%, #1c3554 100%);
+  background: linear-gradient(135deg, #142217 0%, #263d2b 100%);
   color: #fde68a;
   font-size: 0.84rem;
   font-weight: 800;
@@ -3251,7 +3251,7 @@ dialog.pillar-modal::backdrop {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.85rem 1.15rem;
-  background: linear-gradient(135deg, #0b1628 0%, #152c4a 60%, #1c3a2c 100%);
+  background: linear-gradient(135deg, #0f1c13 0%, #1b3121 60%, #2a4528 100%);
   color: #ffffff;
   border-block-end: 2px solid rgba(245, 184, 46, 0.65);
 }
@@ -3426,11 +3426,11 @@ dialog.pillar-modal::backdrop {
 
 /* Dedicated Student Enquiry Page */
 .enquiry-page-hero {
-  background-color: #0b1626;
+  background-color: #0e1b12;
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M0 28 L28 0 L56 28 M0 56 L28 28 L56 56' fill='none' stroke='%23fbbf24' stroke-opacity='0.065' stroke-width='1.1'/%3E%3C/svg%3E"),
     radial-gradient(circle at 85% 20%, rgba(212, 155, 39, 0.24), transparent 46%),
-    linear-gradient(135deg, #0b1626 0%, #152b44 55%, #1d3c2b 100%);
+    linear-gradient(135deg, #0c170f 0%, #192e1f 55%, #284226 100%);
   color: #ffffff;
   padding-block: clamp(1.75rem, 4vw, 2.75rem);
   border-block-end: 3px solid var(--gold);
@@ -3568,10 +3568,10 @@ dialog.pillar-modal::backdrop {
   overflow: hidden;
   padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2.75rem, 6vw, 4.75rem);
   background:
-    radial-gradient(circle at 18% 15%, rgba(245, 184, 46, 0.16), transparent 44%),
-    radial-gradient(circle at 84% 25%, rgba(16, 185, 129, 0.16), transparent 46%),
-    radial-gradient(circle at 50% 82%, rgba(220, 38, 38, 0.12), transparent 50%),
-    linear-gradient(155deg, #060f1d 0%, #0d2038 48%, #102a20 100%);
+    radial-gradient(circle at 18% 15%, rgba(212, 155, 39, 0.16), transparent 44%),
+    radial-gradient(circle at 84% 25%, rgba(47, 82, 51, 0.22), transparent 46%),
+    radial-gradient(circle at 50% 82%, rgba(158, 27, 27, 0.13), transparent 50%),
+    linear-gradient(155deg, #08120b 0%, #112316 48%, #1d3521 100%);
   color: #f8fafc;
 }
 
@@ -3716,7 +3716,7 @@ dialog.pillar-modal::backdrop {
 }
 
 .coach-right-details-card {
-  background: rgba(9, 20, 38, 0.84);
+  background: rgba(13, 26, 17, 0.86);
   backdrop-filter: blur(12px);
   border: 1.5px solid rgba(245, 184, 46, 0.45);
   border-radius: var(--radius-lg);
@@ -3812,7 +3812,7 @@ dialog.pillar-modal::backdrop {
 
 /* Army Gallery */
 .coach-gallery-section {
-  background: rgba(9, 20, 38, 0.76);
+  background: rgba(12, 24, 16, 0.82);
   backdrop-filter: blur(10px);
   border: 1.5px solid rgba(245, 184, 46, 0.38);
   border-radius: var(--radius-lg);
@@ -3849,7 +3849,7 @@ dialog.pillar-modal::backdrop {
   overflow: hidden;
   border-radius: var(--radius-md);
   border: 1.5px solid rgba(245, 184, 46, 0.42);
-  background: rgba(15, 28, 46, 0.92);
+  background: rgba(17, 34, 22, 0.94);
   color: #f8fafc;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.34s ease, border-color 0.25s ease;
@@ -3961,7 +3961,7 @@ dialog.coach-lightbox-dialog::backdrop {
   justify-content: space-between;
   gap: 0.85rem;
   padding: 0.9rem 1.2rem;
-  background: linear-gradient(135deg, #0b1628 0%, #162c49 100%);
+  background: linear-gradient(135deg, #0d1a11 0%, #1c3322 100%);
   border-block-end: 1.5px solid rgba(245, 184, 46, 0.45);
 }
 
@@ -4003,7 +4003,7 @@ dialog.coach-lightbox-dialog::backdrop {
   justify-content: space-between;
   gap: 0.75rem 1.25rem;
   padding: 0.9rem 1.2rem;
-  background: #0c192d;
+  background: #102016;
   border-block-start: 1px solid rgba(245, 184, 46, 0.3);
 }
 
