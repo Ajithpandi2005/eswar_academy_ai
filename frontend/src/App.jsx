@@ -1,10 +1,67 @@
-import { useEffect, useState } from 'react';
+import { Component, useEffect, useState } from 'react';
 import HomePage from './pages/HomePage.jsx';
 import EnquiryPage from './pages/EnquiryPage.jsx';
 import AboutCoachPage from './pages/AboutCoachPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 import { api } from './services/api.js';
 import { TRANSLATIONS } from './i18n/translations.js';
+
+class AppErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error) {
+    console.error('[App ErrorBoundary]', error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <main
+          style={{
+            minBlockSize: '100dvh',
+            display: 'grid',
+            placeItems: 'center',
+            padding: '1.5rem',
+            textAlign: 'center',
+            background: '#0f1c2e',
+            color: '#f8fafc',
+          }}
+        >
+          <div style={{ maxInlineSize: '420px' }}>
+            <img
+              src="/eswar-logo.png"
+              alt="ESWAR ARMY AND POLICE ACADEMY"
+              width="72"
+              height="72"
+              style={{ marginInline: 'auto', marginBlockEnd: '1rem', borderRadius: '50%' }}
+            />
+            <h1 style={{ fontSize: '1.35rem', marginBottom: '0.5rem' }}>
+              ESWAR ARMY AND POLICE ACADEMY
+            </h1>
+            <p style={{ color: '#cbd5e1', marginBottom: '1.25rem' }}>
+              Something refreshed unexpectedly. Tap below to reload cleanly.
+            </p>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => window.location.reload()}
+            >
+              Reload Page
+            </button>
+          </div>
+        </main>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 const FALLBACK_SETTINGS = {
   academyName: 'ESWAR ARMY AND POLICE ACADEMY',
@@ -121,66 +178,74 @@ export default function App() {
 
   if (view === 'admin') {
     return (
-      <AdminPage
-        settings={settings}
-        onSettingsUpdated={setSettings}
-        onVideosUpdated={setVideos}
-        onAnnouncementsUpdated={setAnnouncements}
-        onBackToSite={() => navigateTo('public')}
-      />
+      <AppErrorBoundary>
+        <AdminPage
+          settings={settings}
+          onSettingsUpdated={setSettings}
+          onVideosUpdated={setVideos}
+          onAnnouncementsUpdated={setAnnouncements}
+          onBackToSite={() => navigateTo('public')}
+        />
+      </AppErrorBoundary>
     );
   }
 
   if (view === 'about-coach') {
     return (
-      <AboutCoachPage
-        settings={settings}
-        language={language}
-        onToggleLanguage={() =>
-          setLanguage((prev) => (prev === 'English' ? 'Tamil' : 'English'))
-        }
-        t={t}
-        onOpenAdmin={() => navigateTo('admin')}
-        onBackToSite={() => navigateTo('public', { hash: '#top' })}
-        onNavigateSection={(sectionHash) => navigateTo('public', { hash: sectionHash })}
-        onOpenEnquiry={(course) => navigateTo('enquiry', { course })}
-        onOpenAboutCoach={() => navigateTo('about-coach')}
-      />
+      <AppErrorBoundary>
+        <AboutCoachPage
+          settings={settings}
+          language={language}
+          onToggleLanguage={() =>
+            setLanguage((prev) => (prev === 'English' ? 'Tamil' : 'English'))
+          }
+          t={t}
+          onOpenAdmin={() => navigateTo('admin')}
+          onBackToSite={() => navigateTo('public', { hash: '#top' })}
+          onNavigateSection={(sectionHash) => navigateTo('public', { hash: sectionHash })}
+          onOpenEnquiry={(course) => navigateTo('enquiry', { course })}
+          onOpenAboutCoach={() => navigateTo('about-coach')}
+        />
+      </AppErrorBoundary>
     );
   }
 
   if (view === 'enquiry') {
     return (
-      <EnquiryPage
+      <AppErrorBoundary>
+        <EnquiryPage
+          settings={settings}
+          language={language}
+          onToggleLanguage={() =>
+            setLanguage((prev) => (prev === 'English' ? 'Tamil' : 'English'))
+          }
+          t={t}
+          selectedFormCourse={selectedFormCourse}
+          onOpenAdmin={() => navigateTo('admin')}
+          onBackToSite={() => navigateTo('public', { hash: '#top' })}
+          onNavigateSection={(sectionHash) => navigateTo('public', { hash: sectionHash })}
+          onOpenEnquiry={(course) => navigateTo('enquiry', { course })}
+          onOpenAboutCoach={() => navigateTo('about-coach')}
+        />
+      </AppErrorBoundary>
+    );
+  }
+
+  return (
+    <AppErrorBoundary>
+      <HomePage
         settings={settings}
+        videos={videos}
+        announcements={announcements}
         language={language}
         onToggleLanguage={() =>
           setLanguage((prev) => (prev === 'English' ? 'Tamil' : 'English'))
         }
         t={t}
-        selectedFormCourse={selectedFormCourse}
         onOpenAdmin={() => navigateTo('admin')}
-        onBackToSite={() => navigateTo('public', { hash: '#top' })}
-        onNavigateSection={(sectionHash) => navigateTo('public', { hash: sectionHash })}
         onOpenEnquiry={(course) => navigateTo('enquiry', { course })}
         onOpenAboutCoach={() => navigateTo('about-coach')}
       />
-    );
-  }
-
-  return (
-    <HomePage
-      settings={settings}
-      videos={videos}
-      announcements={announcements}
-      language={language}
-      onToggleLanguage={() =>
-        setLanguage((prev) => (prev === 'English' ? 'Tamil' : 'English'))
-      }
-      t={t}
-      onOpenAdmin={() => navigateTo('admin')}
-      onOpenEnquiry={(course) => navigateTo('enquiry', { course })}
-      onOpenAboutCoach={() => navigateTo('about-coach')}
-    />
+    </AppErrorBoundary>
   );
 }

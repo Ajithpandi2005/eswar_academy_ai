@@ -17,8 +17,6 @@ export default function Navbar({
   const menuRef = useRef(null);
   const collapsedWidthRef = useRef(0);
   const isWideRef = useRef(true);
-  const userInteractedMenuRef = useRef(false);
-  const autoCloseTimerRef = useRef(null);
 
   const [isWide, setIsWide] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -28,23 +26,6 @@ export default function Navbar({
 
   const supportsPopover =
     typeof HTMLElement !== 'undefined' && Object.hasOwn(HTMLElement.prototype, 'popover');
-
-  const openMenu = useCallback(() => {
-    const menuEl = menuRef.current;
-    if (!menuEl || isWideRef.current) return;
-    if (supportsPopover) {
-      if (!menuEl.matches(':popover-open')) {
-        try {
-          menuEl.showPopover();
-        } catch {
-          // Ignore if already open or detached
-        }
-      }
-    } else {
-      menuEl.setAttribute('data-open', 'true');
-      setMenuOpen(true);
-    }
-  }, [supportsPopover]);
 
   const closeMenu = useCallback(() => {
     const menuEl = menuRef.current;
@@ -150,36 +131,7 @@ export default function Navbar({
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
-  // Automatically open Menu bar 3s after page open, then close 5s later so visitors notice it
-  useEffect(() => {
-    const openTimer = window.setTimeout(() => {
-      if (userInteractedMenuRef.current || isWideRef.current) return;
-      openMenu();
-      autoCloseTimerRef.current = window.setTimeout(() => {
-        if (!userInteractedMenuRef.current) {
-          closeMenu();
-        }
-      }, 5000);
-    }, 3000);
-
-    return () => {
-      window.clearTimeout(openTimer);
-      if (autoCloseTimerRef.current) {
-        window.clearTimeout(autoCloseTimerRef.current);
-      }
-    };
-  }, [openMenu, closeMenu]);
-
-  function markManualMenuInteraction() {
-    userInteractedMenuRef.current = true;
-    if (autoCloseTimerRef.current) {
-      window.clearTimeout(autoCloseTimerRef.current);
-      autoCloseTimerRef.current = null;
-    }
-  }
-
   function handleFallbackToggle() {
-    markManualMenuInteraction();
     if (supportsPopover) return;
     const menuEl = menuRef.current;
     if (!menuEl) return;
@@ -193,7 +145,6 @@ export default function Navbar({
   }
 
   function handleNavClick(e, href) {
-    markManualMenuInteraction();
     if (href === '#/enquiry') {
       e.preventDefault();
       setActiveHash('#/enquiry');
@@ -257,7 +208,7 @@ export default function Navbar({
               popovertargetaction={supportsPopover ? 'toggle' : undefined}
               aria-controls="site-menu"
               aria-expanded={menuOpen}
-              onClick={supportsPopover ? markManualMenuInteraction : handleFallbackToggle}
+              onClick={supportsPopover ? undefined : handleFallbackToggle}
             >
               {menuOpen ? (
                 <X size={17} aria-hidden="true" />

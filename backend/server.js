@@ -132,14 +132,25 @@ app.use(
 // 3. FIREBASE / STORE INITIALIZATION
 // ==========================================
 
+// Public Cache-Control headers for burst resilience on CDN/browsers
+app.use(['/api/settings', '/api/announcements', '/api/videos'], (req, res, next) => {
+  if (req.method === 'GET' && !req.path.startsWith('/admin') && !req.path.endsWith('/stream')) {
+    res.set('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+  }
+  next();
+});
+
 // Ensure Firebase initialization before API requests
-app.use(async (_req, _res, next) => {
+app.use(async (_req, res, next) => {
   try {
     await store.init();
     next();
   } catch (err) {
     console.error('[Store Initialization Error]', err);
-    next(err);
+    res.status(503).json({
+      success: false,
+      error: 'Service temporarily warming up. Please try again in a moment.',
+    });
   }
 });
 
@@ -223,14 +234,32 @@ app.use((_req, res) => {
 app.use((err, _req, res, _next) => {
   console.error('[Server Error]', err);
 
-  const status = err.message?.startsWith('CORS blocked:')
-    ? 403
-    : 500;
+  const status =
+    err.type === 'entity.parse.failed'
+      ? 400
+      : err.message?.startsWith('CORS blocked:')
+        ? 403
+        : 500;
+
+  const message =
+    err.type === 'entity.parse.failed'
+      ? 'Invalid JSON request payload.'
+      : status === 500
+        ? 'Temporary server error. Please try again shortly.'
+        : err.message || 'Request failed';
 
   res.status(status).json({
     success: false,
-    error: err.message || 'Internal server error',
+    error: message,
   });
+});
+
+process.on('unhandledRejection', (reason) => {
+  console.error('[Unhandled Rejection]', reason);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('[Uncaught Exception]', err);
 });
 
 // ==========================================

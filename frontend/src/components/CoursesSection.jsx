@@ -54,12 +54,12 @@ export default function CoursesSection({
             return (
               <article
                 key={key}
-                className={`course-card course-card-3d course-track-${key.toLowerCase()} reveal-card`}
+                className={`course-card course-track-${key.toLowerCase()} reveal-card`}
               >
                 <div className="course-media-wrap">
                   <img
                     src={image}
-                    alt={`${t.courseLabels[key]} 3D Illustration`}
+                    alt={`${t.courseLabels[key]} Training Programme`}
                     width="640"
                     height="360"
                     loading="lazy"
@@ -76,7 +76,7 @@ export default function CoursesSection({
                     <h3>{t.courseLabels[key]}</h3>
                     <p className="course-tagline">{t.courseTaglines[key]}</p>
                   </div>
-                  <span className={`course-icon course-icon-3d ${badgeClass}`} aria-hidden="true">
+                  <span className={`course-icon ${badgeClass}`} aria-hidden="true">
                     <Icon size={24} />
                   </span>
                 </div>

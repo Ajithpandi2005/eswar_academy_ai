@@ -35,18 +35,40 @@ function resolveApiBase(rawValue) {
 const API_BASE = resolveApiBase(import.meta.env.VITE_API_URL);
 
 export function getAdminToken() {
-  return sessionStorage.getItem(TOKEN_KEY) || '';
+  try {
+    return sessionStorage.getItem(TOKEN_KEY) || '';
+  } catch {
+    return '';
+  }
 }
 
 export function setAdminToken(token) {
-  if (token) {
-    sessionStorage.setItem(TOKEN_KEY, token);
-  } else {
-    sessionStorage.removeItem(TOKEN_KEY);
+  try {
+    if (token) {
+      sessionStorage.setItem(TOKEN_KEY, token);
+    } else {
+      sessionStorage.removeItem(TOKEN_KEY);
+    }
+  } catch {
+    // Ignore storage restrictions in private browsing
+  }
+}
+
+async function fetchWithTimeout(url, fetchOptions, timeoutMs = 15000) {
+  if (fetchOptions.signal) {
+    return fetch(url, fetchOptions);
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...fetchOptions, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
   }
 }
 
 async function request(path, options = {}) {
+  const method = (options.method || 'GET').toUpperCase();
   const headers = {
     'Content-Type': 'application/json',
     ...(options.headers || {}),
@@ -57,25 +79,52 @@ async function request(path, options = {}) {
     if (token) headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers,
-  });
+  const maxAttempts = method === 'GET' && !options.signal ? 2 : 1;
+  let lastError = null;
 
-  const contentType = res.headers.get('content-type') || '';
-  const data = contentType.includes('application/json') ? await res.json() : null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      const res = await fetchWithTimeout(`${API_BASE}${path}`, {
+        ...options,
+        headers,
+      });
 
-  if (!res.ok) {
-    const fallbackMessage =
-      res.status === 405 && !API_BASE
-        ? 'Backend API URL is not configured (405). Set VITE_API_URL in Vercel Environment Variables and redeploy.'
-        : `Request failed (${res.status})`;
-    const err = new Error(data?.error || fallbackMessage);
-    err.status = res.status;
-    throw err;
+      const contentType = res.headers.get('content-type') || '';
+      const data = contentType.includes('application/json')
+        ? await res.json().catch(() => null)
+        : null;
+
+      if (!res.ok) {
+        if (attempt < maxAttempts && [502, 503, 504].includes(res.status)) {
+          await new Promise((r) => setTimeout(r, 450));
+          continue;
+        }
+        const fallbackMessage =
+          res.status === 405 && !API_BASE
+            ? 'Backend API URL is not configured (405). Set VITE_API_URL in Vercel Environment Variables and redeploy.'
+            : `Request failed (${res.status})`;
+        const err = new Error(data?.error || fallbackMessage);
+        err.status = res.status;
+        throw err;
+      }
+
+      return data;
+    } catch (err) {
+      lastError = err;
+      if (attempt < maxAttempts && (err.name === 'AbortError' || err instanceof TypeError)) {
+        await new Promise((r) => setTimeout(r, 450));
+        continue;
+      }
+      if (err.name === 'AbortError' && !options.signal) {
+        const timeoutErr = new Error('Connection timed out. Please try again.');
+        timeoutErr.name = 'AbortError';
+        throw timeoutErr;
+      }
+      throw err;
+    }
   }
 
-  return data;
+  throw lastError;
 }
 
 export const api = {

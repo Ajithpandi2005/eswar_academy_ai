@@ -4,13 +4,24 @@ import { api } from '../services/api.js';
 
 const SESSION_STORAGE_KEY = 'eswar_chat_session_id';
 
-function getOrCreateSessionId() {
-  let id = sessionStorage.getItem(SESSION_STORAGE_KEY);
-  if (!id) {
-    id = `web-${crypto.randomUUID()}`;
-    sessionStorage.setItem(SESSION_STORAGE_KEY, id);
+function createSafeUuid() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
   }
-  return id;
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function getOrCreateSessionId() {
+  try {
+    let id = sessionStorage.getItem(SESSION_STORAGE_KEY);
+    if (!id) {
+      id = `web-${createSafeUuid()}`;
+      sessionStorage.setItem(SESSION_STORAGE_KEY, id);
+    }
+    return id;
+  } catch {
+    return `web-${createSafeUuid()}`;
+  }
 }
 
 export default function WhatsAppChatWidget({
@@ -100,8 +111,12 @@ export default function WhatsAppChatWidget({
   }
 
   function handleResetSession() {
-    const nextId = `web-${crypto.randomUUID()}`;
-    sessionStorage.setItem(SESSION_STORAGE_KEY, nextId);
+    const nextId = `web-${createSafeUuid()}`;
+    try {
+      sessionStorage.setItem(SESSION_STORAGE_KEY, nextId);
+    } catch {
+      // Ignore storage failures in restricted contexts
+    }
     setSessionId(nextId);
     setHandoffRequested(false);
     setMessages([

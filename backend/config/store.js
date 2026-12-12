@@ -38,10 +38,15 @@ function toSafeDocId(rawId) {
   return Buffer.from(String(rawId), 'utf8').toString('base64url');
 }
 
+const CACHE_TTL_MS = 15_000;
+const MAX_STORED_CHAT_MESSAGES = 80;
+
 class DataStore {
   constructor() {
     this.firestore = null;
     this.initPromise = null;
+    this._readCache = new Map();
+    this._inflight = new Map();
 
     this.memory = {
       settings: structuredClone(DEFAULT_SETTINGS),
@@ -53,6 +58,42 @@ class DataStore {
       videoChunks: new Map(),
       announcements: [],
     };
+  }
+
+  /**
+   * Coalesce concurrent identical reads and serve cached public snapshots briefly
+   * so traffic spikes do not exhaust Firestore read quotas or stall users.
+   */
+  async cachedRead(key, fetcher, ttlMs = CACHE_TTL_MS) {
+    const cached = this._readCache.get(key);
+    if (cached && Date.now() - cached.ts < ttlMs) {
+      return structuredClone(cached.value);
+    }
+
+    if (this._inflight.has(key)) {
+      const value = await this._inflight.get(key);
+      return structuredClone(value);
+    }
+
+    const promise = (async () => {
+      try {
+        const value = await fetcher();
+        this._readCache.set(key, { value: structuredClone(value), ts: Date.now() });
+        return value;
+      } finally {
+        this._inflight.delete(key);
+      }
+    })();
+
+    this._inflight.set(key, promise);
+    const value = await promise;
+    return structuredClone(value);
+  }
+
+  invalidateCache(...keys) {
+    for (const key of keys) {
+      this._readCache.delete(key);
+    }
   }
 
   // ==========================================
@@ -143,34 +184,41 @@ class DataStore {
 
   async getSettings() {
     if (this.firestore) {
-      const ref = this.firestore
-        .collection(SETTINGS_COLLECTION)
-        .doc(SETTINGS_DOC_ID);
+      return this.cachedRead('settings', async () => {
+        const ref = this.firestore
+          .collection(SETTINGS_COLLECTION)
+          .doc(SETTINGS_DOC_ID);
 
-      const snap = await ref.get();
+        const snap = await ref.get();
 
-      if (!snap.exists) {
-        await this.ensureDefaultSettingsFirestore();
+        if (!snap.exists) {
+          await this.ensureDefaultSettingsFirestore();
 
-        return structuredClone(DEFAULT_SETTINGS);
-      }
+          return structuredClone(DEFAULT_SETTINGS);
+        }
 
-      return {
-        ...structuredClone(DEFAULT_SETTINGS),
-        ...snap.data(),
-      };
+        return {
+          ...structuredClone(DEFAULT_SETTINGS),
+          ...snap.data(),
+        };
+      });
     }
 
-    return this.memory.settings;
+    return structuredClone(this.memory.settings);
   }
 
   async updateSettings(updates) {
+    this.invalidateCache('settings');
+
     if (this.firestore) {
       const ref = this.firestore
         .collection(SETTINGS_COLLECTION)
         .doc(SETTINGS_DOC_ID);
 
-      const current = await this.getSettings();
+      const snap = await ref.get();
+      const current = snap.exists
+        ? { ...structuredClone(DEFAULT_SETTINGS), ...snap.data() }
+        : structuredClone(DEFAULT_SETTINGS);
 
       const merged = {
         ...current,
@@ -185,6 +233,7 @@ class DataStore {
       };
 
       await ref.set(merged, { merge: true });
+      this._readCache.set('settings', { value: structuredClone(merged), ts: Date.now() });
 
       return merged;
     }
@@ -461,6 +510,13 @@ class DataStore {
   }
 
   async upsertConversation(sessionId, payload) {
+    const safeMessages = Array.isArray(payload.messages)
+      ? payload.messages.slice(-MAX_STORED_CHAT_MESSAGES)
+      : undefined;
+    const boundedPayload = safeMessages
+      ? { ...payload, messages: safeMessages }
+      : payload;
+
     if (this.firestore) {
       const ref = this.firestore
         .collection(CONVERSATIONS_COLLECTION)
@@ -474,7 +530,7 @@ class DataStore {
 
       const merged = {
         ...base,
-        ...payload,
+        ...boundedPayload,
         sessionId,
         updatedAt: new Date().toISOString(),
       };
@@ -496,17 +552,20 @@ class DataStore {
     if (idx === -1) {
       const created = {
         _id: crypto.randomUUID(),
-        ...buildConversationDocument(sessionId, payload),
+        ...buildConversationDocument(sessionId, boundedPayload),
       };
 
       this.memory.conversations.push(created);
+      if (this.memory.conversations.length > 1000) {
+        this.memory.conversations.shift();
+      }
 
       return created;
     }
 
     this.memory.conversations[idx] = {
       ...this.memory.conversations[idx],
-      ...payload,
+      ...boundedPayload,
       updatedAt: now,
     };
 
@@ -560,6 +619,19 @@ class DataStore {
     let list;
 
     if (this.firestore) {
+      if (!includePending) {
+        return this.cachedRead('videos_public', async () => {
+          const snap = await this.firestore
+            .collection(VIDEOS_COLLECTION)
+            .orderBy('createdAt', 'desc')
+            .get();
+
+          return snap.docs
+            .map((doc) => ({ id: doc.id, ...doc.data() }))
+            .filter((item) => item.status === 'ready');
+        });
+      }
+
       const snap = await this.firestore
         .collection(VIDEOS_COLLECTION)
         .orderBy('createdAt', 'desc')
@@ -601,6 +673,7 @@ class DataStore {
   }
 
   async createVideo(payload) {
+    this.invalidateCache('videos_public');
     const docData = buildVideoDocument(payload);
 
     if (this.firestore) {
@@ -665,6 +738,7 @@ class DataStore {
   }
 
   async completeVideoUpload(videoId) {
+    this.invalidateCache('videos_public');
     const updates = {
       status: 'ready',
       updatedAt: new Date().toISOString(),
@@ -700,6 +774,7 @@ class DataStore {
   }
 
   async deleteVideo(videoId) {
+    this.invalidateCache('videos_public');
     const existing = await this.getVideoById(videoId);
     if (!existing) {
       return false;
@@ -745,15 +820,17 @@ class DataStore {
     let list;
 
     if (this.firestore) {
-      const snap = await this.firestore
-        .collection(ANNOUNCEMENTS_COLLECTION)
-        .orderBy('createdAt', 'desc')
-        .get();
+      list = await this.cachedRead('announcements_all', async () => {
+        const snap = await this.firestore
+          .collection(ANNOUNCEMENTS_COLLECTION)
+          .orderBy('createdAt', 'desc')
+          .get();
 
-      list = snap.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
+        return snap.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
+      });
     } else {
       list = [...this.memory.announcements].sort(
         (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
@@ -776,6 +853,7 @@ class DataStore {
   }
 
   async createAnnouncement(payload) {
+    this.invalidateCache('announcements_all');
     const docData = buildAnnouncementDocument(payload);
 
     if (this.firestore) {
@@ -799,6 +877,7 @@ class DataStore {
   }
 
   async updateAnnouncement(id, updates) {
+    this.invalidateCache('announcements_all');
     const now = new Date().toISOString();
 
     if (this.firestore) {
@@ -838,6 +917,7 @@ class DataStore {
   }
 
   async deleteAnnouncement(id) {
+    this.invalidateCache('announcements_all');
     if (this.firestore) {
       const ref = this.firestore
         .collection(ANNOUNCEMENTS_COLLECTION)
