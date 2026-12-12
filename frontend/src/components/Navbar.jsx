@@ -13,12 +13,11 @@ export default function Navbar({
   onNavigateSection,
 }) {
   const headerRef = useRef(null);
-  const innerRef = useRef(null);
   const menuRef = useRef(null);
-  const collapsedWidthRef = useRef(0);
-  const isWideRef = useRef(true);
 
-  const [isWide, setIsWide] = useState(true);
+  const [isWide, setIsWide] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 960 : true
+  );
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeHash, setActiveHash] = useState(() =>
     typeof window !== 'undefined' ? window.location.hash || '#top' : '#top'
@@ -42,72 +41,49 @@ export default function Navbar({
 
   const measureLayout = useCallback(() => {
     const headerEl = headerRef.current;
-    const innerEl = innerRef.current;
     const menuEl = menuRef.current;
-    if (!headerEl || !innerEl || !menuEl) return;
+    if (!headerEl || !menuEl) return;
 
-    const wasOpen = supportsPopover
-      ? menuEl.matches(':popover-open')
-      : menuEl.hasAttribute('data-open');
+    const viewportWide =
+      (headerEl.clientWidth || (typeof window !== 'undefined' ? window.innerWidth : 1280)) >=
+      960;
 
-    headerEl.classList.add('is-measuring', 'is-wide');
-    if (supportsPopover) {
-      menuEl.removeAttribute('popover');
-    } else {
-      menuEl.removeAttribute('data-open');
-    }
-
-    const fitsInline = innerEl.scrollWidth <= innerEl.clientWidth + 1;
-
-    if (fitsInline) {
-      isWideRef.current = true;
-      collapsedWidthRef.current = 0;
+    if (viewportWide) {
+      if (supportsPopover) {
+        if (menuEl.matches(':popover-open')) {
+          try {
+            menuEl.hidePopover();
+          } catch {
+            // Ignore
+          }
+        }
+        menuEl.removeAttribute('popover');
+      } else {
+        menuEl.removeAttribute('data-open');
+      }
       setIsWide(true);
       setMenuOpen(false);
     } else {
-      isWideRef.current = false;
-      collapsedWidthRef.current = headerEl.clientWidth;
-      headerEl.classList.remove('is-wide');
       if (supportsPopover) {
         menuEl.setAttribute('popover', 'auto');
-        if (wasOpen) {
-          try {
-            menuEl.showPopover();
-          } catch {
-            // Ignore if already open or detached
-          }
-        }
-      } else if (wasOpen) {
-        menuEl.setAttribute('data-open', 'true');
       }
       setIsWide(false);
-      setMenuOpen(wasOpen);
     }
-
-    requestAnimationFrame(() => {
-      headerEl.classList.remove('is-measuring');
-    });
   }, [supportsPopover]);
 
   useLayoutEffect(() => {
-    collapsedWidthRef.current = 0;
     measureLayout();
   }, [language, academyName, measureLayout]);
 
   useEffect(() => {
     const headerEl = headerRef.current;
-    const menuEl = menuRef.current;
-    if (!headerEl || !menuEl || typeof ResizeObserver === 'undefined') return undefined;
+    if (!headerEl || typeof ResizeObserver === 'undefined') return undefined;
 
     const observer = new ResizeObserver(() => {
-      const currentWidth = headerEl.clientWidth;
-      if (isWideRef.current || currentWidth > collapsedWidthRef.current) {
-        measureLayout();
-      }
+      measureLayout();
     });
 
     observer.observe(headerEl);
-    observer.observe(menuEl);
     return () => observer.disconnect();
   }, [measureLayout]);
 
@@ -184,7 +160,7 @@ export default function Navbar({
   return (
     <header ref={headerRef} className={`site-header${isWide ? ' is-wide' : ''}`}>
       <div className="header-ribbon" aria-hidden="true" />
-      <div ref={innerRef} className="container header-inner">
+      <div className="container header-inner">
         <a href="#top" className="brand" onClick={(e) => handleNavClick(e, '#top')}>
           <img
             src="/eswar-logo.png"
