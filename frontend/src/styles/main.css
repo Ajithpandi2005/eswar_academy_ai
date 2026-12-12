@@ -1129,6 +1129,8 @@ a {
   flex-wrap: wrap;
   gap: 0.6rem;
   margin-block-start: auto;
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid rgba(207, 212, 198, 0.7);
 }
 
 /* Info, Academy Spotlight & FAQ Layout */

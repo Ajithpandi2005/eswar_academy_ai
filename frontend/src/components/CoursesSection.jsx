@@ -25,8 +25,6 @@ const COURSE_META = [
 ];
 
 export default function CoursesSection({
-  settings,
-  language,
   t,
   onAskCourse,
   onSelectCourseForForm,
@@ -40,109 +38,59 @@ export default function CoursesSection({
         </div>
 
         <div className="courses-grid">
-          {COURSE_META.map(({ key, icon: Icon, image, badgeClass, shortTag }) => {
-            const info = settings?.courses?.[key] || {};
-            const overview =
-              language === 'Tamil'
-                ? info.descriptionTa || info.descriptionEn
-                : info.descriptionEn || info.descriptionTa;
-            const eligibility =
-              language === 'Tamil'
-                ? info.eligibilityTa || info.eligibilityEn
-                : info.eligibilityEn || info.eligibilityTa;
+          {COURSE_META.map(({ key, icon: Icon, image, badgeClass, shortTag }) => (
+            <article
+              key={key}
+              className={`course-card course-track-${key.toLowerCase()} reveal-card`}
+            >
+              <div className="course-media-wrap">
+                <img
+                  src={image}
+                  alt={`${t.courseLabels[key]} Training Programme`}
+                  width="640"
+                  height="360"
+                  loading="lazy"
+                  className="course-media-img"
+                />
+                <span className={`course-media-chip ${badgeClass}`}>
+                  <Icon size={15} aria-hidden="true" />
+                  <span>{shortTag}</span>
+                </span>
+              </div>
 
-            return (
-              <article
-                key={key}
-                className={`course-card course-track-${key.toLowerCase()} reveal-card`}
-              >
-                <div className="course-media-wrap">
-                  <img
-                    src={image}
-                    alt={`${t.courseLabels[key]} Training Programme`}
-                    width="640"
-                    height="360"
-                    loading="lazy"
-                    className="course-media-img"
-                  />
-                  <span className={`course-media-chip ${badgeClass}`}>
-                    <Icon size={15} aria-hidden="true" />
-                    <span>{shortTag}</span>
-                  </span>
+              <div className="course-card-header">
+                <div>
+                  <h3>{t.courseLabels[key]}</h3>
+                  <p className="course-tagline">{t.courseTaglines[key]}</p>
                 </div>
+                <span className={`course-icon ${badgeClass}`} aria-hidden="true">
+                  <Icon size={24} />
+                </span>
+              </div>
 
-                <div className="course-card-header">
-                  <div>
-                    <h3>{t.courseLabels[key]}</h3>
-                    <p className="course-tagline">{t.courseTaglines[key]}</p>
-                  </div>
-                  <span className={`course-icon ${badgeClass}`} aria-hidden="true">
-                    <Icon size={24} />
-                  </span>
-                </div>
+              <div className="course-actions">
+                <button
+                  type="button"
+                  className="btn btn-olive btn-sm"
+                  onClick={() => onAskCourse(key)}
+                >
+                  <MessageSquare size={15} aria-hidden="true" />
+                  <span>{t.askBotForCourse}</span>
+                </button>
 
-                <ul className="course-details-list">
-                  <li className="course-detail-row">
-                    <span className="course-detail-label">{t.fieldOverview}</span>
-                    <span
-                      className={`course-detail-value ${overview ? '' : 'unconfirmed-pill'}`}
-                    >
-                      {overview || t.toBeConfirmed}
-                    </span>
-                  </li>
-
-                  <li className="course-detail-row">
-                    <span className="course-detail-label">{t.fieldEligibility}</span>
-                    <span
-                      className={`course-detail-value ${eligibility ? '' : 'unconfirmed-pill'}`}
-                    >
-                      {eligibility || t.toBeConfirmed}
-                    </span>
-                  </li>
-
-                  <li className="course-detail-row">
-                    <span className="course-detail-label">{t.fieldFees}</span>
-                    <span
-                      className={`course-detail-value ${info.fees ? '' : 'unconfirmed-pill'}`}
-                    >
-                      {info.fees || t.toBeConfirmed}
-                    </span>
-                  </li>
-
-                  <li className="course-detail-row">
-                    <span className="course-detail-label">{t.fieldTimings}</span>
-                    <span
-                      className={`course-detail-value ${info.batchTimings ? '' : 'unconfirmed-pill'}`}
-                    >
-                      {info.batchTimings || t.toBeConfirmed}
-                    </span>
-                  </li>
-                </ul>
-
-                <div className="course-actions">
-                  <button
-                    type="button"
-                    className="btn btn-olive btn-sm"
-                    onClick={() => onAskCourse(key)}
-                  >
-                    <MessageSquare size={15} aria-hidden="true" />
-                    <span>{t.askBotForCourse}</span>
-                  </button>
-
-                  <a
-                    href="#/enquiry"
-                    className="btn btn-outline btn-sm"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onSelectCourseForForm(key);
-                    }}
-                  >
-                    {t.registerForCourse}
-                  </a>
-                </div>
-              </article>
-            );
-          })}
+                <a
+                  href="#/enquiry"
+                  className="btn btn-outline btn-sm"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onSelectCourseForForm(key);
+                  }}
+                >
+                  {t.registerForCourse}
+                </a>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>

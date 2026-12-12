@@ -119,8 +119,6 @@ export default function HomePage({
       />
       <TrainingHighlightsSection t={t} onOpenEnquiry={() => onOpenEnquiry?.()} />
       <CoursesSection
-        settings={settings}
-        language={language}
         t={t}
         onAskCourse={handleAskCourse}
         onSelectCourseForForm={(course) => onOpenEnquiry?.(course)}
