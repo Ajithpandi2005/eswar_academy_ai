@@ -39,7 +39,13 @@ export default function AdminPage({
     }
     api
       .verifyAdmin()
-      .then((res) => setAdmin(res.admin))
+      .then((res) => {
+        if (res?.authenticated && res.admin) {
+          setAdmin(res.admin);
+        } else {
+          setAdminToken('');
+        }
+      })
       .catch(() => setAdminToken(''))
       .finally(() => setCheckingAuth(false));
   }, []);

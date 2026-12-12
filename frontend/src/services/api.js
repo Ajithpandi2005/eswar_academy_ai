@@ -34,9 +34,31 @@ function resolveApiBase(rawValue) {
 
 const API_BASE = resolveApiBase(import.meta.env.VITE_API_URL);
 
+function isJwtStructurallyValid(token) {
+  if (!token || typeof token !== 'string') return false;
+  const parts = token.split('.');
+  if (parts.length !== 3) return false;
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const json = atob(base64);
+    const payload = JSON.parse(json);
+    if (!payload?.exp || payload.exp * 1000 <= Date.now()) {
+      return false;
+    }
+    return payload.role === 'admin';
+  } catch {
+    return false;
+  }
+}
+
 export function getAdminToken() {
   try {
-    return sessionStorage.getItem(TOKEN_KEY) || '';
+    const token = sessionStorage.getItem(TOKEN_KEY) || '';
+    if (token && !isJwtStructurallyValid(token)) {
+      sessionStorage.removeItem(TOKEN_KEY);
+      return '';
+    }
+    return token;
   } catch {
     return '';
   }
@@ -162,7 +184,13 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
-  verifyAdmin: () => request('/api/auth/me', { auth: true }),
+  verifyAdmin: async () => {
+    const token = getAdminToken();
+    if (!token) {
+      return { authenticated: false, admin: null };
+    }
+    return request('/api/auth/session', { auth: true });
+  },
 
   getAdminEnquiries: (params = {}) => {
     const qs = new URLSearchParams();

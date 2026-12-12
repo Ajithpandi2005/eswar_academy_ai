@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { store } from '../config/store.js';
-import { createAdminToken, timingSafeMatch } from '../middleware/auth.js';
+import { createAdminToken, timingSafeMatch, verifyAdminToken } from '../middleware/auth.js';
 
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -54,6 +54,16 @@ export async function loginAdmin(req, res) {
 
 export async function verifySession(req, res) {
   return res.json({ admin: req.admin });
+}
+
+export async function checkSessionStatus(req, res) {
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const decoded = verifyAdminToken(token);
+  if (!decoded || decoded.role !== 'admin') {
+    return res.json({ authenticated: false, admin: null });
+  }
+  return res.json({ authenticated: true, admin: decoded });
 }
 
 export async function resetAdminPassword(req, res) {
