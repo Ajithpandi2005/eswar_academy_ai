@@ -30,8 +30,8 @@ class AppErrorBoundary extends Component {
             placeItems: 'center',
             padding: '1.5rem',
             textAlign: 'center',
-            background: '#0f1c2e',
-            color: '#f8fafc',
+            background: '#0B1F3A',
+            color: '#FFFFFF',
           }}
         >
           <div style={{ maxInlineSize: '420px' }}>

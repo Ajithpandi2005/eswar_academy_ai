@@ -25,19 +25,19 @@ export default function AdminOverview({
         </div>
         <div className="stat-card stat-accent-blue">
           <div className="stat-label">New Enquiries</div>
-          <div className="stat-value" style={{ color: '#1e40af' }}>
+          <div className="stat-value" style={{ color: '#000080' }}>
             {s.newCount}
           </div>
         </div>
         <div className="stat-card stat-accent-purple">
           <div className="stat-label">Followed-Up</div>
-          <div className="stat-value" style={{ color: '#5b21b6' }}>
+          <div className="stat-value" style={{ color: '#C25E00' }}>
             {s.followedUpCount}
           </div>
         </div>
         <div className="stat-card stat-accent-green">
           <div className="stat-label">Admitted</div>
-          <div className="stat-value" style={{ color: '#166534' }}>
+          <div className="stat-value" style={{ color: '#138808' }}>
             {s.admittedCount}
           </div>
         </div>
@@ -136,14 +136,14 @@ export default function AdminOverview({
               alignItems: 'flex-start',
               gap: '0.6rem',
               padding: '0.85rem',
-              background: whatsappStatus?.configured ? '#dcfce7' : 'var(--gold-soft)',
+              background: whatsappStatus?.configured ? '#EAF5E8' : 'var(--color-saffron-light)',
               borderRadius: 'var(--radius-sm)',
             }}
           >
             {whatsappStatus?.configured ? (
-              <CheckCircle2 size={20} color="#166534" aria-hidden="true" />
+              <CheckCircle2 size={20} color="#138808" aria-hidden="true" />
             ) : (
-              <AlertTriangle size={20} color="#92400e" aria-hidden="true" />
+              <AlertTriangle size={20} color="#0B1F3A" aria-hidden="true" />
             )}
             <div>
               <strong style={{ display: 'block' }}>

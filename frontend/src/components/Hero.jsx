@@ -64,9 +64,9 @@ export default function Hero({ settings, t, onOpenChat, onOpenEnquiry }) {
               className="status-badge badge-3d banner-status-pill"
               style={{
                 background: settings?.chatbotEnabled
-                  ? 'linear-gradient(145deg, #22c55e, #15803d)'
-                  : 'linear-gradient(145deg, #ef4444, #991b1b)',
-                color: '#ffffff',
+                  ? 'linear-gradient(145deg, #169B0A, #138808)'
+                  : 'linear-gradient(145deg, #DC2626, #991B1B)',
+                color: '#FFFFFF',
               }}
             >
               {t.chatbotTitle}: {settings?.chatbotEnabled ? 'Online' : 'Paused'}

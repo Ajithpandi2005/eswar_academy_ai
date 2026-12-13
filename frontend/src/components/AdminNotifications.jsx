@@ -202,7 +202,7 @@ export default function AdminNotifications({
               <div className="notify-card-top">
                 <div className="notify-card-title-group">
                   {!n.read ? (
-                    <span className="status-badge" style={{ background: '#dc2626', color: '#fff' }}>
+                    <span className="status-badge" style={{ background: '#FF9933', color: '#061426' }}>
                       <Bell size={12} aria-hidden="true" />
                       NEW
                     </span>

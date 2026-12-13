@@ -169,7 +169,7 @@ export default function WhatsAppChatWidget({
                 <span
                   className="handoff-badge"
                   title="Human staff handoff requested"
-                  style={{ background: '#fef08a', color: '#713f12' }}
+                  style={{ background: '#FF9933', color: '#061426' }}
                 >
                   <UserCheck size={13} aria-hidden="true" />
                   Staff
