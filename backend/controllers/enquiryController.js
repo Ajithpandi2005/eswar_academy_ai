@@ -1,4 +1,5 @@
 import { store } from '../config/store.js';
+import { dispatchCoachNotification } from '../services/notifications/coachNotificationService.js';
 import {
   cleanPhone,
   cleanString,
@@ -55,6 +56,10 @@ export async function submitPublicEnquiry(req, res) {
       status: 'New',
       source: 'Website Form',
       humanHandoffRequested,
+    });
+
+    void dispatchCoachNotification(enquiry).catch((err) => {
+      console.error('[CoachNotify] Dispatch error:', err);
     });
 
     return res.status(201).json({

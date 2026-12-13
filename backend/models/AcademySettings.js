@@ -12,6 +12,10 @@ export const DEFAULT_SETTINGS = {
   humanSupportContact: '',
   admissionProcess: '',
   chatbotEnabled: true,
+  coachNotificationEnabled: true,
+  coachNotificationPhone: '',
+  coachNtfyTopic: '',
+  coachWebhookUrl: '',
   courses: {
     Police: {
       descriptionEn: '',

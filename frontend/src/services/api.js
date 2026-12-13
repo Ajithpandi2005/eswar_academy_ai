@@ -151,6 +151,7 @@ async function request(path, options = {}) {
 
 export const api = {
   getSettings: () => request('/api/settings'),
+  getAdminSettings: () => request('/api/settings/admin', { auth: true }),
   updateSettings: (settings) =>
     request('/api/settings/admin', {
       method: 'PUT',
@@ -219,6 +220,26 @@ export const api = {
     }),
 
   getWhatsAppStatus: () => request('/api/whatsapp/status', { auth: true }),
+
+  getAdminNotifications: () => request('/api/notifications/admin', { auth: true }),
+
+  markNotificationRead: (id) =>
+    request(`/api/notifications/admin/${encodeURIComponent(id)}/read`, {
+      method: 'PATCH',
+      auth: true,
+    }),
+
+  markAllNotificationsRead: () =>
+    request('/api/notifications/admin/read-all', {
+      method: 'POST',
+      auth: true,
+    }),
+
+  sendTestNotification: () =>
+    request('/api/notifications/admin/test', {
+      method: 'POST',
+      auth: true,
+    }),
 
   getVideos: () => request('/api/videos'),
 

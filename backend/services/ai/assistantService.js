@@ -1,5 +1,6 @@
 import { store } from '../../config/store.js';
 import { cleanPhone, cleanString } from '../../utils/sanitize.js';
+import { dispatchCoachNotification } from '../notifications/coachNotificationService.js';
 
 const TAMIL_REGEX = /[\u0B80-\u0BFF]/;
 
@@ -490,6 +491,9 @@ export async function handleChatMessage({
         conversationId: sessionId,
       });
       enquiryId = created._id;
+      void dispatchCoachNotification(created, settings).catch((err) => {
+        console.error('[CoachNotify] AI/WA chat dispatch error:', err);
+      });
       draft = {
         step: 'idle',
         course: '',

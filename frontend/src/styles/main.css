@@ -4295,3 +4295,168 @@ dialog.coach-lightbox-dialog::backdrop {
     margin-inline: auto;
   }
 }
+
+/* Instant Coach Notification System (Admin Topbar Bell, Toast & Feed) */
+.admin-bell-btn.has-unread {
+  background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+  color: #ffffff;
+  border-color: rgba(253, 230, 138, 0.78);
+  box-shadow: 0 6px 18px rgba(185, 28, 28, 0.45);
+}
+
+.admin-bell-badge {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 20px;
+  block-size: 20px;
+  padding-inline: 0.35rem;
+  border-radius: 999px;
+  background: #fde68a;
+  color: #142217;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.coach-notify-toast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem 1.25rem;
+  padding: 0.95rem 1.15rem;
+  margin-block-end: 1.1rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, #1b3121 0%, #27442d 100%);
+  color: #ffffff;
+  border: 2px solid var(--gold);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35);
+}
+
+.coach-notify-toast-main {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.coach-notify-toast-main svg {
+  color: #fde68a;
+  flex-shrink: 0;
+}
+
+.coach-notify-toast-main strong {
+  display: block;
+  color: #fde68a;
+  font-size: 0.98rem;
+}
+
+.coach-notify-toast-main span {
+  display: block;
+  color: #e2e8f0;
+  font-size: 0.85rem;
+}
+
+.coach-notify-toast-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.notify-header-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.notify-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.notify-setup-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  margin-block-start: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--gold-soft);
+  border: 1px solid rgba(212, 155, 39, 0.5);
+  color: #451a03;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.notify-setup-tip svg {
+  color: #92400e;
+  flex-shrink: 0;
+  margin-block-start: 0.15rem;
+}
+
+.notify-list {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.notify-card {
+  display: grid;
+  gap: 0.65rem;
+  border-inline-start: 4px solid var(--border);
+}
+
+.notify-card.notify-unread {
+  border-inline-start: 5px solid var(--crimson);
+  background: linear-gradient(180deg, #fffdf6 0%, #ffffff 100%);
+}
+
+.notify-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem 1rem;
+}
+
+.notify-card-title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.notify-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.notify-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block-start: 0.45rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.notify-channels-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.notify-channel-pill {
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--olive-light);
+  color: var(--olive);
+  border: 1px solid rgba(47, 82, 51, 0.25);
+}

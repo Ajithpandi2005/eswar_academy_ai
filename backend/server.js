@@ -20,6 +20,7 @@ import chatRoutes from './routes/chatRoutes.js';
 import whatsappRoutes from './routes/whatsappRoutes.js';
 import videoRoutes from './routes/videoRoutes.js';
 import announcementRoutes from './routes/announcementRoutes.js';
+import notificationRoutes from './routes/notificationRoutes.js';
 
 const app = express();
 
@@ -215,6 +216,9 @@ app.use('/api/videos', videoRoutes);
 
 // Daily Announcements & Defence Vacancies
 app.use('/api/announcements', announcementRoutes);
+
+// Instant Coach Enquiry Notifications
+app.use('/api/notifications', notificationRoutes);
 
 // ==========================================
 // 8. 404 HANDLER

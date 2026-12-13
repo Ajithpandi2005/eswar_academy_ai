@@ -1,6 +1,15 @@
-import { ArrowLeft, LogOut } from 'lucide-react';
+import { ArrowLeft, Bell, LogOut, Volume2, VolumeX } from 'lucide-react';
 
-export default function AdminLayout({ admin, onLogout, onBackToSite, children }) {
+export default function AdminLayout({
+  admin,
+  unreadCount = 0,
+  soundEnabled = true,
+  onToggleSound,
+  onOpenNotifications,
+  onLogout,
+  onBackToSite,
+  children,
+}) {
   return (
     <div className="admin-shell">
       {/* 3D Tactical Command Backdrop for Admin Panel */}
@@ -34,6 +43,31 @@ export default function AdminLayout({ admin, onLogout, onBackToSite, children })
           </div>
 
           <div className="admin-topbar-actions">
+            {onOpenNotifications && (
+              <button
+                type="button"
+                className={`btn btn-sm admin-bell-btn ${
+                  unreadCount > 0 ? 'has-unread' : 'btn-secondary'
+                }`}
+                onClick={onOpenNotifications}
+                title="View Coach Enquiry Notifications"
+              >
+                <Bell size={15} aria-hidden="true" />
+                <span>Coach Alerts</span>
+                {unreadCount > 0 && <span className="admin-bell-badge">{unreadCount}</span>}
+              </button>
+            )}
+            {onToggleSound && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={onToggleSound}
+                aria-label={soundEnabled ? 'Mute alert sound' : 'Enable alert sound'}
+                title={soundEnabled ? 'Alert Sound On' : 'Alert Sound Muted'}
+              >
+                {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+              </button>
+            )}
             <button
               type="button"
               className="btn btn-secondary btn-sm"

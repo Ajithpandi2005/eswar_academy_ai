@@ -30,6 +30,11 @@ import {
   buildAnnouncementDocument,
 } from '../models/Announcement.js';
 
+import {
+  COACH_NOTIFICATIONS_COLLECTION,
+  buildCoachNotificationDocument,
+} from '../models/CoachNotification.js';
+
 const ADMIN_AUTH_DOC_ID = 'admin_auth';
 
 export { DEFAULT_SETTINGS };
@@ -57,6 +62,7 @@ class DataStore {
       videos: [],
       videoChunks: new Map(),
       announcements: [],
+      coachNotifications: [],
     };
   }
 
@@ -933,6 +939,113 @@ class DataStore {
     const before = this.memory.announcements.length;
     this.memory.announcements = this.memory.announcements.filter((a) => a.id !== id);
     return this.memory.announcements.length < before;
+  }
+
+  // ==========================================
+  // COACH ENQUIRY NOTIFICATIONS
+  // ==========================================
+
+  async listCoachNotifications(limit = 60) {
+    if (this.firestore) {
+      const snap = await this.firestore
+        .collection(COACH_NOTIFICATIONS_COLLECTION)
+        .orderBy('createdAt', 'desc')
+        .limit(limit)
+        .get();
+
+      return snap.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+    }
+
+    return [...this.memory.coachNotifications]
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .slice(0, limit);
+  }
+
+  async createCoachNotification(payload) {
+    const docData = buildCoachNotificationDocument(payload);
+
+    if (this.firestore) {
+      const ref = await this.firestore
+        .collection(COACH_NOTIFICATIONS_COLLECTION)
+        .add(docData);
+
+      return {
+        id: ref.id,
+        ...docData,
+      };
+    }
+
+    const item = {
+      id: crypto.randomUUID(),
+      ...docData,
+    };
+
+    this.memory.coachNotifications.unshift(item);
+    if (this.memory.coachNotifications.length > 200) {
+      this.memory.coachNotifications.length = 200;
+    }
+    return item;
+  }
+
+  async markCoachNotificationRead(id) {
+    const updates = {
+      read: true,
+      updatedAt: new Date().toISOString(),
+    };
+
+    if (this.firestore) {
+      const ref = this.firestore
+        .collection(COACH_NOTIFICATIONS_COLLECTION)
+        .doc(id);
+      const snap = await ref.get();
+      if (!snap.exists) {
+        return null;
+      }
+      await ref.update(updates);
+      return {
+        id: snap.id,
+        ...snap.data(),
+        ...updates,
+      };
+    }
+
+    const idx = this.memory.coachNotifications.findIndex((n) => n.id === id);
+    if (idx === -1) {
+      return null;
+    }
+    this.memory.coachNotifications[idx] = {
+      ...this.memory.coachNotifications[idx],
+      ...updates,
+    };
+    return this.memory.coachNotifications[idx];
+  }
+
+  async markAllCoachNotificationsRead() {
+    const now = new Date().toISOString();
+
+    if (this.firestore) {
+      const snap = await this.firestore
+        .collection(COACH_NOTIFICATIONS_COLLECTION)
+        .where('read', '==', false)
+        .get();
+
+      if (snap.empty) return;
+      const batch = this.firestore.batch();
+      for (const doc of snap.docs) {
+        batch.update(doc.ref, { read: true, updatedAt: now });
+      }
+      await batch.commit();
+      return;
+    }
+
+    this.memory.coachNotifications = this.memory.coachNotifications.map((n) => ({
+      ...n,
+      read: true,
+      updatedAt: now,
+    }));
   }
 }
 

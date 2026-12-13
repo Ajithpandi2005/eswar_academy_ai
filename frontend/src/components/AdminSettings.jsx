@@ -217,6 +217,82 @@ export default function AdminSettings({ settings, onSaved }) {
         </div>
       </div>
 
+      <div className="panel-card" style={{ marginBlockEnd: '1.5rem' }}>
+        <h3 style={{ marginTop: 0, color: 'var(--navy)' }}>
+          Coach Instant Notification Settings
+        </h3>
+        <p style={{ margin: '0 0 1rem', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+          Private settings used by the server to notify Coach Eswaran immediately whenever any enquiry arrives (never shown on public pages).
+        </p>
+
+        <div className="checkbox-row">
+          <input
+            id="set-coach-notify"
+            type="checkbox"
+            checked={form.coachNotificationEnabled !== false}
+            onChange={(e) =>
+              setForm({ ...form, coachNotificationEnabled: e.target.checked })
+            }
+          />
+          <label htmlFor="set-coach-notify" style={{ fontWeight: 700 }}>
+            Send instant notification to Coach on every new enquiry
+          </label>
+        </div>
+
+        <div className="admin-detail-grid">
+          <div className="form-group">
+            <label htmlFor="set-coach-phone" className="form-label">
+              Coach WhatsApp Alert Number (Optional, with country code)
+            </label>
+            <input
+              id="set-coach-phone"
+              type="tel"
+              className="form-control"
+              placeholder="e.g., 919876543210 (requires Meta WhatsApp API)"
+              value={form.coachNotificationPhone || ''}
+              onChange={(e) =>
+                setForm({ ...form, coachNotificationPhone: e.target.value })
+              }
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="set-coach-ntfy" className="form-label">
+              Free Phone Push Topic (`ntfy.sh` App Topic Name)
+            </label>
+            <input
+              id="set-coach-ntfy"
+              type="text"
+              className="form-control"
+              placeholder="e.g., eswar-coach-alerts-2026"
+              value={form.coachNtfyTopic || ''}
+              onChange={(e) =>
+                setForm({ ...form, coachNtfyTopic: e.target.value })
+              }
+            />
+            <span className="form-hint">
+              Install free &quot;ntfy&quot; app on Coach&apos;s phone and subscribe to this exact secret topic name.
+            </span>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="set-coach-webhook" className="form-label">
+              Custom Notification Webhook URL (Optional — Zapier / n8n / Slack / Apps Script)
+            </label>
+            <input
+              id="set-coach-webhook"
+              type="url"
+              className="form-control"
+              placeholder="https://..."
+              value={form.coachWebhookUrl || ''}
+              onChange={(e) =>
+                setForm({ ...form, coachWebhookUrl: e.target.value })
+              }
+            />
+          </div>
+        </div>
+      </div>
+
       {['Police', 'Army', 'SSC'].map((courseKey) => {
         const c = form.courses?.[courseKey] || {};
         return (

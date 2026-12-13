@@ -2,13 +2,34 @@ import crypto from 'node:crypto';
 import { store } from '../config/store.js';
 import { cleanPhone, cleanString } from '../utils/sanitize.js';
 
+function stripPrivateCoachFields(settings) {
+  if (!settings) return settings;
+  const {
+    coachNotificationPhone: _phone,
+    coachNtfyTopic: _topic,
+    coachWebhookUrl: _hook,
+    ...publicSafe
+  } = settings;
+  return publicSafe;
+}
+
 export async function getPublicSettings(_req, res) {
+  try {
+    const settings = await store.getSettings();
+    return res.json({ settings: stripPrivateCoachFields(settings) });
+  } catch (err) {
+    console.error('[Settings] Get failed:', err);
+    return res.status(500).json({ error: 'Unable to load academy settings.' });
+  }
+}
+
+export async function getAdminSettings(_req, res) {
   try {
     const settings = await store.getSettings();
     return res.json({ settings });
   } catch (err) {
-    console.error('[Settings] Get failed:', err);
-    return res.status(500).json({ error: 'Unable to load academy settings.' });
+    console.error('[Settings] Admin get failed:', err);
+    return res.status(500).json({ error: 'Unable to load admin settings.' });
   }
 }
 
@@ -87,6 +108,22 @@ export async function updateAdminSettings(req, res) {
         body.chatbotEnabled !== undefined
           ? Boolean(body.chatbotEnabled)
           : Boolean(current.chatbotEnabled),
+      coachNotificationEnabled:
+        body.coachNotificationEnabled !== undefined
+          ? Boolean(body.coachNotificationEnabled)
+          : current.coachNotificationEnabled !== false,
+      coachNotificationPhone:
+        body.coachNotificationPhone !== undefined
+          ? cleanPhone(body.coachNotificationPhone)
+          : current.coachNotificationPhone || '',
+      coachNtfyTopic:
+        body.coachNtfyTopic !== undefined
+          ? cleanString(body.coachNtfyTopic, 100)
+          : current.coachNtfyTopic || '',
+      coachWebhookUrl:
+        body.coachWebhookUrl !== undefined
+          ? cleanString(body.coachWebhookUrl, 400)
+          : current.coachWebhookUrl || '',
       courses: {
         Police: sanitizeCourse('Police'),
         Army: sanitizeCourse('Army'),
