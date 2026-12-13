@@ -1323,8 +1323,8 @@ a {
 }
 
 .detail-highlight-card.detail-confirmed {
-  border-block-start-color: var(--olive);
-  background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+  border-block-start-color: var(--color-primary);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7F9FC 100%);
 }
 
 .detail-card-top {
@@ -1375,8 +1375,9 @@ a {
 }
 
 .tag-confirmed {
-  background: linear-gradient(145deg, #169B0A, #138808);
+  background: linear-gradient(135deg, #183657 0%, #0B1F3A 100%);
   color: #FFFFFF;
+  border-color: rgba(255, 153, 51, 0.45);
 }
 
 .tag-pending {
