@@ -15,12 +15,11 @@ import {
 } from 'lucide-react';
 import { getVideoStreamUrl } from '../services/api.js';
 
-export default function AboutLocationSection({ settings, videos = [], language, t }) {
+export default function AboutLocationSection({ settings, videos = [], t }) {
   const [copied, setCopied] = useState(false);
 
   const googleMapsUrl =
     settings?.googleMapsUrl || 'https://maps.app.goo.gl/K5pD86WKWCwFrZ2i6';
-  const faqs = Array.isArray(settings?.faqs) ? settings.faqs : [];
   const chips = t.academySpotlightChips || [];
 
   const mapQuery = [settings?.academyName || 'ESWAR ARMY AND POLICE ACADEMY', settings?.address]
@@ -224,31 +223,7 @@ export default function AboutLocationSection({ settings, videos = [], language, 
           </div>
 
           <div className="info-right-stack">
-            <div className="panel-card reveal-card reveal-right">
-              <h3 style={{ marginTop: 0, color: 'var(--navy)' }}>{t.faqHeading}</h3>
-              <div className="faq-list">
-                {faqs.length === 0 ? (
-                  <p className="unconfirmed-pill">{t.toBeConfirmed}</p>
-                ) : (
-                  faqs.map((faq) => {
-                    const q =
-                      language === 'Tamil' && faq.questionTa
-                        ? faq.questionTa
-                        : faq.questionEn;
-                    const a =
-                      language === 'Tamil' && faq.answerTa ? faq.answerTa : faq.answerEn;
-                    return (
-                      <details key={faq.id} className="faq-item">
-                        <summary>{q}</summary>
-                        <p>{a}</p>
-                      </details>
-                    );
-                  })
-                )}
-              </div>
-            </div>
-
-            {/* Academy Videos Gallery — fills right column under FAQs */}
+            {/* Academy Videos Gallery */}
             <div className="panel-card academy-videos-panel reveal-card reveal-right">
               <div className="videos-panel-head">
                 <span className="detail-icon-badge detail-accent-crimson" aria-hidden="true">

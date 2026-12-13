@@ -74,6 +74,14 @@ export default function AdminLogin({ onSuccess, onBackToSite }) {
 
   return (
     <main className="admin-login-page">
+      <div className="admin-3d-backdrop" aria-hidden="true">
+        <div className="admin-3d-grid-floor" />
+        <div className="admin-3d-orb admin-3d-orb-gold" />
+        <div className="admin-3d-orb admin-3d-orb-emerald" />
+        <div className="admin-3d-ring admin-3d-ring-outer" />
+        <div className="admin-3d-ring admin-3d-ring-inner" />
+        <img src="/eswar-logo.png" alt="" className="admin-3d-crest" />
+      </div>
       <div className="admin-login-shell">
         <div className="admin-login-topbar">
           <button

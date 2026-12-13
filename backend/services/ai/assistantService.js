@@ -122,17 +122,30 @@ function formatCourseDetails(courseKey, settings, lang) {
 function answerGroundedTopic(text, settings, lang) {
   const lower = text.toLowerCase();
 
-  // Check FAQs first
-  if (Array.isArray(settings.faqs)) {
-    for (const faq of settings.faqs) {
-      const qCombined = `${faq.questionEn} ${faq.questionTa}`.toLowerCase();
-      const words = lower.split(/\s+/).filter((w) => w.length > 3);
-      if (words.length > 0 && words.some((w) => qCombined.includes(w))) {
-        const q = lang === 'Tamil' && faq.questionTa ? faq.questionTa : faq.questionEn;
-        const a = lang === 'Tamil' && faq.answerTa ? faq.answerTa : faq.answerEn;
-        return `${q}\n${a}`;
-      }
-    }
+  if (/(hostel|food|stay|room|mess|accommodation|ஹாஸ்டல்|உணவு|தங்கும்)/i.test(lower)) {
+    return lang === 'Tamil'
+      ? '🏠 தங்கும் வசதி (Hostel & Food): அகாடமி மாணவர்களுக்கான தங்கும் விடுதி மற்றும் உணவு வசதி விவரங்கள் (கிடைக்கும் நிலை & கட்டணம்) தற்போதைய பேட்ச் இடங்களைப் பொறுத்து நிர்வாகக் குழுவால் உறுதிப்படுத்தப்படும்.\n\nஉங்கள் விவரங்களைப் பதிவு செய்ய "பெயர் பதிவு செய்ய" எனத் தட்டச்சு செய்யவும் அல்லது "பணியாளருடன் பேச" எனக் கேளுங்கள்.'
+      : '🏠 Hostel & Food Facility: Hostel accommodation and mess availability/charges depend on current batch intake and are confirmed directly by our academy team.\n\nType "Register" to request callback details or "Talk to staff" to speak with us directly.';
+  }
+
+  if (/(physical|height|weight|chest|medical|fitness|rope|jump|pull.?up|உடற்தகுதி|உயரம்|மார்பு)/i.test(lower)) {
+    return lang === 'Tamil'
+      ? '💪 உடற்தகுதி & தேர்வுத் தகுதிகள்:\n• 1600 மீ / நீண்ட தூர ஓட்டம், புல்-அப்ஸ், கயிறு ஏறுதல், நீளம் தாண்டுதல் மற்றும் முழு PET/PST பயிற்சி மைதானத்தில் நேரடியாக அளிக்கப்படும்.\n• உயரம், மார்பளவு மற்றும் மருத்துவத் தகுதிகள் அந்தந்த Police (TNUSRB), Army (Agniveer), SSC தேர்வு அறிவிப்பின்படி மதிப்பீடு செய்யப்படும்.\n\nஉங்கள் தகுதியை அறிய "பெயர் பதிவு செய்ய" எனத் தட்டச்சு செய்யவும்!'
+      : '💪 Physical & PET/PST Standards:\n• Structured ground coaching covers timed 1600m runs, pull-ups, rope climb, long jump & endurance drills.\n• Exact height, chest, and medical criteria follow official Police (TNUSRB), Indian Army (Agniveer) & SSC notifications.\n\nShare your enquiry ("Register") so our coaches can guide your eligibility assessment!';
+  }
+
+  if (/(schedule|routine|workout|daily|ground|1600|running|அட்டவணை|மைதான|ஓட்டம்)/i.test(lower)) {
+    const hours = settings.openingHours;
+    return lang === 'Tamil'
+      ? `🏃 தினசரி பயிற்சி அட்டவணை:\n• அதிகாலை மைதானப் பயிற்சி: வார்ம்-அப், 1600 மீ / 5 கி.மீ ஓட்டம், புல்-அப்ஸ், வலிமை & ஸ்டாமினா பயிற்சிகள்.\n• எழுத்துத் தேர்வு & வழிகாட்டுதல்: Police, Army & SSC பாடத்திட்ட வகுப்புகள் மற்றும் மாதிரித் தேர்வுகள்.\n• அகாடமி நேரம்: ${hours || 'நிர்வாகத்தால் உறுதிப்படுத்தப்படும்'}.\n\nபேட்ச் நேரங்களை அறிய "பெயர் பதிவு செய்ய" எனத் தட்டச்சு செய்யவும்.`
+      : `🏃 Daily Training Schedule:\n• Morning Ground Session: Warm-up drills, timed 1600m/endurance running, pull-ups & conditioning.\n• Classroom Prep: Focused written exam guidance & weekly assessments for Police, Army & SSC.\n• Opening Hours: ${hours || 'To be confirmed by academy team'}.\n\nType "Register" to receive the exact current batch timetable!`;
+  }
+
+  if (/(document|documents|certificate|aadhaar|photo|ஆவணம்|ஆவணங்கள்|சான்றிதழ்)/i.test(lower)) {
+    const adm = settings.admissionProcess;
+    return lang === 'Tamil'
+      ? `📄 சேர்க்கைக்குத் தேவையான பொது ஆவணங்கள்:\n• கல்வித் தகுதிச் சான்றிதழ்கள் (10th / 12th / Degree Marksheet)\n• ஆதார் அட்டை (Aadhaar Card / ID Proof)\n• பாஸ்போர்ட் அளவு புகைப்படங்கள்\n${adm ? `• சேர்க்கை விவரம்: ${adm}\n` : ''}• முழுமையான ஆவணப் பட்டியல் சேர்க்கையின் போது எங்கள் குழுவால் உறுதிப்படுத்தப்படும்.`
+      : `📄 Common Documents for Admission Verification:\n• Educational certificates / marksheets (10th, 12th, or Degree)\n• Aadhaar Card or valid Government Photo ID\n• Recent passport-size photographs\n${adm ? `• Admission Note: ${adm}\n` : ''}• Final required checklist for your chosen batch will be confirmed by our academy staff.`;
   }
 
   if (/(fee|fees|cost|price|charge|கட்டணம்|பீஸ்)/i.test(lower)) {
@@ -175,7 +188,7 @@ function answerGroundedTopic(text, settings, lang) {
       : `📍 ${settings.academyName}\nGoogle Maps: ${settings.googleMapsUrl}\nAddress: ${addr}`;
   }
 
-  if (/(admission|document|join|eligib|சேர்க்கை|ஆவணம்|தகுதி)/i.test(lower)) {
+  if (/(admission|join|eligib|சேர்க்கை|தகுதி)/i.test(lower)) {
     if (settings.admissionProcess) {
       return lang === 'Tamil'
         ? `சேர்க்கை செயல்முறை: ${settings.admissionProcess}`
@@ -190,6 +203,36 @@ function answerGroundedTopic(text, settings, lang) {
     return lang === 'Tamil'
       ? 'ESWAR ARMY AND POLICE ACADEMY பயிற்சி மற்றும் வழிகாட்டுதலை மட்டுமே வழங்குகிறது. அரசுத் தேர்வு அல்லது பணி நியமனத்திற்கு நாங்கள் உத்தரவாதம் அளிக்க முடியாது.'
       : 'ESWAR ARMY AND POLICE ACADEMY provides structured training and preparation. We cannot promise or guarantee government recruitment, selection, or exam results.';
+  }
+
+  // Fallback to admin-configured FAQs after specific topic checks
+  if (Array.isArray(settings.faqs)) {
+    const ignored = new Set([
+      'training',
+      'coaching',
+      'academy',
+      'course',
+      'details',
+      'about',
+      'what',
+      'which',
+      'when',
+      'where',
+      'பயிற்சி',
+      'அகாடமி',
+      'என்ன',
+    ]);
+    for (const faq of settings.faqs) {
+      const qCombined = `${faq.questionEn} ${faq.questionTa}`.toLowerCase();
+      const words = lower
+        .split(/[\s,?.!&/]+/)
+        .filter((w) => w.length > 3 && !ignored.has(w));
+      if (words.length > 0 && words.some((w) => qCombined.includes(w))) {
+        const q = lang === 'Tamil' && faq.questionTa ? faq.questionTa : faq.questionEn;
+        const a = lang === 'Tamil' && faq.answerTa ? faq.answerTa : faq.answerEn;
+        return `${q}\n${a}`;
+      }
+    }
   }
 
   return null;

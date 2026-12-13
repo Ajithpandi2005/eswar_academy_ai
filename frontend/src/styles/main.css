@@ -1704,26 +1704,31 @@ textarea.form-control {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-  padding: 0.55rem 0.85rem;
-  background: #f7f5f0;
-  border-block-start: 1px solid #dfd9cf;
+  padding: 0.6rem 0.85rem;
+  max-block-size: 102px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  background: #f5f4ec;
+  border-block-start: 1px solid #d5d8ca;
 }
 
 .quick-chip {
   font: inherit;
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 0.3rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.32rem 0.7rem;
   border-radius: 999px;
-  border: 1px solid #cbd5e1;
-  background: #fff;
+  border: 1px solid #c5ccb9;
+  background: #ffffff;
   color: var(--navy);
   cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
 .quick-chip:hover {
-  background: var(--olive-light);
+  background: var(--olive);
   border-color: var(--olive);
+  color: #ffffff;
 }
 
 .chatbot-input-row {
@@ -1746,64 +1751,269 @@ textarea.form-control {
   background: #fff;
 }
 
-/* Admin Dashboard */
+/* Admin Dashboard — 3D Tactical Command Backdrop & Structured Arrangement */
 .admin-shell {
+  position: relative;
+  overflow-x: clip;
   min-block-size: 100dvh;
-  background: var(--bg);
+  background:
+    radial-gradient(circle at 16% 18%, rgba(212, 155, 39, 0.16), transparent 44%),
+    radial-gradient(circle at 86% 24%, rgba(34, 197, 94, 0.14), transparent 46%),
+    linear-gradient(155deg, #07110b 0%, #0f2116 52%, #172e1d 100%);
+}
+
+.admin-3d-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.admin-3d-grid-floor {
+  position: absolute;
+  inset-inline: -30%;
+  inset-block-start: 14%;
+  block-size: 100%;
+  background-image:
+    linear-gradient(to right, rgba(245, 184, 46, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(245, 184, 46, 0.14) 1px, transparent 1px);
+  background-size: 58px 58px;
+  transform: perspective(900px) rotateX(63deg) translateZ(-40px);
+  transform-origin: center top;
+  mask-image: radial-gradient(ellipse at 50% 42%, rgba(0, 0, 0, 0.9), transparent 78%);
+}
+
+.admin-3d-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(56px);
+  opacity: 0.45;
+}
+
+.admin-3d-orb-gold {
+  inline-size: 380px;
+  block-size: 380px;
+  inset-block-start: -4%;
+  inset-inline-start: -5%;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.52), transparent 72%);
+}
+
+.admin-3d-orb-emerald {
+  inline-size: 440px;
+  block-size: 440px;
+  inset-block-end: -6%;
+  inset-inline-end: -6%;
+  background: radial-gradient(circle, rgba(22, 163, 74, 0.46), transparent 72%);
+}
+
+.admin-3d-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid rgba(253, 230, 138, 0.22);
+  box-shadow: inset 0 0 40px rgba(245, 184, 46, 0.08);
+}
+
+.admin-3d-ring-outer {
+  inline-size: 620px;
+  block-size: 620px;
+  inset-block-start: -170px;
+  inset-inline-end: -140px;
+  transform: perspective(1000px) rotateX(48deg) rotateY(-20deg);
+}
+
+.admin-3d-ring-inner {
+  inline-size: 430px;
+  block-size: 430px;
+  inset-block-end: -90px;
+  inset-inline-start: -110px;
+  transform: perspective(900px) rotateX(-42deg) rotateY(24deg);
+}
+
+.admin-3d-crest {
+  position: absolute;
+  inset-block-start: 20%;
+  inset-inline-end: 5%;
+  inline-size: min(380px, 42vw);
+  block-size: auto;
+  opacity: 0.055;
+  transform: perspective(900px) rotateY(-10deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes adminOrbit3d {
+    0%,
+    100% {
+      transform: perspective(1000px) rotateX(48deg) rotateY(-20deg) rotateZ(0deg);
+    }
+    50% {
+      transform: perspective(1000px) rotateX(52deg) rotateY(-12deg) rotateZ(16deg);
+    }
+  }
+
+  .admin-3d-ring-outer {
+    animation: adminOrbit3d 14s ease-in-out infinite;
+  }
 }
 
 .admin-topbar {
-  background: var(--navy);
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+  background: linear-gradient(90deg, rgba(10, 20, 13, 0.96) 0%, rgba(19, 36, 23, 0.96) 60%, rgba(28, 48, 28, 0.96) 100%);
+  backdrop-filter: blur(12px);
   color: #fff;
-  padding-block: 0.9rem;
+  padding-block: 0.88rem;
   border-block-end: 2px solid var(--gold);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.admin-topbar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.admin-topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.admin-topbar-actions {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.admin-main-content {
+  position: relative;
+  z-index: 2;
+  padding-block: 1.5rem 3.5rem;
 }
 
 .admin-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-block: 1.25rem;
+  padding: 0.45rem;
+  margin-block: 0 1.4rem;
+  border-radius: var(--radius-md);
+  background: rgba(11, 24, 15, 0.72);
+  backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(212, 155, 39, 0.42);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
 }
 
 .tab-btn {
   min-block-size: 44px;
   padding: 0.55rem 1rem;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--navy);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.tab-btn:hover {
+  background: rgba(245, 184, 46, 0.16);
+  color: #fde68a;
 }
 
 .tab-btn[aria-selected='true'] {
-  background: var(--navy);
-  color: #fff;
-  border-color: var(--navy);
+  background: linear-gradient(135deg, #fbbf24 0%, #d49b27 100%);
+  color: #101e14;
+  border-color: #fde68a;
+  box-shadow: 0 6px 16px rgba(212, 155, 39, 0.35);
+}
+
+.admin-overview-stack {
+  display: grid;
+  gap: 1.35rem;
 }
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
   gap: 1rem;
-  margin-block-end: 1.5rem;
+  margin-block-end: 0;
 }
 
 .stat-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.5px solid rgba(212, 155, 39, 0.35);
+  border-block-start: 4px solid var(--olive);
   border-radius: var(--radius-md);
-  padding: 1.15rem;
-  box-shadow: var(--shadow-sm);
+  padding: 1.15rem 1.2rem;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.24);
+  transition: transform 0.24s ease, box-shadow 0.24s ease;
+}
+
+.stat-accent-navy { border-block-start-color: var(--navy); }
+.stat-accent-blue { border-block-start-color: #2563eb; }
+.stat-accent-purple { border-block-start-color: #7c3aed; }
+.stat-accent-green { border-block-start-color: #16a34a; }
+.stat-accent-crimson { border-block-start-color: var(--crimson); }
+
+@media (hover: hover) {
+  .admin-shell .stat-card:hover,
+  .admin-shell .panel-card:hover,
+  .admin-shell .filter-bar:hover {
+    transform: perspective(950px) translateY(-4px) rotateX(1.5deg);
+    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.32);
+  }
+}
+
+.admin-shell .panel-card,
+.admin-shell .filter-bar,
+.admin-shell .table-wrapper {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.5px solid rgba(212, 155, 39, 0.32);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.26);
+  transition: transform 0.24s ease, box-shadow 0.24s ease;
+}
+
+.admin-course-bar-item {
+  display: grid;
+  gap: 0.32rem;
+  padding: 0.65rem 0.8rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.admin-course-bar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+  color: var(--navy);
+}
+
+.admin-course-bar-track {
+  block-size: 8px;
+  border-radius: 999px;
+  background: #dde2d6;
+  overflow: hidden;
+}
+
+.admin-course-bar-fill {
+  block-size: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--olive) 0%, var(--gold) 100%);
+  transition: inline-size 0.35s ease;
 }
 
 .stat-label {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -1811,22 +2021,23 @@ textarea.form-control {
 }
 
 .stat-value {
-  font-size: 1.9rem;
+  font-size: 2rem;
   font-weight: 800;
   color: var(--navy);
   margin-block-start: 0.25rem;
+  line-height: 1.1;
 }
 
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 0.85rem;
   align-items: flex-end;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 1rem;
-  margin-block-end: 1rem;
+  padding: 1.05rem 1.15rem;
+  margin-block-end: 1.1rem;
 }
 
 .filter-field {
@@ -2126,17 +2337,21 @@ textarea.form-control {
 
 /* Admin Login View */
 .admin-login-page {
+  position: relative;
+  overflow: hidden;
   min-block-size: 100dvh;
   display: grid;
   place-items: center;
   padding: clamp(1rem, 3.5dvh, 2.25rem) clamp(0.75rem, 3vw, 1.5rem);
   background:
-    radial-gradient(circle at 18% 18%, rgba(212, 155, 39, 0.2), transparent 42%),
+    radial-gradient(circle at 18% 18%, rgba(212, 155, 39, 0.22), transparent 42%),
     radial-gradient(circle at 85% 82%, rgba(158, 27, 27, 0.16), transparent 44%),
-    linear-gradient(135deg, #0a140d 0%, #15281a 55%, #233822 100%);
+    linear-gradient(135deg, #07110b 0%, #102417 55%, #1d3521 100%);
 }
 
 .admin-login-shell {
+  position: relative;
+  z-index: 2;
   inline-size: min(460px, 100%);
   display: flex;
   flex-direction: column;
@@ -3595,17 +3810,17 @@ dialog.pillar-modal::backdrop {
   }
 }
 
-/* About Coach Page — 2D Tactical Graphic Background & Split Portrait + Army Gallery */
+/* About Coach Page — Clean Sunlit Light Theme + Graphic Accents */
 .about-coach-stage {
   position: relative;
   overflow: hidden;
   padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2.75rem, 6vw, 4.75rem);
   background:
-    radial-gradient(circle at 18% 15%, rgba(212, 155, 39, 0.16), transparent 44%),
-    radial-gradient(circle at 84% 25%, rgba(47, 82, 51, 0.22), transparent 46%),
-    radial-gradient(circle at 50% 82%, rgba(158, 27, 27, 0.13), transparent 50%),
-    linear-gradient(155deg, #08120b 0%, #112316 48%, #1d3521 100%);
-  color: #f8fafc;
+    radial-gradient(circle at 14% 12%, rgba(212, 155, 39, 0.18), transparent 44%),
+    radial-gradient(circle at 88% 24%, rgba(47, 82, 51, 0.11), transparent 46%),
+    radial-gradient(circle at 50% 88%, rgba(185, 28, 28, 0.06), transparent 48%),
+    linear-gradient(155deg, #fcfdf9 0%, #f1f6ec 48%, #f8f2e0 100%);
+  color: var(--text);
 }
 
 .coach-graphic-backdrop {
@@ -3620,37 +3835,37 @@ dialog.pillar-modal::backdrop {
   position: absolute;
   inset: 0;
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M0 30 H60 M30 0 V60' stroke='%23fde68a' stroke-opacity='0.06' stroke-width='1'/%3E%3Ccircle cx='30' cy='30' r='1.6' fill='%23fde68a' fill-opacity='0.14'/%3E%3C/svg%3E");
-  mask-image: radial-gradient(ellipse at 50% 40%, rgba(0, 0, 0, 0.85), transparent 82%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M0 28 H56 M28 0 V56' stroke='%232f5233' stroke-opacity='0.065' stroke-width='1'/%3E%3Ccircle cx='28' cy='28' r='1.5' fill='%23b45309' fill-opacity='0.14'/%3E%3C/svg%3E");
+  mask-image: radial-gradient(ellipse at 50% 42%, rgba(0, 0, 0, 0.9), transparent 82%);
 }
 
 .coach-graphic-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(52px);
-  opacity: 0.45;
+  filter: blur(60px);
+  opacity: 0.55;
 }
 
 .coach-graphic-orb-gold {
   inline-size: 360px;
   block-size: 360px;
-  inset-block-start: 4%;
+  inset-block-start: 2%;
   inset-inline-start: -4%;
-  background: radial-gradient(circle, rgba(251, 191, 36, 0.55), transparent 72%);
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.35), transparent 72%);
 }
 
 .coach-graphic-orb-emerald {
   inline-size: 420px;
   block-size: 420px;
-  inset-block-end: 12%;
+  inset-block-end: 10%;
   inset-inline-end: -6%;
-  background: radial-gradient(circle, rgba(22, 163, 74, 0.48), transparent 72%);
+  background: radial-gradient(circle, rgba(34, 197, 94, 0.2), transparent 72%);
 }
 
 .coach-graphic-ring {
   position: absolute;
   border-radius: 50%;
-  border: 1.5px dashed rgba(253, 230, 138, 0.14);
+  border: 1.5px dashed rgba(180, 120, 20, 0.22);
 }
 
 .coach-graphic-ring-outer {
@@ -3673,7 +3888,7 @@ dialog.pillar-modal::backdrop {
   inset-inline-end: 6%;
   inline-size: min(420px, 52vw);
   block-size: auto;
-  opacity: 0.06;
+  opacity: 0.055;
 }
 
 .about-coach-content {
@@ -3691,6 +3906,18 @@ dialog.pillar-modal::backdrop {
   gap: 0.75rem;
 }
 
+.about-coach-stage .coach-page-topbar .btn-secondary {
+  background: #ffffff;
+  color: var(--navy);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.about-coach-stage .coach-page-topbar .btn-secondary:hover {
+  background: var(--olive-light);
+  border-color: var(--olive);
+}
+
 .coach-profile-split {
   display: grid;
   grid-template-columns: minmax(270px, 0.88fr) minmax(0, 1.35fr);
@@ -3706,18 +3933,14 @@ dialog.pillar-modal::backdrop {
   position: relative;
   border-radius: var(--radius-lg);
   padding: 6px;
-  background: linear-gradient(145deg, #fde68a 0%, #f59e0b 45%, #dc2626 100%);
-  box-shadow:
-    0 24px 52px rgba(0, 0, 0, 0.55),
-    0 0 36px rgba(245, 184, 46, 0.25);
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s ease;
+  background: linear-gradient(145deg, #fde68a 0%, #d49b27 48%, #9e1b1b 100%);
+  box-shadow: 0 20px 42px rgba(20, 34, 23, 0.16);
+  transition: transform 0.28s ease, box-shadow 0.28s ease;
 }
 
 .coach-portrait-3d-frame:hover {
   transform: translateY(-4px);
-  box-shadow:
-    0 26px 52px rgba(0, 0, 0, 0.58),
-    0 0 38px rgba(253, 224, 71, 0.35);
+  box-shadow: 0 26px 48px rgba(20, 34, 23, 0.22);
 }
 
 .coach-full-portrait-img {
@@ -3725,7 +3948,7 @@ dialog.pillar-modal::backdrop {
   inline-size: 100%;
   block-size: auto;
   border-radius: calc(var(--radius-lg) - 4px);
-  border: 2px solid #091322;
+  border: 2px solid #ffffff;
 }
 
 .coach-portrait-overlay-tag {
@@ -3738,23 +3961,24 @@ dialog.pillar-modal::backdrop {
   gap: 0.45rem;
   padding: 0.55rem 0.85rem;
   border-radius: 999px;
-  background: rgba(8, 17, 32, 0.86);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(253, 230, 138, 0.6);
-  color: #fde68a;
+  border: 1.5px solid var(--gold);
+  color: var(--navy);
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 800;
   text-align: center;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 20px rgba(20, 34, 23, 0.18);
 }
 
 .coach-right-details-card {
-  background: rgba(13, 26, 17, 0.86);
-  backdrop-filter: blur(12px);
-  border: 1.5px solid rgba(245, 184, 46, 0.45);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  border: 1.5px solid #d7dcc8;
+  border-block-start: 5px solid var(--gold);
   border-radius: var(--radius-lg);
   padding: clamp(1.35rem, 3.2vw, 2.25rem);
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 18px 42px rgba(20, 34, 23, 0.1);
   display: grid;
   gap: 1.1rem;
 }
@@ -3769,14 +3993,14 @@ dialog.pillar-modal::backdrop {
   margin: 0;
   font-size: clamp(1.5rem, 1.15rem + 1.35vw, 2.2rem);
   line-height: 1.2;
-  color: #fde68a;
+  color: var(--navy);
 }
 
 .coach-details-subtitle {
   margin: 0;
   font-size: 1.02rem;
-  color: #f1f5f9;
-  font-weight: 600;
+  color: var(--olive);
+  font-weight: 700;
   line-height: 1.5;
 }
 
@@ -3788,7 +4012,7 @@ dialog.pillar-modal::backdrop {
 
 .coach-story-box p {
   margin: 0;
-  color: #e2e8f0;
+  color: #273229;
   font-size: 0.96rem;
   line-height: 1.65;
 }
@@ -3800,9 +4024,9 @@ dialog.pillar-modal::backdrop {
 }
 
 .coach-highlight-tile {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(245, 184, 46, 0.32);
-  border-inline-start: 4px solid var(--gold);
+  background: #f4f7ef;
+  border: 1px solid #d5dcc9;
+  border-inline-start: 4px solid var(--olive);
   border-radius: var(--radius-sm);
   padding: 0.75rem 0.9rem;
   display: flex;
@@ -3811,28 +4035,28 @@ dialog.pillar-modal::backdrop {
 }
 
 .coach-highlight-label {
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: 0.74rem;
+  font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #fcd34d;
+  color: #92400e;
 }
 
 .coach-highlight-val {
   font-size: 0.93rem;
-  color: #ffffff;
+  color: var(--navy);
   line-height: 1.35;
 }
 
 .coach-motto-quote {
   margin: 0;
-  padding: 0.85rem 1.1rem;
+  padding: 0.9rem 1.15rem;
   border-inline-start: 4px solid var(--crimson);
   border-radius: var(--radius-sm);
-  background: rgba(185, 28, 28, 0.16);
-  color: #fef3c7;
+  background: #fdf4db;
+  color: #6b1414;
   font-style: italic;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.55;
 }
 
@@ -3843,25 +4067,26 @@ dialog.pillar-modal::backdrop {
   padding-block-start: 0.35rem;
 }
 
-/* Army Gallery */
+/* Army Gallery (Light Color Theme) */
 .coach-gallery-section {
-  background: rgba(12, 24, 16, 0.82);
-  backdrop-filter: blur(10px);
-  border: 1.5px solid rgba(245, 184, 46, 0.38);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid #d7dcc8;
+  border-block-start: 5px solid var(--olive);
   border-radius: var(--radius-lg);
   padding: clamp(1.35rem, 3.2vw, 2.25rem);
-  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.38);
+  box-shadow: 0 18px 40px rgba(20, 34, 23, 0.1);
 }
 
 .coach-gallery-head h2 {
   margin: 0 0 0.45rem;
   font-size: clamp(1.35rem, 1.05rem + 1.1vw, 1.9rem);
-  color: #fde68a;
+  color: var(--navy);
 }
 
 .coach-gallery-head p {
   margin: 0 0 1.5rem;
-  color: #cbd5e1;
+  color: var(--text-muted);
   max-inline-size: 68ch;
   line-height: 1.55;
 }
@@ -3881,24 +4106,24 @@ dialog.pillar-modal::backdrop {
   cursor: pointer;
   overflow: hidden;
   border-radius: var(--radius-md);
-  border: 1.5px solid rgba(245, 184, 46, 0.42);
-  background: rgba(17, 34, 22, 0.94);
-  color: #f8fafc;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.34s ease, border-color 0.25s ease;
+  border: 1.5px solid #d5dcc9;
+  background: #fbfcf8;
+  color: var(--text);
+  box-shadow: 0 8px 22px rgba(20, 34, 23, 0.08);
+  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.22s ease;
 }
 
 .coach-gallery-card:hover {
   transform: translateY(-4px);
-  border-color: #fde68a;
-  box-shadow: 0 20px 38px rgba(0, 0, 0, 0.48);
+  border-color: var(--gold);
+  box-shadow: 0 18px 34px rgba(20, 34, 23, 0.15);
 }
 
 .coach-gallery-media {
   position: relative;
   overflow: hidden;
-  background: #060e1a;
-  border-block-end: 2px solid rgba(245, 184, 46, 0.4);
+  background: #e9ece2;
+  border-block-end: 2px solid rgba(212, 155, 39, 0.45);
 }
 
 .coach-gallery-img {
@@ -3911,20 +4136,20 @@ dialog.pillar-modal::backdrop {
 }
 
 .coach-gallery-card:hover .coach-gallery-img {
-  transform: scale(1.05);
+  transform: scale(1.04);
 }
 
 .coach-gallery-tag {
   position: absolute;
   inset-block-end: 0.65rem;
   inset-inline-start: 0.65rem;
-  padding: 0.24rem 0.65rem;
+  padding: 0.24rem 0.68rem;
   border-radius: 999px;
-  background: rgba(9, 20, 38, 0.85);
-  border: 1px solid rgba(253, 230, 138, 0.55);
-  color: #fde68a;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--gold);
+  color: var(--navy);
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .coach-gallery-zoom-pill {
@@ -3936,11 +4161,11 @@ dialog.pillar-modal::backdrop {
   gap: 0.3rem;
   padding: 0.25rem 0.55rem;
   border-radius: 999px;
-  background: rgba(185, 28, 28, 0.9);
+  background: rgba(158, 27, 27, 0.92);
   color: #ffffff;
   font-size: 0.7rem;
   font-weight: 800;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
 }
 
 .coach-gallery-meta {
@@ -3952,13 +4177,13 @@ dialog.pillar-modal::backdrop {
 .coach-gallery-meta h3 {
   margin: 0;
   font-size: 1rem;
-  color: #fde68a;
+  color: var(--navy);
 }
 
 .coach-gallery-meta p {
   margin: 0;
   font-size: 0.86rem;
-  color: #cbd5e1;
+  color: var(--text-muted);
   line-height: 1.45;
 }
 

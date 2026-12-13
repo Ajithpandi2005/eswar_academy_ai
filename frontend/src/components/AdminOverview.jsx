@@ -17,31 +17,31 @@ export default function AdminOverview({
   };
 
   return (
-    <div>
+    <div className="admin-overview-stack">
       <div className="stats-grid">
-        <div className="stat-card">
+        <div className="stat-card stat-accent-navy">
           <div className="stat-label">Total Enquiries</div>
           <div className="stat-value">{s.total}</div>
         </div>
-        <div className="stat-card">
+        <div className="stat-card stat-accent-blue">
           <div className="stat-label">New Enquiries</div>
           <div className="stat-value" style={{ color: '#1e40af' }}>
             {s.newCount}
           </div>
         </div>
-        <div className="stat-card">
+        <div className="stat-card stat-accent-purple">
           <div className="stat-label">Followed-Up</div>
           <div className="stat-value" style={{ color: '#5b21b6' }}>
             {s.followedUpCount}
           </div>
         </div>
-        <div className="stat-card">
+        <div className="stat-card stat-accent-green">
           <div className="stat-label">Admitted</div>
           <div className="stat-value" style={{ color: '#166534' }}>
             {s.admittedCount}
           </div>
         </div>
-        <div className="stat-card">
+        <div className="stat-card stat-accent-crimson">
           <div className="stat-label">Human Handoff Alerts</div>
           <div
             className="stat-value"
@@ -66,21 +66,26 @@ export default function AdminOverview({
         <div className="panel-card">
           <h3 style={{ marginTop: 0, color: 'var(--navy)' }}>Course-Wise Enquiries</h3>
           <div className="info-list" style={{ marginBottom: 0 }}>
-            {['Police', 'Army', 'SSC', 'General'].map((course) => (
-              <div
-                key={course}
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  padding: '0.5rem 0.75rem',
-                  background: 'var(--bg)',
-                  borderRadius: 'var(--radius-sm)',
-                }}
-              >
-                <strong>{course}</strong>
-                <span>{s.byCourse?.[course] ?? 0}</span>
-              </div>
-            ))}
+            {['Police', 'Army', 'SSC', 'General'].map((course) => {
+              const count = s.byCourse?.[course] ?? 0;
+              const pct = s.total > 0 ? Math.round((count / s.total) * 100) : 0;
+              return (
+                <div key={course} className="admin-course-bar-item">
+                  <div className="admin-course-bar-head">
+                    <strong>{course}</strong>
+                    <span>
+                      {count} ({pct}%)
+                    </span>
+                  </div>
+                  <div className="admin-course-bar-track" aria-hidden="true">
+                    <div
+                      className="admin-course-bar-fill"
+                      style={{ inlineSize: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 

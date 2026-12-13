@@ -3,28 +3,29 @@ import { ArrowLeft, LogOut } from 'lucide-react';
 export default function AdminLayout({ admin, onLogout, onBackToSite, children }) {
   return (
     <div className="admin-shell">
+      {/* 3D Tactical Command Backdrop for Admin Panel */}
+      <div className="admin-3d-backdrop" aria-hidden="true">
+        <div className="admin-3d-grid-floor" />
+        <div className="admin-3d-orb admin-3d-orb-gold" />
+        <div className="admin-3d-orb admin-3d-orb-emerald" />
+        <div className="admin-3d-ring admin-3d-ring-outer" />
+        <div className="admin-3d-ring admin-3d-ring-inner" />
+        <img src="/eswar-logo.png" alt="" className="admin-3d-crest" />
+      </div>
+
       <header className="admin-topbar">
-        <div
-          className="container"
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '0.75rem',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+        <div className="container admin-topbar-inner">
+          <div className="admin-topbar-brand">
             <img
               src="/eswar-logo.png"
               alt="Eswar Army Academy Logo"
-              width="42"
-              height="42"
+              width="44"
+              height="44"
               className="academy-logo academy-logo-admin"
             />
             <div>
-              <strong style={{ display: 'block', fontSize: '1.05rem' }}>
-                ESWAR ACADEMY — Admin Dashboard
+              <strong style={{ display: 'block', fontSize: '1.05rem', color: '#fde68a' }}>
+                ESWAR ACADEMY — Admin Command Panel
               </strong>
               <small style={{ color: '#cbd5e1' }}>
                 Signed in as {admin?.username || 'admin'}
@@ -32,7 +33,7 @@ export default function AdminLayout({ admin, onLogout, onBackToSite, children })
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <div className="admin-topbar-actions">
             <button
               type="button"
               className="btn btn-secondary btn-sm"
@@ -53,9 +54,7 @@ export default function AdminLayout({ admin, onLogout, onBackToSite, children })
         </div>
       </header>
 
-      <main className="container" style={{ paddingBlock: '1.5rem 3rem' }}>
-        {children}
-      </main>
+      <main className="container admin-main-content">{children}</main>
     </div>
   );
 }

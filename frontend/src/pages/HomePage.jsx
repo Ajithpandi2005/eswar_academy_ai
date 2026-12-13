@@ -123,7 +123,7 @@ export default function HomePage({
         onAskCourse={handleAskCourse}
         onSelectCourseForForm={(course) => onOpenEnquiry?.(course)}
       />
-      <AboutLocationSection settings={settings} videos={videos} language={language} t={t} />
+      <AboutLocationSection settings={settings} videos={videos} t={t} />
       <WhatsAppChatWidget
         isOpen={chatOpen}
         onToggle={() => setChatOpen((prev) => !prev)}

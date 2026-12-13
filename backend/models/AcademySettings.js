@@ -57,5 +57,23 @@ export const DEFAULT_SETTINGS = {
       answerTa:
         'உங்கள் விசாரணையைப் பதிவு செய்யவும் அல்லது பணியாளர் அழைப்பைக் கோரவும். நிர்வாகக் குழு உறுதிப்படுத்திய கட்டணம் மற்றும் நேர விவரங்கள் பகிரப்படும்.',
     },
+    {
+      id: 'faq-training-mode',
+      questionEn: 'Do you provide both ground physical training and written exam coaching?',
+      questionTa: 'மைதான உடற்தகுதி மற்றும் எழுத்துத் தேர்வு ஆகிய இரண்டுக்கும் பயிற்சி அளிக்கப்படுகிறதா?',
+      answerEn:
+        'Yes! ESWAR ARMY AND POLICE ACADEMY trains aspirants in both physical conditioning (1600m run, pull-ups, drills) and written exam preparation for Police, Indian Army, and SSC.',
+      answerTa:
+        'ஆம்! போலீஸ், இந்திய ராணுவம் மற்றும் SSC தேர்வுகளுக்கான மைதான உடற்தகுதி (1600 மீ ஓட்டம், புல்-அப்ஸ்) மற்றும் எழுத்துத் தேர்வு ஆகிய இரண்டுக்கும் பயிற்சி வழங்கப்படுகிறது.',
+    },
+    {
+      id: 'faq-campus-visit',
+      questionEn: 'Can parents and students visit the academy ground in person before joining?',
+      questionTa: 'சேர்வதற்கு முன் மாணவர்கள் மற்றும் பெற்றோர்கள் நேரில் வந்து அகாடமியைப் பார்க்கலாமா?',
+      answerEn:
+        'Yes, students and parents are welcome to visit our campus using the verified Google Maps pin or book a callback through the Enquiry Form.',
+      answerTa:
+        'ஆம், மாணவர்கள் மற்றும் பெற்றோர்கள் Google Maps முகவரி மூலம் நேரில் வரலாம் அல்லது விசாரணைப் படிவம் மூலம் அழைப்பைக் கோரலாம்.',
+    },
   ],
 };
