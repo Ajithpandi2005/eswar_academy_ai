@@ -107,6 +107,7 @@ export default function HomePage({
     >
       <Hero
         settings={settings}
+        language={language}
         t={t}
         onOpenChat={() => handleOpenChat()}
         onOpenEnquiry={() => onOpenEnquiry?.()}

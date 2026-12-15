@@ -1,30 +1,102 @@
-import { MessageSquare, MapPin, ClipboardList, Sparkles } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Award, ClipboardList, MessageSquare, ShieldCheck, Users } from 'lucide-react';
 
-export default function Hero({ settings, t, onOpenChat, onOpenEnquiry }) {
-  const googleMapsUrl =
-    settings?.googleMapsUrl || 'https://maps.app.goo.gl/K5pD86WKWCwFrZ2i6';
+function AnimatedCount({ target, suffix = '' }) {
+  const [value, setValue] = useState(target);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || target <= 0) {
+      setValue(target);
+      return undefined;
+    }
+
+    let frameId = 0;
+    const duration = 900;
+    const start = performance.now();
+
+    function tick(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setValue(Math.max(1, Math.round(target * eased)));
+      if (progress < 1) {
+        frameId = window.requestAnimationFrame(tick);
+      }
+    }
+
+    frameId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frameId);
+  }, [target]);
 
   return (
-    <section id="top" className="hero hero-with-banner">
-      <div className="container hero-grid">
-        <div>
-          <div className="hero-badge badge-3d badge-3d-crimson">
-            <Sparkles size={15} aria-hidden="true" />
-            <span>{t.heroBadge}</span>
+    <>
+      {value}
+      {suffix}
+    </>
+  );
+}
+
+export default function Hero({ settings, language = 'English', t, onOpenChat, onOpenEnquiry }) {
+  const isTamil = language === 'Tamil';
+  const yearsActive = Math.max(1, new Date().getFullYear() - 2016);
+  const optionalVideoUrl = settings?.heroVideoUrl?.trim();
+  const isDirectVideo =
+    Boolean(optionalVideoUrl) && /\.(mp4|webm|ogg)(\?.*)?$/i.test(optionalVideoUrl);
+
+  return (
+    <section id="top" className="hero hero-cinematic">
+      <div className="hero-media-layer" aria-hidden="true">
+        {isDirectVideo ? (
+          <video
+            className="hero-bg-video"
+            autoPlay
+            muted
+            loop
+            playsInline
+            poster="/academy-banner.jpg"
+            width="1600"
+            height="900"
+          >
+            <source src={optionalVideoUrl} type="video/mp4" />
+          </video>
+        ) : (
+          <img
+            src="/academy-banner.jpg"
+            alt=""
+            width="1600"
+            height="900"
+            fetchpriority="high"
+            className="hero-bg-photo"
+          />
+        )}
+        <div className="hero-scrim" />
+      </div>
+
+      <div className="container hero-stage">
+        <div className="hero-content">
+          <div className="hero-meta-row">
+            <span className="section-eyebrow section-eyebrow-light">
+              {settings?.academyName || 'ESWAR ARMY AND POLICE ACADEMY'} ·{' '}
+              {isTamil ? '2016 முதல்' : 'SINCE 2016'}
+            </span>
+            <span
+              className={`hero-ai-pill ${settings?.chatbotEnabled ? 'is-online' : 'is-paused'}`}
+            >
+              <span className="hero-ai-dot" aria-hidden="true" />
+              <span>
+                {t.chatbotTitle}: {settings?.chatbotEnabled ? 'Online' : 'Paused'}
+              </span>
+            </span>
           </div>
 
-          <h1>{t.heroTitle}</h1>
+          <h1 className="hero-title">{t.heroTitle}</h1>
           <p className="hero-subtitle">{t.heroSubtitle}</p>
 
           <div className="hero-actions">
-            <button type="button" className="btn btn-crimson" onClick={() => onOpenChat()}>
-              <MessageSquare size={18} aria-hidden="true" />
-              <span>{t.heroPrimaryCta}</span>
-            </button>
-
             <a
               href="#/enquiry"
-              className="btn btn-primary"
+              className="btn btn-primary hero-cta-btn"
               onClick={(e) => {
                 if (onOpenEnquiry) {
                   e.preventDefault();
@@ -36,49 +108,63 @@ export default function Hero({ settings, t, onOpenChat, onOpenEnquiry }) {
               <span>{t.heroSecondaryCta}</span>
             </a>
 
-            <a
-              href={googleMapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-secondary"
+            <button
+              type="button"
+              className="btn btn-secondary hero-cta-btn"
+              onClick={() => onOpenChat()}
             >
-              <MapPin size={18} aria-hidden="true" />
-              <span>{t.heroMapCta}</span>
-            </a>
+              <MessageSquare size={18} aria-hidden="true" />
+              <span>{t.heroPrimaryCta}</span>
+            </button>
           </div>
 
-          <div className="trust-banner">{t.trustNote}</div>
+          <div className="hero-trust-stats" role="list" aria-label={isTamil ? 'அகாடமி விவரங்கள்' : 'Academy Highlights'}>
+            <div className="hero-stat-item" role="listitem">
+              <div className="hero-stat-value">
+                <AnimatedCount target={yearsActive} suffix="+" />
+              </div>
+              <div className="hero-stat-label">
+                {isTamil ? 'ஆண்டுகள் அனுபவம் (2016 முதல்)' : 'Years of Training (Since 2016)'}
+              </div>
+            </div>
+
+            <div className="hero-stat-item" role="listitem">
+              <div className="hero-stat-value">
+                <AnimatedCount target={3} />
+              </div>
+              <div className="hero-stat-label">
+                {isTamil ? 'முதன்மைப் பயிற்சிப் பிரிவுகள்' : 'Programmes · Police · Army · SSC'}
+              </div>
+            </div>
+
+            <div className="hero-stat-item is-placeholder" role="listitem">
+              <div className="hero-stat-value">
+                <Users size={18} aria-hidden="true" />
+                <span>{isTamil ? '[எண்ணிக்கை சேர்க்க]' : '[Placeholder]'}</span>
+              </div>
+              <div className="hero-stat-label">
+                {isTamil ? 'பயிற்சி பெற்ற மாணவர்கள் (நிரப்ப வேண்டும்)' : 'Students Trained (To be updated)'}
+              </div>
+            </div>
+
+            <div className="hero-stat-item is-placeholder" role="listitem">
+              <div className="hero-stat-value">
+                <Award size={18} aria-hidden="true" />
+                <span>{isTamil ? '[தேர்ச்சி எண்ணிக்கை]' : '[Placeholder]'}</span>
+              </div>
+              <div className="hero-stat-label">
+                {isTamil ? 'தேர்வான வீரர்கள் (நிரப்ப வேண்டும்)' : 'Verified Selections (To be updated)'}
+              </div>
+            </div>
+          </div>
+
+          <p className="hero-transparency-note">
+            <ShieldCheck size={15} aria-hidden="true" />
+            <span>{t.trustNote}</span>
+          </p>
         </div>
-
-        <aside className="hero-banner-frame" aria-label="Academy Campus & AI Assistant">
-          <div className="banner-image-wrap">
-            <img
-              src="/academy-banner.jpg"
-              alt="ESWAR ARMY ACADEMY — Since 2016 Campus & Training Ground"
-              width="640"
-              height="420"
-              fetchpriority="high"
-              className="hero-banner-photo"
-            />
-            <span
-              className="status-badge badge-3d banner-status-pill"
-              style={{
-                background: settings?.chatbotEnabled
-                  ? 'linear-gradient(145deg, #169B0A, #138808)'
-                  : 'linear-gradient(145deg, #DC2626, #991B1B)',
-                color: '#FFFFFF',
-              }}
-            >
-              {t.chatbotTitle}: {settings?.chatbotEnabled ? 'Online' : 'Paused'}
-            </span>
-          </div>
-
-          <div className="banner-caption-bar">
-            <strong>{settings?.academyName || 'ESWAR ARMY AND POLICE ACADEMY'}</strong>
-            <span>{t.bannerCaption}</span>
-          </div>
-        </aside>
       </div>
+      <div className="tricolour-hairline" aria-hidden="true" />
     </section>
   );
 }
