@@ -169,7 +169,7 @@ export default function WhatsAppChatWidget({
                 <span
                   className="handoff-badge"
                   title="Human staff handoff requested"
-                  style={{ background: '#FF9933', color: '#061426' }}
+                  style={{ background: 'var(--color-gold)', color: 'var(--color-primary-dark)' }}
                 >
                   <UserCheck size={13} aria-hidden="true" />
                   Staff
@@ -251,7 +251,7 @@ export default function WhatsAppChatWidget({
             />
             <button
               type="submit"
-              className="btn btn-olive btn-sm"
+              className="btn btn-primary btn-sm"
               style={{ borderRadius: '999px', minBlockSize: '44px' }}
               disabled={loading || !input.trim()}
               aria-label={t.chatbotSend}

@@ -150,7 +150,7 @@ export default function AboutCoachPage({
               <div className="coach-profile-actions">
                 <button
                   type="button"
-                  className="btn btn-crimson"
+                  className="btn btn-primary"
                   onClick={() => onOpenEnquiry?.('Army')}
                 >
                   <ClipboardList size={18} aria-hidden="true" />
@@ -159,7 +159,7 @@ export default function AboutCoachPage({
 
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className="btn btn-outline"
                   onClick={() => setChatOpen(true)}
                 >
                   <MessageSquare size={18} aria-hidden="true" />

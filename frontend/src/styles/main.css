@@ -1875,9 +1875,9 @@ textarea.form-control {
 }
 
 .alert-info {
-  background: var(--color-saffron-light);
+  background: var(--color-gold-soft);
   color: var(--color-primary);
-  border: 1px solid rgba(255, 153, 51, 0.65);
+  border: 1px solid rgba(201, 162, 75, 0.55);
 }
 
 /* Floating AI Enquiry Chatbot Widget */
@@ -1888,22 +1888,23 @@ textarea.form-control {
   z-index: 60;
   background: var(--color-primary);
   color: #FFFFFF;
-  border: 2px solid var(--color-saffron);
-  border-radius: 999px;
-  min-block-size: 54px;
-  padding: 0.7rem 1.2rem;
-  box-shadow: var(--shadow-md);
+  border: 1.5px solid var(--color-gold);
+  border-radius: var(--radius-pill);
+  min-block-size: 52px;
+  padding: 0.7rem 1.25rem;
+  box-shadow: var(--shadow-lg);
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
   cursor: pointer;
+  transition: transform var(--transition-fast), background-color var(--transition-fast);
 }
 
 .chatbot-fab:hover {
-  background: var(--color-green);
-  border-color: #FFFFFF;
+  background: var(--color-primary-light);
+  border-color: var(--color-gold-light);
 }
 
 .chatbot-panel {
@@ -1917,15 +1918,15 @@ textarea.form-control {
   flex-direction: column;
   background: var(--color-background);
   border-radius: var(--radius-lg);
-  border: 1.5px solid rgba(11, 31, 58, 0.25);
-  box-shadow: 0 20px 45px rgba(11, 31, 58, 0.26);
+  border: 1px solid rgba(11, 31, 58, 0.22);
+  box-shadow: var(--shadow-lg);
   overflow: hidden;
 }
 
 .chatbot-header {
-  background: linear-gradient(135deg, #061426 0%, #0B1F3A 60%, #183657 100%);
+  background: linear-gradient(135deg, #061326 0%, #0B1F3A 100%);
   color: #FFFFFF;
-  border-block-end: 2px solid var(--color-saffron);
+  border-block-end: 2px solid var(--color-gold);
   padding: 0.85rem 1rem;
   display: flex;
   align-items: center;
@@ -1949,9 +1950,9 @@ textarea.form-control {
   padding: 0.65rem 0.85rem;
   border-radius: 12px;
   font-size: 0.9rem;
-  line-height: 1.45;
+  line-height: 1.48;
   white-space: pre-line;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-sm);
 }
 
 .chat-msg-user {
@@ -1983,20 +1984,20 @@ textarea.form-control {
 .quick-chip {
   font: inherit;
   font-size: 0.78rem;
-  font-weight: 700;
-  padding: 0.32rem 0.7rem;
-  border-radius: 999px;
+  font-weight: 600;
+  padding: 0.32rem 0.72rem;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--color-border);
   background: var(--color-background);
   color: var(--color-primary);
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
 .quick-chip:hover {
-  background: var(--color-green);
-  border-color: var(--color-green);
-  color: #FFFFFF;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-gold-light);
 }
 
 .chatbot-input-row {
@@ -2013,21 +2014,20 @@ textarea.form-control {
   min-block-size: 44px;
   font: inherit;
   font-size: max(1rem, 1em);
-  padding: 0.55rem 0.8rem;
-  border-radius: 999px;
-  border: 1px solid #cbd5e1;
-  background: #fff;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-strong);
+  background: #FFFFFF;
 }
 
-/* Admin Dashboard — 3D Deep Navy & Tricolour Command Backdrop */
+/* Admin Dashboard — Deep Navy & Brass Executive Console */
 .admin-shell {
   position: relative;
   overflow-x: clip;
   min-block-size: 100dvh;
   background:
-    radial-gradient(circle at 16% 18%, rgba(255, 153, 51, 0.16), transparent 44%),
-    radial-gradient(circle at 86% 24%, rgba(19, 136, 8, 0.16), transparent 46%),
-    linear-gradient(155deg, #061426 0%, #0B1F3A 54%, #183657 100%);
+    radial-gradient(circle at 18% 12%, rgba(201, 162, 75, 0.1), transparent 45%),
+    linear-gradient(160deg, #061326 0%, #0B1F3A 60%, #132D52 100%);
 }
 
 .admin-3d-backdrop {
@@ -2038,102 +2038,31 @@ textarea.form-control {
   z-index: 0;
 }
 
-.admin-3d-grid-floor {
-  position: absolute;
-  inset-inline: -30%;
-  inset-block-start: 14%;
-  block-size: 100%;
-  background-image:
-    linear-gradient(to right, rgba(255, 153, 51, 0.14) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 153, 51, 0.14) 1px, transparent 1px);
-  background-size: 58px 58px;
-  transform: perspective(900px) rotateX(63deg) translateZ(-40px);
-  transform-origin: center top;
-  mask-image: radial-gradient(ellipse at 50% 42%, rgba(0, 0, 0, 0.9), transparent 78%);
-}
-
-.admin-3d-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(56px);
-  opacity: 0.45;
-}
-
-.admin-3d-orb-gold {
-  inline-size: 380px;
-  block-size: 380px;
-  inset-block-start: -4%;
-  inset-inline-start: -5%;
-  background: radial-gradient(circle, rgba(255, 153, 51, 0.48), transparent 72%);
-}
-
-.admin-3d-orb-emerald {
-  inline-size: 440px;
-  block-size: 440px;
-  inset-block-end: -6%;
-  inset-inline-end: -6%;
-  background: radial-gradient(circle, rgba(19, 136, 8, 0.44), transparent 72%);
-}
-
+.admin-3d-grid-floor,
+.admin-3d-orb,
 .admin-3d-ring {
-  position: absolute;
-  border-radius: 50%;
-  border: 1.5px solid rgba(255, 153, 51, 0.24);
-  box-shadow: inset 0 0 40px rgba(255, 153, 51, 0.08);
-}
-
-.admin-3d-ring-outer {
-  inline-size: 620px;
-  block-size: 620px;
-  inset-block-start: -170px;
-  inset-inline-end: -140px;
-  transform: perspective(1000px) rotateX(48deg) rotateY(-20deg);
-}
-
-.admin-3d-ring-inner {
-  inline-size: 430px;
-  block-size: 430px;
-  inset-block-end: -90px;
-  inset-inline-start: -110px;
-  transform: perspective(900px) rotateX(-42deg) rotateY(24deg);
+  display: none;
 }
 
 .admin-3d-crest {
   position: absolute;
-  inset-block-start: 20%;
-  inset-inline-end: 5%;
-  inline-size: min(380px, 42vw);
+  inset-block-start: 16%;
+  inset-inline-end: 4%;
+  inline-size: min(340px, 38vw);
   block-size: auto;
-  opacity: 0.055;
-  transform: perspective(900px) rotateY(-10deg);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes adminOrbit3d {
-    0%,
-    100% {
-      transform: perspective(1000px) rotateX(48deg) rotateY(-20deg) rotateZ(0deg);
-    }
-    50% {
-      transform: perspective(1000px) rotateX(52deg) rotateY(-12deg) rotateZ(16deg);
-    }
-  }
-
-  .admin-3d-ring-outer {
-    animation: adminOrbit3d 14s ease-in-out infinite;
-  }
+  opacity: 0.04;
 }
 
 .admin-topbar {
   position: sticky;
   inset-block-start: 0;
   z-index: 20;
-  background: linear-gradient(90deg, rgba(6, 20, 38, 0.97) 0%, rgba(11, 31, 58, 0.97) 60%, rgba(24, 54, 87, 0.97) 100%);
-  backdrop-filter: blur(12px);
+  background: rgba(6, 19, 38, 0.96);
+  backdrop-filter: blur(14px);
   color: #FFFFFF;
-  padding-block: 0.88rem;
-  border-block-end: 2px solid var(--color-saffron);
-  box-shadow: 0 10px 28px rgba(6, 20, 38, 0.35);
+  padding-block: 0.85rem;
+  border-block-end: 1.5px solid var(--color-gold);
+  box-shadow: var(--shadow-md);
 }
 
 .admin-topbar-inner {
@@ -2165,42 +2094,42 @@ textarea.form-control {
 .admin-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.45rem;
   padding: 0.45rem;
   margin-block: 0 1.4rem;
   border-radius: var(--radius-md);
-  background: rgba(6, 20, 38, 0.78);
+  background: rgba(6, 19, 38, 0.78);
   backdrop-filter: blur(10px);
-  border: 1.5px solid rgba(255, 153, 51, 0.48);
-  box-shadow: 0 14px 32px rgba(6, 20, 38, 0.3);
+  border: 1px solid rgba(201, 162, 75, 0.35);
+  box-shadow: var(--shadow-md);
 }
 
 .tab-btn {
   min-block-size: 44px;
-  padding: 0.55rem 1rem;
+  padding: 0.52rem 1rem;
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.08);
-  color: #E5EAF0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(248, 250, 252, 0.85);
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .tab-btn:hover {
-  background: rgba(255, 153, 51, 0.18);
-  color: #FFF1E2;
+  background: rgba(201, 162, 75, 0.14);
+  color: #FFFFFF;
 }
 
 .tab-btn[aria-selected='true'] {
-  background: linear-gradient(135deg, #FFA84C 0%, #FF9933 100%);
-  color: #061426;
-  border-color: #FFF1E2;
-  box-shadow: 0 6px 16px rgba(255, 153, 51, 0.38);
+  background: linear-gradient(135deg, #D5B15E 0%, #C9A24B 100%);
+  color: #061326;
+  border-color: var(--color-gold-dark);
+  font-weight: 700;
 }
 
 .admin-overview-stack {
@@ -2216,45 +2145,45 @@ textarea.form-control {
 }
 
 .stat-card {
-  background: rgba(255, 255, 255, 0.97);
-  border: 1.5px solid rgba(255, 153, 51, 0.38);
-  border-block-start: 4px solid var(--color-green);
+  background: var(--color-surface);
+  border: 1px solid rgba(201, 162, 75, 0.3);
+  border-block-start: 3px solid var(--color-gold);
   border-radius: var(--radius-md);
   padding: 1.15rem 1.2rem;
-  box-shadow: 0 16px 34px rgba(6, 20, 38, 0.24);
-  transition: transform 0.24s ease, box-shadow 0.24s ease;
+  box-shadow: var(--shadow-md);
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
 }
 
-.stat-accent-navy { border-block-start-color: var(--color-primary); }
-.stat-accent-blue { border-block-start-color: var(--color-chakra-blue); }
-.stat-accent-purple { border-block-start-color: var(--color-saffron); }
-.stat-accent-green { border-block-start-color: var(--color-green); }
-.stat-accent-crimson { border-block-start-color: #DC2626; }
+.stat-accent-navy,
+.stat-accent-blue { border-block-start-color: var(--color-primary); }
+.stat-accent-purple { border-block-start-color: var(--color-gold); }
+.stat-accent-green { border-block-start-color: var(--color-olive); }
+.stat-accent-crimson { border-block-start-color: var(--danger); }
 
 @media (hover: hover) {
   .admin-shell .stat-card:hover,
   .admin-shell .panel-card:hover,
   .admin-shell .filter-bar:hover {
-    transform: perspective(950px) translateY(-4px) rotateX(1.5deg);
-    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.32);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
   }
 }
 
 .admin-shell .panel-card,
 .admin-shell .filter-bar,
 .admin-shell .table-wrapper {
-  background: rgba(255, 255, 255, 0.97);
-  border: 1.5px solid rgba(255, 153, 51, 0.32);
-  box-shadow: 0 18px 38px rgba(6, 20, 38, 0.26);
-  transition: transform 0.24s ease, box-shadow 0.24s ease;
+  background: var(--color-surface);
+  border: 1px solid rgba(201, 162, 75, 0.25);
+  box-shadow: var(--shadow-md);
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
 }
 
 .admin-course-bar-item {
   display: grid;
   gap: 0.32rem;
   padding: 0.65rem 0.8rem;
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
 }
 
@@ -2263,20 +2192,20 @@ textarea.form-control {
   justify-content: space-between;
   align-items: center;
   font-size: 0.9rem;
-  color: var(--navy);
+  color: var(--color-primary);
 }
 
 .admin-course-bar-track {
   block-size: 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-border);
   overflow: hidden;
 }
 
 .admin-course-bar-fill {
   block-size: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--color-saffron) 0%, var(--color-green) 100%);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-gold) 100%);
   transition: inline-size 0.35s ease;
 }
 
@@ -2691,7 +2620,7 @@ textarea.form-control {
   border-color: rgba(201, 162, 75, 0.48);
 }
 
-/* Admin Login View — Deep Navy & Tricolour Portal */
+/* Admin Login View — Deep Navy & Brass Executive Portal */
 .admin-login-page {
   position: relative;
   overflow: hidden;
@@ -2700,9 +2629,8 @@ textarea.form-control {
   place-items: center;
   padding: clamp(1rem, 3.5dvh, 2.25rem) clamp(0.75rem, 3vw, 1.5rem);
   background:
-    radial-gradient(circle at 18% 18%, rgba(255, 153, 51, 0.2), transparent 42%),
-    radial-gradient(circle at 85% 82%, rgba(19, 136, 8, 0.18), transparent 44%),
-    linear-gradient(135deg, #061426 0%, #0B1F3A 55%, #183657 100%);
+    radial-gradient(circle at 20% 18%, rgba(201, 162, 75, 0.14), transparent 45%),
+    linear-gradient(155deg, #061326 0%, #0B1F3A 58%, #132D52 100%);
 }
 
 .admin-login-shell {
@@ -2732,10 +2660,10 @@ textarea.form-control {
 }
 
 .admin-login-card {
-  background: var(--surface);
+  background: var(--color-surface);
   border-radius: var(--radius-lg);
-  border: 2px solid rgba(255, 153, 51, 0.72);
-  box-shadow: 0 24px 56px rgba(6, 20, 38, 0.48);
+  border: 1px solid rgba(201, 162, 75, 0.45);
+  box-shadow: var(--shadow-lg);
   overflow: hidden;
 }
 
@@ -2744,15 +2672,15 @@ textarea.form-control {
   align-items: center;
   gap: 0.9rem;
   padding: clamp(1.05rem, 3vw, 1.4rem) clamp(1.1rem, 3.5vw, 1.65rem);
-  background: linear-gradient(135deg, #061426 0%, #0B1F3A 60%, #183657 100%);
+  background: linear-gradient(135deg, #061326 0%, #0B1F3A 100%);
   color: #FFFFFF;
-  border-block-end: 3px solid var(--color-saffron);
+  border-block-end: 2px solid var(--color-gold);
 }
 
 .admin-login-logo {
-  inline-size: 56px;
-  block-size: 56px;
-  border: 2px solid rgba(255, 153, 51, 0.75);
+  inline-size: 54px;
+  block-size: 54px;
+  border: 1.5px solid var(--color-gold);
 }
 
 .admin-login-banner-text {
@@ -3567,7 +3495,7 @@ textarea.form-control {
   @keyframes hero-settle {
     from {
       opacity: 0;
-      translate: 0 18px;
+      translate: 0 14px;
     }
     to {
       opacity: 1;
@@ -3575,77 +3503,32 @@ textarea.form-control {
     }
   }
 
-  .hero-grid > * {
-    animation: hero-settle 0.65s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  .hero-content > * {
+    animation: hero-settle 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
-  .hero-grid > *:nth-child(2) {
-    animation-delay: 0.12s;
-  }
-
-  .hero-grid h1 {
-    animation: hero-settle 0.6s 0.08s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  }
-
-  .hero-grid .hero-subtitle {
-    animation: hero-settle 0.6s 0.16s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  }
-
-  .hero-grid .hero-actions {
-    animation: hero-settle 0.6s 0.24s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  }
-
-  .hero-grid .trust-banner {
-    animation: hero-settle 0.6s 0.32s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  }
-
-  @keyframes crest-float {
-    0%,
-    100% {
-      translate: 0 0;
-    }
-    50% {
-      translate: 0 -5px;
-    }
-  }
-
-  .academy-logo-hero {
-    animation: crest-float 4.8s ease-in-out infinite;
-  }
+  .hero-content > *:nth-child(2) { animation-delay: 0.06s; }
+  .hero-content > *:nth-child(3) { animation-delay: 0.12s; }
+  .hero-content > *:nth-child(4) { animation-delay: 0.18s; }
+  .hero-content > *:nth-child(5) { animation-delay: 0.24s; }
 
   @keyframes fab-ring {
     0%,
     100% {
-      box-shadow: 0 10px 28px rgba(11, 31, 58, 0.32), 0 0 0 0 rgba(255, 153, 51, 0.45);
+      box-shadow: 0 10px 26px rgba(6, 19, 38, 0.32), 0 0 0 0 rgba(201, 162, 75, 0.42);
     }
     50% {
-      box-shadow: 0 12px 32px rgba(11, 31, 58, 0.42), 0 0 0 9px rgba(255, 153, 51, 0);
+      box-shadow: 0 12px 30px rgba(6, 19, 38, 0.42), 0 0 0 8px rgba(201, 162, 75, 0);
     }
   }
 
   .chatbot-fab {
-    animation: fab-ring 3.2s ease-in-out infinite;
-    transition: transform 0.2s ease, background-color 0.2s ease;
+    animation: fab-ring 3.4s ease-in-out infinite;
+    transition: transform var(--transition-fast), background-color var(--transition-fast);
   }
 
   .chatbot-fab:hover {
-    transform: translateY(-3px) scale(1.03);
-  }
-
-  .pillar-icon,
-  .conditioning-icon,
-  .course-icon {
-    transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .pillar-card:hover .pillar-icon,
-  .conditioning-pill:hover .conditioning-icon,
-  .course-card:hover .course-icon {
-    transform: scale(1.1) rotate(-4deg);
-  }
-
-  .announcement-card {
-    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease;
+    transform: translateY(-2px);
   }
 
   .announcement-card:hover {
@@ -4013,15 +3896,12 @@ dialog.pillar-modal::backdrop {
 
 /* Dedicated Student Enquiry Page */
 .enquiry-page-hero {
-  background-color: var(--color-primary);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M0 28 L28 0 L56 28 M0 56 L28 28 L56 56' fill='none' stroke='%23FF9933' stroke-opacity='0.075' stroke-width='1.1'/%3E%3C/svg%3E"),
-    radial-gradient(circle at 85% 20%, rgba(255, 153, 51, 0.22), transparent 46%),
-    radial-gradient(circle at 12% 85%, rgba(19, 136, 8, 0.16), transparent 46%),
-    linear-gradient(135deg, #061426 0%, #0B1F3A 56%, #183657 100%);
+  background:
+    radial-gradient(circle at 82% 22%, rgba(201, 162, 75, 0.16), transparent 46%),
+    linear-gradient(135deg, #061326 0%, #0B1F3A 60%, #132D52 100%);
   color: #FFFFFF;
-  padding-block: clamp(1.75rem, 4vw, 2.75rem);
-  border-block-end: 3px solid var(--color-saffron);
+  padding-block: clamp(1.85rem, 4.5vw, 3rem);
+  border-block-end: 2px solid var(--color-gold);
 }
 
 .enquiry-page-hero-inner {
@@ -4042,17 +3922,17 @@ dialog.pillar-modal::backdrop {
 
 .enquiry-hero-title-row h1 {
   margin: 0 0 0.4rem;
-  font-size: clamp(1.55rem, 1.2rem + 1.4vw, 2.25rem);
-  color: #ffffff;
-  line-height: 1.2;
+  font-size: clamp(1.6rem, 1.25rem + 1.4vw, 2.35rem);
+  color: #FFFFFF;
+  line-height: 1.18;
 }
 
 .enquiry-page-subtitle {
   margin: 0;
-  color: #e2e8f0;
-  max-inline-size: 68ch;
+  color: rgba(248, 250, 252, 0.84);
+  max-inline-size: 66ch;
   font-size: 0.98rem;
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
 .enquiry-page-main {
@@ -4076,31 +3956,32 @@ dialog.pillar-modal::backdrop {
 }
 
 .enquiry-side-card {
-  background: var(--surface);
-  border: 1.5px solid var(--border);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-block-start: 3px solid var(--color-gold);
   border-radius: var(--radius-md);
   padding: 1.35rem;
-  box-shadow: 0 12px 28px rgba(15, 28, 46, 0.08);
+  box-shadow: var(--shadow-sm);
 }
 
 .enquiry-side-card-head {
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  color: var(--navy);
+  color: var(--color-primary);
   margin-block-end: 0.85rem;
 }
 
 .enquiry-side-card-head svg {
-  color: var(--olive);
+  color: var(--color-gold-dark);
   flex-shrink: 0;
 }
 
 .enquiry-side-card-head h2,
 .enquiry-side-contact-card h3 {
   margin: 0;
-  font-size: 1.08rem;
-  color: var(--navy);
+  font-size: 1.12rem;
+  color: var(--color-primary);
 }
 
 .enquiry-side-contact-card h3 {
@@ -4120,12 +4001,12 @@ dialog.pillar-modal::backdrop {
   align-items: flex-start;
   gap: 0.55rem;
   font-size: 0.92rem;
-  color: var(--text);
+  color: var(--color-text);
   line-height: 1.45;
 }
 
 .enquiry-side-list li svg {
-  color: var(--olive);
+  color: var(--color-gold-dark);
   flex-shrink: 0;
   margin-block-start: 0.15rem;
 }
@@ -4133,7 +4014,7 @@ dialog.pillar-modal::backdrop {
 .enquiry-side-meta {
   margin: 0 0 0.6rem;
   font-size: 0.9rem;
-  color: var(--text-muted);
+  color: var(--color-text-muted);
   line-height: 1.5;
 }
 
@@ -4150,24 +4031,14 @@ dialog.pillar-modal::backdrop {
   }
 }
 
-/* About Coach Page — Sunlit Light Veil & Indian Tricolour Accents */
+/* About Coach Page — Refined Off-White, Deep Navy & Gold Accents */
 .about-coach-stage {
   position: relative;
   overflow: hidden;
   padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2.75rem, 6vw, 4.75rem);
-  background-color: var(--color-background);
-  background-image:
-    linear-gradient(
-      180deg,
-      rgba(247, 249, 252, 0.28) 0%,
-      rgba(247, 249, 252, 0.42) 55%,
-      rgba(247, 249, 252, 0.72) 100%
-    ),
-    url('/coach/about-coach-bg.jpg');
-  background-size: cover;
-  background-position: center center;
-  background-repeat: no-repeat;
-  color: var(--text);
+  background:
+    linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+  color: var(--color-text);
 }
 
 .coach-graphic-backdrop {
@@ -4176,67 +4047,22 @@ dialog.pillar-modal::backdrop {
   pointer-events: none;
   overflow: hidden;
   z-index: 0;
-  opacity: 0.45;
+  opacity: 0.3;
 }
 
-.coach-graphic-grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M0 28 H56 M28 0 V56' stroke='%230B1F3A' stroke-opacity='0.055' stroke-width='1'/%3E%3Ccircle cx='28' cy='28' r='1.5' fill='%23FF9933' fill-opacity='0.14'/%3E%3C/svg%3E");
-  mask-image: radial-gradient(ellipse at 50% 42%, rgba(0, 0, 0, 0.9), transparent 82%);
-}
-
-.coach-graphic-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(60px);
-  opacity: 0.55;
-}
-
-.coach-graphic-orb-gold {
-  inline-size: 360px;
-  block-size: 360px;
-  inset-block-start: 2%;
-  inset-inline-start: -4%;
-  background: radial-gradient(circle, rgba(255, 153, 51, 0.28), transparent 72%);
-}
-
-.coach-graphic-orb-emerald {
-  inline-size: 420px;
-  block-size: 420px;
-  inset-block-end: 10%;
-  inset-inline-end: -6%;
-  background: radial-gradient(circle, rgba(19, 136, 8, 0.18), transparent 72%);
-}
-
+.coach-graphic-grid,
+.coach-graphic-orb,
 .coach-graphic-ring {
-  position: absolute;
-  border-radius: 50%;
-  border: 1.5px dashed rgba(0, 0, 128, 0.16);
-}
-
-.coach-graphic-ring-outer {
-  inline-size: 560px;
-  block-size: 560px;
-  inset-block-start: -150px;
-  inset-inline-end: -130px;
-}
-
-.coach-graphic-ring-inner {
-  inline-size: 380px;
-  block-size: 380px;
-  inset-block-end: 8%;
-  inset-inline-start: -100px;
+  display: none;
 }
 
 .coach-graphic-crest-watermark {
   position: absolute;
-  inset-block-start: 16%;
-  inset-inline-end: 6%;
-  inline-size: min(420px, 52vw);
+  inset-block-start: 12%;
+  inset-inline-end: 5%;
+  inline-size: min(360px, 44vw);
   block-size: auto;
-  opacity: 0.055;
+  opacity: 0.035;
 }
 
 .about-coach-content {
@@ -4255,15 +4081,15 @@ dialog.pillar-modal::backdrop {
 }
 
 .about-coach-stage .coach-page-topbar .btn-secondary {
-  background: #ffffff;
-  color: var(--navy);
-  border: 1.5px solid var(--border);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-border-strong);
   box-shadow: var(--shadow-sm);
 }
 
 .about-coach-stage .coach-page-topbar .btn-secondary:hover {
-  background: var(--olive-light);
-  border-color: var(--olive);
+  background: var(--color-bg-alt);
+  border-color: var(--color-primary);
 }
 
 .coach-profile-split {
@@ -4280,23 +4106,22 @@ dialog.pillar-modal::backdrop {
 .coach-portrait-3d-frame {
   position: relative;
   border-radius: var(--radius-lg);
-  padding: 6px;
-  background: linear-gradient(145deg, #FF9933 0%, #FFFFFF 48%, #138808 100%);
-  box-shadow: 0 20px 42px rgba(11, 31, 58, 0.18);
-  transition: transform 0.28s ease, box-shadow 0.28s ease;
+  padding: 4px;
+  background: linear-gradient(145deg, var(--color-gold-light), var(--color-gold-dark));
+  box-shadow: var(--shadow-lg);
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
 }
 
 .coach-portrait-3d-frame:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 26px 48px rgba(11, 31, 58, 0.24);
+  transform: translateY(-3px);
 }
 
 .coach-full-portrait-img {
   display: block;
   inline-size: 100%;
   block-size: auto;
-  border-radius: calc(var(--radius-lg) - 4px);
-  border: 2px solid #ffffff;
+  border-radius: calc(var(--radius-lg) - 3px);
+  border: 2px solid #FFFFFF;
 }
 
 .coach-portrait-overlay-tag {
@@ -4308,25 +4133,24 @@ dialog.pillar-modal::backdrop {
   justify-content: center;
   gap: 0.45rem;
   padding: 0.55rem 0.85rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.94);
+  border-radius: var(--radius-pill);
+  background: rgba(6, 19, 38, 0.92);
   backdrop-filter: blur(8px);
-  border: 1.5px solid var(--gold);
-  color: var(--navy);
+  border: 1px solid var(--color-gold);
+  color: var(--color-gold-light);
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 600;
   text-align: center;
-  box-shadow: 0 8px 20px rgba(20, 34, 23, 0.18);
+  box-shadow: var(--shadow-md);
 }
 
 .coach-right-details-card {
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(10px);
-  border: 1.5px solid var(--color-border);
-  border-block-start: 5px solid var(--color-saffron);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-block-start: 4px solid var(--color-gold);
   border-radius: var(--radius-lg);
   padding: clamp(1.35rem, 3.2vw, 2.25rem);
-  box-shadow: 0 18px 42px rgba(11, 31, 58, 0.1);
+  box-shadow: var(--shadow-md);
   display: grid;
   gap: 1.1rem;
 }
@@ -4339,17 +4163,17 @@ dialog.pillar-modal::backdrop {
 
 .coach-right-details-card h1 {
   margin: 0;
-  font-size: clamp(1.5rem, 1.15rem + 1.35vw, 2.2rem);
+  font-size: clamp(1.55rem, 1.2rem + 1.35vw, 2.25rem);
   line-height: 1.2;
-  color: var(--navy);
+  color: var(--color-primary);
 }
 
 .coach-details-subtitle {
   margin: 0;
   font-size: 1.02rem;
-  color: var(--olive);
-  font-weight: 700;
-  line-height: 1.5;
+  color: var(--color-gold-dark);
+  font-weight: 600;
+  line-height: 1.55;
 }
 
 .coach-story-box {
@@ -4368,44 +4192,45 @@ dialog.pillar-modal::backdrop {
 .coach-highlights-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 0.8rem;
+  gap: 0.85rem;
 }
 
 .coach-highlight-tile {
   background: var(--color-background);
   border: 1px solid var(--color-border);
-  border-inline-start: 4px solid var(--color-green);
+  border-inline-start: 3px solid var(--color-gold);
   border-radius: var(--radius-sm);
-  padding: 0.75rem 0.9rem;
+  padding: 0.78rem 0.95rem;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
 }
 
 .coach-highlight-label {
-  font-size: 0.74rem;
-  font-weight: 800;
+  font-family: var(--font-brand);
+  font-size: 0.7rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--color-chakra-blue);
+  letter-spacing: 0.06em;
+  color: var(--color-primary);
 }
 
 .coach-highlight-val {
   font-size: 0.93rem;
-  color: var(--navy);
+  color: var(--color-primary);
   line-height: 1.35;
 }
 
 .coach-motto-quote {
   margin: 0;
-  padding: 0.9rem 1.15rem;
-  border-inline-start: 4px solid var(--color-saffron);
+  padding: 0.95rem 1.15rem;
+  border-inline-start: 3px solid var(--color-gold);
   border-radius: var(--radius-sm);
-  background: var(--color-saffron-light);
+  background: var(--color-gold-soft);
   color: var(--color-primary);
   font-style: italic;
-  font-weight: 700;
-  line-height: 1.55;
+  font-weight: 600;
+  line-height: 1.6;
 }
 
 .coach-profile-actions {
@@ -4415,28 +4240,27 @@ dialog.pillar-modal::backdrop {
   padding-block-start: 0.35rem;
 }
 
-/* Army Gallery (Clean Light White & Off-White Theme) */
+/* Army Gallery */
 .coach-gallery-section {
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(8px);
-  border: 1.5px solid var(--color-border);
-  border-block-start: 5px solid var(--color-green);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-block-start: 4px solid var(--color-primary);
   border-radius: var(--radius-lg);
   padding: clamp(1.35rem, 3.2vw, 2.25rem);
-  box-shadow: 0 18px 40px rgba(11, 31, 58, 0.1);
+  box-shadow: var(--shadow-md);
 }
 
 .coach-gallery-head h2 {
   margin: 0 0 0.45rem;
-  font-size: clamp(1.35rem, 1.05rem + 1.1vw, 1.9rem);
-  color: var(--navy);
+  font-size: clamp(1.4rem, 1.1rem + 1.1vw, 1.95rem);
+  color: var(--color-primary);
 }
 
 .coach-gallery-head p {
   margin: 0 0 1.5rem;
-  color: var(--text-muted);
+  color: var(--color-text-muted);
   max-inline-size: 68ch;
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
 .coach-army-gallery-grid {
@@ -4454,24 +4278,24 @@ dialog.pillar-modal::backdrop {
   cursor: pointer;
   overflow: hidden;
   border-radius: var(--radius-md);
-  border: 1.5px solid var(--color-border);
-  background: #FFFFFF;
-  color: var(--text);
-  box-shadow: 0 8px 22px rgba(11, 31, 58, 0.07);
-  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.22s ease;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-fast);
 }
 
 .coach-gallery-card:hover {
   transform: translateY(-4px);
-  border-color: var(--color-saffron);
-  box-shadow: 0 18px 34px rgba(11, 31, 58, 0.14);
+  border-color: var(--color-gold);
+  box-shadow: var(--shadow-md);
 }
 
 .coach-gallery-media {
   position: relative;
   overflow: hidden;
   background: var(--color-background);
-  border-block-end: 2px solid rgba(255, 153, 51, 0.55);
+  border-block-end: 2px solid rgba(201, 162, 75, 0.45);
 }
 
 .coach-gallery-img {
@@ -4480,11 +4304,11 @@ dialog.pillar-modal::backdrop {
   aspect-ratio: 4 / 3;
   object-fit: cover;
   object-position: center 20%;
-  transition: transform 0.4s ease;
+  transition: transform var(--transition-slow);
 }
 
 .coach-gallery-card:hover .coach-gallery-img {
-  transform: scale(1.04);
+  transform: scale(1.05);
 }
 
 .coach-gallery-tag {
@@ -4492,12 +4316,12 @@ dialog.pillar-modal::backdrop {
   inset-block-end: 0.65rem;
   inset-inline-start: 0.65rem;
   padding: 0.24rem 0.68rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid var(--gold);
-  color: var(--navy);
+  border-radius: var(--radius-pill);
+  background: rgba(6, 19, 38, 0.88);
+  border: 1px solid var(--color-gold);
+  color: #FFFFFF;
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .coach-gallery-zoom-pill {
@@ -4507,14 +4331,13 @@ dialog.pillar-modal::backdrop {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.25rem 0.55rem;
-  border-radius: 999px;
-  background: rgba(11, 31, 58, 0.92);
-  color: #FFFFFF;
-  border: 1px solid rgba(255, 153, 51, 0.65);
+  padding: 0.24rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: rgba(6, 19, 38, 0.9);
+  color: var(--color-gold);
+  border: 1px solid var(--color-gold);
   font-size: 0.7rem;
-  font-weight: 800;
-  box-shadow: 0 4px 10px rgba(6, 20, 38, 0.25);
+  font-weight: 700;
 }
 
 .coach-gallery-meta {
@@ -4526,14 +4349,14 @@ dialog.pillar-modal::backdrop {
 .coach-gallery-meta h3 {
   margin: 0;
   font-size: 1rem;
-  color: var(--navy);
+  color: var(--color-primary);
 }
 
 .coach-gallery-meta p {
   margin: 0;
   font-size: 0.86rem;
-  color: var(--text-muted);
-  line-height: 1.45;
+  color: var(--color-text-muted);
+  line-height: 1.48;
 }
 
 /* 4K Lightbox Dialog */
@@ -4543,16 +4366,16 @@ dialog.coach-lightbox-dialog {
   max-block-size: min(92dvh, 880px);
   margin: auto;
   padding: 0;
-  border: 2px solid rgba(255, 153, 51, 0.78);
+  border: 1.5px solid var(--color-gold);
   border-radius: var(--radius-lg);
   background: var(--color-primary-dark);
   color: #FFFFFF;
-  box-shadow: 0 28px 68px rgba(6, 20, 38, 0.72);
+  box-shadow: var(--shadow-lg);
   overflow: hidden;
 }
 
 dialog.coach-lightbox-dialog::backdrop {
-  background: rgba(4, 9, 18, 0.84);
+  background: rgba(4, 9, 18, 0.85);
   backdrop-filter: blur(6px);
 }
 
@@ -4568,8 +4391,8 @@ dialog.coach-lightbox-dialog::backdrop {
   justify-content: space-between;
   gap: 0.85rem;
   padding: 0.9rem 1.2rem;
-  background: linear-gradient(135deg, #061426 0%, #0B1F3A 100%);
-  border-block-end: 1.5px solid rgba(255, 153, 51, 0.55);
+  background: linear-gradient(135deg, #061326 0%, #0B1F3A 100%);
+  border-block-end: 1px solid rgba(201, 162, 75, 0.45);
 }
 
 .coach-lightbox-counter {
@@ -4578,13 +4401,13 @@ dialog.coach-lightbox-dialog::backdrop {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #FF9933;
+  color: var(--color-gold);
 }
 
 .coach-lightbox-header h2 {
   margin: 0.15rem 0 0;
   font-size: clamp(1.02rem, 0.95rem + 0.5vw, 1.32rem);
-  color: #ffffff;
+  color: #FFFFFF;
 }
 
 .coach-lightbox-image-stage {
@@ -4611,13 +4434,13 @@ dialog.coach-lightbox-dialog::backdrop {
   gap: 0.75rem 1.25rem;
   padding: 0.9rem 1.2rem;
   background: var(--color-primary);
-  border-block-start: 1px solid rgba(255, 153, 51, 0.35);
+  border-block-start: 1px solid rgba(201, 162, 75, 0.35);
 }
 
 .coach-lightbox-footer p {
   margin: 0;
   font-size: 0.9rem;
-  color: #e2e8f0;
+  color: rgba(248, 250, 252, 0.86);
   flex: 1 1 280px;
 }
 
@@ -4637,12 +4460,12 @@ dialog.coach-lightbox-dialog::backdrop {
   }
 }
 
-/* Instant Coach Notification System (Admin Topbar Bell, Toast & Feed) */
+/* Coach Notification Center — Navy & Gold Tokens */
 .admin-bell-btn.has-unread {
-  background: linear-gradient(135deg, #FFA84C 0%, #FF9933 100%);
-  color: #061426;
-  border-color: #FFFFFF;
-  box-shadow: 0 6px 18px rgba(255, 153, 51, 0.45);
+  background: linear-gradient(135deg, #D5B15E 0%, #C9A24B 100%);
+  color: #061326;
+  border-color: var(--color-gold-dark);
+  box-shadow: var(--shadow-gold);
 }
 
 .admin-bell-badge {
@@ -4651,7 +4474,7 @@ dialog.coach-lightbox-dialog::backdrop {
   min-inline-size: 20px;
   block-size: 20px;
   padding-inline: 0.35rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: #FFFFFF;
   font-size: 0.74rem;
@@ -4667,10 +4490,10 @@ dialog.coach-lightbox-dialog::backdrop {
   padding: 0.95rem 1.15rem;
   margin-block-end: 1.1rem;
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, #061426 0%, #0B1F3A 60%, #183657 100%);
+  background: linear-gradient(135deg, #061326 0%, #0B1F3A 100%);
   color: #FFFFFF;
-  border: 2px solid var(--color-saffron);
-  box-shadow: 0 18px 36px rgba(6, 20, 38, 0.38);
+  border: 1.5px solid var(--color-gold);
+  box-shadow: var(--shadow-md);
 }
 
 .coach-notify-toast-main {
@@ -4681,19 +4504,19 @@ dialog.coach-lightbox-dialog::backdrop {
 }
 
 .coach-notify-toast-main svg {
-  color: #FF9933;
+  color: var(--color-gold);
   flex-shrink: 0;
 }
 
 .coach-notify-toast-main strong {
   display: block;
-  color: #FF9933;
+  color: var(--color-gold);
   font-size: 0.98rem;
 }
 
 .coach-notify-toast-main span {
   display: block;
-  color: #E5EAF0;
+  color: rgba(248, 250, 252, 0.85);
   font-size: 0.85rem;
 }
 
@@ -4724,15 +4547,15 @@ dialog.coach-lightbox-dialog::backdrop {
   margin-block-start: 1rem;
   padding: 0.85rem 1rem;
   border-radius: var(--radius-sm);
-  background: var(--color-saffron-light);
-  border: 1px solid rgba(255, 153, 51, 0.55);
+  background: var(--color-gold-soft);
+  border: 1px solid rgba(201, 162, 75, 0.5);
   color: var(--color-primary);
   font-size: 0.88rem;
   line-height: 1.5;
 }
 
 .notify-setup-tip svg {
-  color: var(--color-chakra-blue);
+  color: var(--color-primary);
   flex-shrink: 0;
   margin-block-start: 0.15rem;
 }
@@ -4745,12 +4568,12 @@ dialog.coach-lightbox-dialog::backdrop {
 .notify-card {
   display: grid;
   gap: 0.65rem;
-  border-inline-start: 4px solid var(--border);
+  border-inline-start: 3px solid var(--color-border);
 }
 
 .notify-card.notify-unread {
-  border-inline-start: 5px solid var(--color-saffron);
-  background: linear-gradient(180deg, #FFF1E2 0%, #FFFFFF 45%);
+  border-inline-start: 4px solid var(--color-gold);
+  background: linear-gradient(180deg, var(--color-gold-soft) 0%, #FFFFFF 38%);
 }
 
 .notify-card-top {
@@ -4782,7 +4605,7 @@ dialog.coach-lightbox-dialog::backdrop {
   justify-content: space-between;
   gap: 0.75rem;
   padding-block-start: 0.45rem;
-  border-block-start: 1px solid var(--border);
+  border-block-start: 1px solid var(--color-border);
 }
 
 .notify-channels-row {
@@ -4794,10 +4617,10 @@ dialog.coach-lightbox-dialog::backdrop {
 
 .notify-channel-pill {
   padding: 0.16rem 0.55rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 0.72rem;
   font-weight: 700;
-  background: var(--color-green-light);
-  color: var(--color-green);
-  border: 1px solid rgba(19, 136, 8, 0.25);
+  background: var(--color-olive-tint);
+  color: var(--color-olive);
+  border: 1px solid rgba(39, 56, 40, 0.25);
 }

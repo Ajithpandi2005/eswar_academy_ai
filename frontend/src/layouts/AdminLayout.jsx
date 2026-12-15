@@ -33,10 +33,10 @@ export default function AdminLayout({
               className="academy-logo academy-logo-admin"
             />
             <div>
-              <strong style={{ display: 'block', fontSize: '1.05rem', color: '#FF9933' }}>
+              <strong style={{ display: 'block', fontSize: '1rem', fontFamily: 'var(--font-brand)', letterSpacing: '0.03em', color: 'var(--color-gold)' }}>
                 ESWAR ACADEMY — Admin Command Panel
               </strong>
-              <small style={{ color: '#E5EAF0' }}>
+              <small style={{ color: 'rgba(248, 250, 252, 0.78)' }}>
                 Signed in as {admin?.username || 'admin'}
               </small>
             </div>

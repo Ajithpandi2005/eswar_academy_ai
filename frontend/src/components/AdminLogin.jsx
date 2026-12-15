@@ -114,9 +114,9 @@ export default function AdminLogin({ onSuccess, onBackToSite }) {
             <div className="admin-login-banner-text">
               <div className="admin-login-title-row">
                 {mode === 'login' ? (
-                  <Lock size={18} color="#FF9933" aria-hidden="true" />
+                  <Lock size={18} color="var(--color-gold)" aria-hidden="true" />
                 ) : (
-                  <KeyRound size={18} color="#FF9933" aria-hidden="true" />
+                  <KeyRound size={18} color="var(--color-gold)" aria-hidden="true" />
                 )}
                 <h1 id="admin-login-heading">
                   {mode === 'login' ? 'Admin Dashboard Login' : 'Reset Admin Password'}

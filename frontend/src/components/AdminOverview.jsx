@@ -25,19 +25,19 @@ export default function AdminOverview({
         </div>
         <div className="stat-card stat-accent-blue">
           <div className="stat-label">New Enquiries</div>
-          <div className="stat-value" style={{ color: '#000080' }}>
+          <div className="stat-value" style={{ color: 'var(--color-primary)' }}>
             {s.newCount}
           </div>
         </div>
         <div className="stat-card stat-accent-purple">
           <div className="stat-label">Followed-Up</div>
-          <div className="stat-value" style={{ color: '#C25E00' }}>
+          <div className="stat-value" style={{ color: 'var(--color-gold-dark)' }}>
             {s.followedUpCount}
           </div>
         </div>
         <div className="stat-card stat-accent-green">
           <div className="stat-label">Admitted</div>
-          <div className="stat-value" style={{ color: '#138808' }}>
+          <div className="stat-value" style={{ color: 'var(--color-olive)' }}>
             {s.admittedCount}
           </div>
         </div>
@@ -121,7 +121,7 @@ export default function AdminOverview({
             <button
               type="button"
               className={`btn btn-sm ${
-                settings?.chatbotEnabled ? 'btn-olive' : 'btn-outline'
+                settings?.chatbotEnabled ? 'btn-primary' : 'btn-outline'
               }`}
               aria-pressed={Boolean(settings?.chatbotEnabled)}
               onClick={onToggleChatbot}
@@ -136,14 +136,14 @@ export default function AdminOverview({
               alignItems: 'flex-start',
               gap: '0.6rem',
               padding: '0.85rem',
-              background: whatsappStatus?.configured ? '#EAF5E8' : 'var(--color-saffron-light)',
+              background: whatsappStatus?.configured ? 'var(--color-olive-tint)' : 'var(--color-gold-soft)',
               borderRadius: 'var(--radius-sm)',
             }}
           >
             {whatsappStatus?.configured ? (
-              <CheckCircle2 size={20} color="#138808" aria-hidden="true" />
+              <CheckCircle2 size={20} color="var(--color-olive)" aria-hidden="true" />
             ) : (
-              <AlertTriangle size={20} color="#0B1F3A" aria-hidden="true" />
+              <AlertTriangle size={20} color="var(--color-primary)" aria-hidden="true" />
             )}
             <div>
               <strong style={{ display: 'block' }}>

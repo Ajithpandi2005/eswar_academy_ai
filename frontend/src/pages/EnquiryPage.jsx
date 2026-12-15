@@ -125,7 +125,7 @@ export default function EnquiryPage({
               <div className="enquiry-side-actions">
                 <button
                   type="button"
-                  className="btn btn-olive btn-sm"
+                  className="btn btn-primary btn-sm"
                   onClick={() => setChatOpen(true)}
                 >
                   <MessageSquare size={15} aria-hidden="true" />

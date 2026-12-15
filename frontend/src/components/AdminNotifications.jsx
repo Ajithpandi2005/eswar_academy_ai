@@ -202,7 +202,7 @@ export default function AdminNotifications({
               <div className="notify-card-top">
                 <div className="notify-card-title-group">
                   {!n.read ? (
-                    <span className="status-badge" style={{ background: '#FF9933', color: '#061426' }}>
+                    <span className="status-badge" style={{ background: 'var(--color-gold)', color: 'var(--color-primary-dark)' }}>
                       <Bell size={12} aria-hidden="true" />
                       NEW
                     </span>
@@ -226,7 +226,7 @@ export default function AdminNotifications({
 
               <div className="notify-meta-row">
                 {n.phone && (
-                  <a href={`tel:${n.phone}`} className="btn btn-olive btn-sm">
+                  <a href={`tel:${n.phone}`} className="btn btn-primary btn-sm">
                     <Phone size={14} aria-hidden="true" />
                     <span>Call {n.phone}</span>
                   </a>
