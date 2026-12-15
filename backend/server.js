@@ -12,6 +12,9 @@ dotenv.config({
 });
 
 import { store } from './config/store.js';
+import { warnIfRateLimitSaltMissing } from './services/rateLimitService.js';
+
+warnIfRateLimitSaltMissing();
 
 import authRoutes from './routes/authRoutes.js';
 import enquiryRoutes from './routes/enquiryRoutes.js';
@@ -123,11 +126,16 @@ app.use(
   })
 );
 
-app.use(
-  express.json({
-    limit: '2mb',
-  })
-);
+const globalJsonParser = express.json({
+  limit: '2mb',
+});
+
+app.use((req, res, next) => {
+  if (req.path === '/api/enquiries/public' && req.method === 'POST') {
+    return next();
+  }
+  return globalJsonParser(req, res, next);
+});
 
 // ==========================================
 // 3. FIREBASE / STORE INITIALIZATION

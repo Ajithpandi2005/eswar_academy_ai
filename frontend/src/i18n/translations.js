@@ -243,6 +243,8 @@ export const TRANSLATIONS = {
       'Unable to save enquiry right now. Your details are kept below — please try again.',
     formRateLimited:
       'Too many requests. Please try again after a few minutes.',
+    formTooManyLinks:
+      'Please include at most 2 website links in your message.',
     formCourse: 'Preferred Training Programme',
     formAge: 'Age (Optional)',
     formAgeHint: 'Voluntary — helps staff share relevant guidance.',
@@ -611,6 +613,8 @@ export const TRANSLATIONS = {
       'தற்போது உங்கள் விசாரணையைச் சேமிக்க முடியவில்லை. நீங்கள் உள்ளிட்ட விவரங்கள் பாதுகாப்பாக உள்ளன — மீண்டும் முயற்சிக்கவும்.',
     formRateLimited:
       'அதிக முறை முயற்சி செய்யப்பட்டுள்ளது. தயவுசெய்து சில நிமிடங்களுக்குப் பிறகு மீண்டும் முயற்சிக்கவும்.',
+    formTooManyLinks:
+      'உங்கள் செய்தியில் அதிகபட்சமாக 2 இணையதள இணைப்புகள் (links) மட்டுமே அனுமதிக்கப்படும்.',
     formCourse: 'விரும்பும் பயிற்சிப் பிரிவு',
     formAge: 'வயது (விருப்பப்பட்டால்)',
     formAgeHint: 'விருப்பத் தகவல் — சரியான வழிகாட்டுதலுக்கு உதவும்.',

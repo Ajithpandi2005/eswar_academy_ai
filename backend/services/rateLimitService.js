@@ -6,14 +6,45 @@ const TEN_MIN_MS = 10 * 60 * 1000;
 const ONE_HOUR_MS = 60 * 60 * 1000;
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
+export const DEFAULT_IP_10M_LIMIT = 10;
+export const DEFAULT_IP_24H_LIMIT = 50;
+export const DEFAULT_PHONE_1H_LIMIT = 3;
+
 const defaultMemoryBuckets = new Map();
+let warnedMissingProdSalt = false;
+
+function parsePositiveIntEnv(name, fallback) {
+  const parsed = Number(process.env[name]);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+export function getRateLimitThresholds() {
+  return {
+    ip10m: parsePositiveIntEnv('RATE_LIMIT_IP_10M', DEFAULT_IP_10M_LIMIT),
+    ip24h: parsePositiveIntEnv('RATE_LIMIT_IP_24H', DEFAULT_IP_24H_LIMIT),
+    phone1h: parsePositiveIntEnv('RATE_LIMIT_PHONE_1H', DEFAULT_PHONE_1H_LIMIT),
+  };
+}
+
+export function warnIfRateLimitSaltMissing({ reset = false } = {}) {
+  if (reset) warnedMissingProdSalt = false;
+  if (
+    process.env.VERCEL &&
+    !String(process.env.RATE_LIMIT_SALT || '').trim() &&
+    !warnedMissingProdSalt
+  ) {
+    warnedMissingProdSalt = true;
+    console.warn(
+      '[RateLimit] WARNING: RATE_LIMIT_SALT is not set in production (VERCEL). Set a dedicated RATE_LIMIT_SALT environment variable rather than relying on fallback hashing.'
+    );
+  }
+}
 
 function getRateLimitSalt() {
-  return (
-    process.env.RATE_LIMIT_SALT ||
-    process.env.JWT_SECRET ||
-    'eswar-academy-rate-limit-fallback'
-  );
+  const explicitSalt = String(process.env.RATE_LIMIT_SALT || '').trim();
+  if (explicitSalt) return explicitSalt;
+  warnIfRateLimitSaltMissing();
+  return process.env.JWT_SECRET || 'eswar-academy-rate-limit-fallback';
 }
 
 export function getClientIp(req) {
@@ -45,6 +76,7 @@ export function hashIdentifier(namespace, value) {
 }
 
 function buildWindowSpecs(ipHash, phoneHash, nowMs) {
+  const limits = getRateLimitThresholds();
   const bucket10m = Math.floor(nowMs / TEN_MIN_MS);
   const bucket24h = Math.floor(nowMs / ONE_DAY_MS);
   const bucket1h = Math.floor(nowMs / ONE_HOUR_MS);
@@ -53,7 +85,7 @@ function buildWindowSpecs(ipHash, phoneHash, nowMs) {
     {
       id: `ip10m_${ipHash}_${bucket10m}`,
       keyType: 'ip_10m',
-      limit: 5,
+      limit: limits.ip10m,
       windowMs: TEN_MIN_MS,
       bucket: bucket10m,
       expiresAtMs: (bucket10m + 1) * TEN_MIN_MS + 5 * 60 * 1000,
@@ -61,7 +93,7 @@ function buildWindowSpecs(ipHash, phoneHash, nowMs) {
     {
       id: `ip24h_${ipHash}_${bucket24h}`,
       keyType: 'ip_24h',
-      limit: 20,
+      limit: limits.ip24h,
       windowMs: ONE_DAY_MS,
       bucket: bucket24h,
       expiresAtMs: (bucket24h + 1) * ONE_DAY_MS + ONE_HOUR_MS,
@@ -69,7 +101,7 @@ function buildWindowSpecs(ipHash, phoneHash, nowMs) {
     {
       id: `ph1h_${phoneHash}_${bucket1h}`,
       keyType: 'phone_1h',
-      limit: 3,
+      limit: limits.phone1h,
       windowMs: ONE_HOUR_MS,
       bucket: bucket1h,
       expiresAtMs: (bucket1h + 1) * ONE_HOUR_MS + 15 * 60 * 1000,

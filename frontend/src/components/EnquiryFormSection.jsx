@@ -101,6 +101,16 @@ export default function EnquiryFormSection({
       return;
     }
 
+    const messageUrls = message.trim().match(/(?:https?:\/\/|www\.)[^\s<>"']+/gi) || [];
+    if (messageUrls.length > 2) {
+      formRef.current?.querySelector('#enq-message')?.focus();
+      setFeedback({
+        type: 'error',
+        text: t.formTooManyLinks,
+      });
+      return;
+    }
+
     submitLockRef.current = true;
     setSubmitting(true);
     try {
@@ -135,10 +145,12 @@ export default function EnquiryFormSection({
       setHumanHandoffRequested(false);
       setConsentGiven(false);
     } catch (err) {
-      const errorText =
-        err?.status === 429 || err?.code === 'RATE_LIMITED'
-          ? t.formRateLimited || err?.message || t.formSaveErrorFallback
-          : err?.message || t.formSaveErrorFallback;
+      let errorText = err?.message || t.formSaveErrorFallback;
+      if (err?.status === 429 || err?.code === 'RATE_LIMITED') {
+        errorText = t.formRateLimited || errorText;
+      } else if (err?.code === 'TOO_MANY_LINKS') {
+        errorText = t.formTooManyLinks || errorText;
+      }
       setFeedback({
         type: 'error',
         text: errorText,
@@ -204,7 +216,7 @@ export default function EnquiryFormSection({
               enterKeyHint="next"
               required
               minLength={2}
-              maxLength={120}
+              maxLength={80}
               value={studentName}
               onChange={(e) => setStudentName(e.target.value)}
             />
@@ -276,7 +288,7 @@ export default function EnquiryFormSection({
               type="text"
               autoComplete="address-level2"
               enterKeyHint="next"
-              maxLength={120}
+              maxLength={80}
               className="form-control"
               value={areaOrTown}
               onChange={(e) => setAreaOrTown(e.target.value)}

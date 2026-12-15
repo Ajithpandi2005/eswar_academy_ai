@@ -100,14 +100,47 @@ export async function submitPublicEnquiry(req, res) {
       }
     }
 
-    const studentName = cleanString(body.studentName, 120);
+    const rawStudentName = typeof body.studentName === 'string' ? body.studentName.trim() : '';
+    const rawAreaOrTown = typeof body.areaOrTown === 'string' ? body.areaOrTown.trim() : '';
+    const rawMessage = typeof body.message === 'string' ? body.message.trim() : '';
+
+    if (rawStudentName.length > 80) {
+      return res.status(400).json({
+        error: 'Student name must be 80 characters or fewer.',
+      });
+    }
+    if (rawAreaOrTown.length > 80) {
+      return res.status(400).json({
+        error: 'Area or town must be 80 characters or fewer.',
+      });
+    }
+    if (rawMessage.length > 1000) {
+      return res.status(400).json({
+        error: 'Enquiry message must be 1000 characters or fewer.',
+      });
+    }
+
+    const urlMatches = rawMessage.match(/(?:https?:\/\/|www\.)[^\s<>"']+/gi) || [];
+    if (urlMatches.length > 2) {
+      console.warn('[EnquirySpam] Blocked public submission', {
+        reason: 'too-many-links',
+        linkCount: urlMatches.length,
+        ipHashPrefix,
+      });
+      return res.status(400).json({
+        code: 'TOO_MANY_LINKS',
+        error: 'Please include at most 2 links in your message.',
+      });
+    }
+
+    const studentName = cleanString(rawStudentName, 80);
     const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
     const course = isValidCourse(body.course) ? body.course : 'General';
     const preferredLanguage = isValidLanguage(body.preferredLanguage)
       ? body.preferredLanguage
       : 'English';
-    const areaOrTown = cleanString(body.areaOrTown, 120);
-    const message = cleanString(body.message, 1000);
+    const areaOrTown = cleanString(rawAreaOrTown, 80);
+    const message = cleanString(rawMessage, 1000);
     const consentGiven = Boolean(body.consentGiven);
     const humanHandoffRequested = Boolean(body.humanHandoffRequested);
 
