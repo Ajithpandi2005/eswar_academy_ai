@@ -73,7 +73,7 @@ export default function Hero({ settings, language = 'English', t, onOpenChat, on
         <div className="hero-scrim" />
       </div>
 
-      <div className="container hero-stage">
+      <div className="container hero-stage hero-layout">
         <div className="hero-content">
           <div className="hero-meta-row">
             <span className="section-eyebrow section-eyebrow-light">
@@ -162,6 +162,25 @@ export default function Hero({ settings, language = 'English', t, onOpenChat, on
             <ShieldCheck size={15} aria-hidden="true" />
             <span>{t.trustNote}</span>
           </p>
+        </div>
+
+        <div className="hero-crest-col">
+          <div className="hero-crest-medallion">
+            <div className="hero-crest-ring" aria-hidden="true" />
+            <img
+              src="/eswar-logo.png"
+              alt="ESWAR ARMY AND POLICE ACADEMY Official Emblem"
+              width="512"
+              height="512"
+              fetchpriority="high"
+              className="hero-crest-img"
+            />
+          </div>
+          <span className="hero-crest-caption">
+            {isTamil
+              ? 'உங்கள் கனவு, எங்கள் இலக்கு · 2016 முதல்'
+              : 'Your Dream, Our Mission · Since 2016'}
+          </span>
         </div>
       </div>
       <div className="tricolour-hairline" aria-hidden="true" />
