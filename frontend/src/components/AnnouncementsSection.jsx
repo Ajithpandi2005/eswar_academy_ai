@@ -52,10 +52,10 @@ export default function AnnouncementsSection({
       <div className="container">
         <div className="announcements-header-row reveal-block">
           <div className="section-head" style={{ marginBlockEnd: 0 }}>
-            <div className="badge-3d badge-3d-crimson" style={{ marginBlockEnd: '0.65rem' }}>
-              <Sparkles size={14} aria-hidden="true" />
+            <span className="section-eyebrow">
+              <Sparkles size={13} aria-hidden="true" />
               <span>{t.announcementsBadge}</span>
-            </div>
+            </span>
             <h2>{t.announcementsHeading}</h2>
             <p>{t.announcementsSubheading}</p>
           </div>
@@ -154,8 +154,8 @@ export default function AnnouncementsSection({
 
                   <div className="ann-card-actions">
                     <a
-                      href="#/enquiry"
-                      className="btn btn-olive btn-sm"
+                      href="#enquiry"
+                      className="btn btn-primary btn-sm"
                       onClick={(e) => {
                         e.preventDefault();
                         onSelectCourseForForm?.(mappedCourse || 'Police');

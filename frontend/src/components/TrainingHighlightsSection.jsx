@@ -86,6 +86,10 @@ export default function TrainingHighlightsSection({ t, onOpenEnquiry }) {
     <section id="pillars" className="section pillars-section">
       <div className="container">
         <div className="section-head reveal-block">
+          <span className="section-eyebrow">
+            <Award size={13} aria-hidden="true" />
+            <span>Why Choose Eswar Academy</span>
+          </span>
           <h2>{t.pillarsHeading}</h2>
           <p>{t.pillarsSubheading}</p>
         </div>
@@ -195,9 +199,7 @@ export default function TrainingHighlightsSection({ t, onOpenEnquiry }) {
                   }
                 />
                 {selectedItem.badge && (
-                  <span className="badge-3d badge-3d-gold pillar-modal-badge">
-                    {selectedItem.badge}
-                  </span>
+                  <span className="pillar-modal-badge">{selectedItem.badge}</span>
                 )}
               </div>
             )}
@@ -236,8 +238,8 @@ export default function TrainingHighlightsSection({ t, onOpenEnquiry }) {
 
               <div className="pillar-modal-actions">
                 <a
-                  href="#/enquiry"
-                  className="btn btn-crimson"
+                  href="#enquiry"
+                  className="btn btn-primary"
                   onClick={(e) => {
                     closeModal();
                     if (onOpenEnquiry) {

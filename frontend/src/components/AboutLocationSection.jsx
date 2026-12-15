@@ -8,14 +8,17 @@ import {
   Navigation,
   UserCheck,
   CheckCircle2,
-  Sparkles,
   Copy,
   Check,
-  Video,
 } from 'lucide-react';
-import { getVideoStreamUrl } from '../services/api.js';
+import EnquiryFormSection from './EnquiryFormSection.jsx';
 
-export default function AboutLocationSection({ settings, videos = [], t }) {
+export default function AboutLocationSection({
+  settings,
+  language = 'English',
+  t,
+  selectedCourse,
+}) {
   const [copied, setCopied] = useState(false);
 
   const googleMapsUrl =
@@ -45,42 +48,36 @@ export default function AboutLocationSection({ settings, videos = [], t }) {
       label: t.labelAddress,
       value: settings?.address,
       fallback: t.toBeConfirmed,
-      accent: 'detail-accent-gold',
     },
     {
       icon: Navigation,
       label: t.labelLandmark,
       value: settings?.landmark,
       fallback: t.toBeConfirmed,
-      accent: 'detail-accent-navy',
     },
     {
       icon: Clock,
       label: t.labelHours,
       value: settings?.openingHours,
       fallback: t.toBeConfirmed,
-      accent: 'detail-accent-olive',
     },
     {
       icon: Phone,
       label: t.labelWhatsApp,
       value: settings?.whatsappNumber,
       fallback: t.whatsappPending,
-      accent: 'detail-accent-teal',
     },
     {
       icon: UserCheck,
       label: t.labelSupport,
       value: settings?.humanSupportContact,
       fallback: t.toBeConfirmed,
-      accent: 'detail-accent-crimson',
     },
     {
       icon: FileText,
       label: t.labelAdmission,
       value: settings?.admissionProcess,
       fallback: t.toBeConfirmed,
-      accent: 'detail-accent-navy',
     },
   ];
 
@@ -88,64 +85,58 @@ export default function AboutLocationSection({ settings, videos = [], t }) {
     <section id="location" className="section section-alt">
       <div className="container">
         <div className="section-head reveal-block">
+          <span className="section-eyebrow">
+            <MapPin size={13} aria-hidden="true" />
+            <span>{t.enquiryPageBadge || t.cardLocationTitle}</span>
+          </span>
           <h2>{t.locationHeading}</h2>
           <p>{t.locationSubheading}</p>
         </div>
 
-        {/* Highlighted Academy Identity Spotlight */}
-        <div className="academy-spotlight-bar reveal-block">
-          <div className="spotlight-identity">
-            <img
-              src="/eswar-logo.png"
-              alt="Eswar Army Academy Crest"
-              width="60"
-              height="60"
-              loading="lazy"
-              className="academy-logo"
-              style={{ inlineSize: '60px', blockSize: '60px' }}
-            />
-            <div>
-              <div className="spotlight-kicker">
-                <Sparkles size={14} aria-hidden="true" />
-                <span>{t.cardLocationTitle}</span>
-              </div>
-              <h3>{settings?.academyName || 'ESWAR ARMY AND POLICE ACADEMY'}</h3>
-            </div>
-          </div>
-
-          <div className="spotlight-chips">
-            {chips.map((chip) => (
-              <span key={chip} className="spotlight-chip badge-3d badge-3d-navy">
-                <CheckCircle2 size={14} aria-hidden="true" />
-                <span>{chip}</span>
-              </span>
-            ))}
-          </div>
-
-          <a
-            href={googleMapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-primary"
-          >
-            <ExternalLink size={17} aria-hidden="true" />
-            <span>{t.openGoogleMaps}</span>
-          </a>
-        </div>
-
-        <div className="info-grid">
+        {/* Clean Two-Column Storytelling Finale: Left Location/Contact, Right Embedded Enquiry Form */}
+        <div className="location-enquiry-grid">
           <div className="panel-card academy-details-panel reveal-card reveal-left">
-            <h3 style={{ marginTop: 0, color: 'var(--navy)' }}>{t.cardLocationTitle}</h3>
+            <div className="academy-location-header">
+              <div className="spotlight-identity">
+                <img
+                  src="/eswar-logo.png"
+                  alt="Eswar Army Academy Crest"
+                  width="52"
+                  height="52"
+                  loading="lazy"
+                  className="academy-logo"
+                  style={{ inlineSize: '52px', blockSize: '52px' }}
+                />
+                <div>
+                  <span className="section-eyebrow" style={{ marginBlockEnd: '0.25rem' }}>
+                    {t.cardLocationTitle}
+                  </span>
+                  <h3 style={{ margin: 0, color: 'var(--color-primary)' }}>
+                    {settings?.academyName || 'ESWAR ARMY AND POLICE ACADEMY'}
+                  </h3>
+                </div>
+              </div>
 
-            {/* Verified Google Maps Pin Highlight */}
+              {chips.length > 0 && (
+                <div className="spotlight-chips-inline">
+                  {chips.map((chip) => (
+                    <span key={chip} className="location-chip-tag">
+                      <CheckCircle2 size={13} aria-hidden="true" />
+                      <span>{chip}</span>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <div className="map-pin-highlight">
               <div className="map-pin-header">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                  <span className="detail-icon-badge detail-accent-crimson" aria-hidden="true">
-                    <MapPin size={18} />
+                <div className="map-pin-meta">
+                  <span className="detail-icon-badge" aria-hidden="true">
+                    <MapPin size={17} />
                   </span>
-                  <div>
-                    <strong style={{ display: 'block', color: 'var(--navy)' }}>
+                  <div style={{ minInlineSize: 0 }}>
+                    <strong style={{ display: 'block', color: 'var(--color-primary)' }}>
                       {t.labelMapLink}
                     </strong>
                     <a
@@ -159,7 +150,7 @@ export default function AboutLocationSection({ settings, videos = [], t }) {
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                <div className="map-pin-actions">
                   <button
                     type="button"
                     className="btn btn-outline btn-sm"
@@ -172,10 +163,10 @@ export default function AboutLocationSection({ settings, videos = [], t }) {
                     href={googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn btn-olive btn-sm"
+                    className="btn btn-primary btn-sm"
                   >
                     <ExternalLink size={14} aria-hidden="true" />
-                    <span>Maps</span>
+                    <span>{t.openGoogleMaps}</span>
                   </a>
                 </div>
               </div>
@@ -201,8 +192,8 @@ export default function AboutLocationSection({ settings, videos = [], t }) {
                     className={`detail-highlight-card ${isConfirmed ? 'detail-confirmed' : ''}`}
                   >
                     <div className="detail-card-top">
-                      <span className={`detail-icon-badge ${item.accent}`} aria-hidden="true">
-                        <Icon size={18} />
+                      <span className="detail-icon-badge" aria-hidden="true">
+                        <Icon size={16} />
                       </span>
                       <span
                         className={`detail-status-tag ${
@@ -222,55 +213,13 @@ export default function AboutLocationSection({ settings, videos = [], t }) {
             </div>
           </div>
 
-          <div className="info-right-stack">
-            {/* Academy Videos Gallery */}
-            <div className="panel-card academy-videos-panel reveal-card reveal-right">
-              <div className="videos-panel-head">
-                <span className="detail-icon-badge detail-accent-crimson" aria-hidden="true">
-                  <Video size={18} />
-                </span>
-                <div>
-                  <h3 style={{ margin: 0, color: 'var(--navy)' }}>{t.videosHeading}</h3>
-                </div>
-              </div>
-
-              {videos.length === 0 ? (
-                <div className="video-empty-box">{t.videosEmptyNote}</div>
-              ) : (
-                <div className="video-gallery-list">
-                  {videos.map((video) => (
-                    <article key={video.id} className="video-item-card">
-                      <div className="video-player-frame">
-                        {video.embedUrl ? (
-                          <iframe
-                            src={video.embedUrl}
-                            title={video.title}
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                            loading="lazy"
-                          />
-                        ) : (
-                          <video
-                            controls
-                            preload="metadata"
-                            playsInline
-                            src={
-                              video.sourceType === 'upload'
-                                ? getVideoStreamUrl(video.id)
-                                : video.url
-                            }
-                          />
-                        )}
-                      </div>
-                      <div className="video-meta">
-                        <h4>{video.title}</h4>
-                        {video.caption && <p>{video.caption}</p>}
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              )}
-            </div>
+          <div id="enquiry" className="home-enquiry-col reveal-card reveal-right">
+            <EnquiryFormSection
+              language={language}
+              t={t}
+              preselectedCourse={selectedCourse}
+              embeddedInPage
+            />
           </div>
         </div>
       </div>

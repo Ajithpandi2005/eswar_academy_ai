@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import PublicLayout from '../layouts/PublicLayout.jsx';
 import Hero from '../components/Hero.jsx';
-import AnnouncementsSection from '../components/AnnouncementsSection.jsx';
-import TrainingHighlightsSection from '../components/TrainingHighlightsSection.jsx';
 import CoursesSection from '../components/CoursesSection.jsx';
+import TrainingHighlightsSection from '../components/TrainingHighlightsSection.jsx';
+import FacilitiesGallerySection from '../components/FacilitiesGallerySection.jsx';
+import ResultsSection from '../components/ResultsSection.jsx';
+import AnnouncementsSection from '../components/AnnouncementsSection.jsx';
 import AboutLocationSection from '../components/AboutLocationSection.jsx';
 import WhatsAppChatWidget from '../components/WhatsAppChatWidget.jsx';
 
@@ -20,6 +22,7 @@ export default function HomePage({
 }) {
   const [chatOpen, setChatOpen] = useState(false);
   const [initialChatPrompt, setInitialChatPrompt] = useState('');
+  const [homeSelectedCourse, setHomeSelectedCourse] = useState('Police');
 
   useEffect(() => {
     const allowMotion =
@@ -32,12 +35,12 @@ export default function HomePage({
 
     // Assign clean staggered delays per grid/container group
     const groups = document.querySelectorAll(
-      '.announcements-grid, .pillars-grid, .conditioning-strip, .courses-grid, .info-right-stack, .video-gallery-list, .footer-grid'
+      '.courses-grid, .pillars-grid, .conditioning-strip, .facilities-grid, .facilities-videos-grid, .results-records-grid, .testimonials-grid, .announcements-grid'
     );
     groups.forEach((group) => {
       const cards = group.querySelectorAll(':scope > .reveal-card');
       cards.forEach((card, idx) => {
-        card.style.setProperty('--reveal-delay', `${Math.min(idx, 5) * 90}ms`);
+        card.style.setProperty('--reveal-delay', `${Math.min(idx, 5) * 75}ms`);
       });
     });
 
@@ -50,13 +53,10 @@ export default function HomePage({
           if (entry.isIntersecting) {
             entry.target.classList.remove('reveal-pending');
             entry.target.classList.add('reveal-visible');
-          } else {
-            entry.target.classList.remove('reveal-visible');
-            entry.target.classList.add('reveal-pending');
           }
         }
       },
-      { threshold: 0.04, rootMargin: '0px 0px -12px 0px' }
+      { threshold: 0.05, rootMargin: '0px 0px -16px 0px' }
     );
 
     const frameId = requestAnimationFrame(() => {
@@ -94,6 +94,18 @@ export default function HomePage({
     handleOpenChat(promptMap[courseKey] || courseKey);
   }
 
+  function handleHomeEnquiryJump(course) {
+    if (course) {
+      setHomeSelectedCourse(course);
+    }
+    const target = document.getElementById('enquiry');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      onOpenEnquiry?.(course);
+    }
+  }
+
   return (
     <PublicLayout
       settings={settings}
@@ -110,21 +122,36 @@ export default function HomePage({
         language={language}
         t={t}
         onOpenChat={() => handleOpenChat()}
-        onOpenEnquiry={() => onOpenEnquiry?.()}
+        onOpenEnquiry={() => handleHomeEnquiryJump()}
       />
+      <CoursesSection
+        language={language}
+        t={t}
+        onAskCourse={handleAskCourse}
+        onSelectCourseForForm={handleHomeEnquiryJump}
+      />
+      <TrainingHighlightsSection
+        t={t}
+        onOpenEnquiry={() => handleHomeEnquiryJump()}
+      />
+      <FacilitiesGallerySection
+        language={language}
+        videos={videos}
+        t={t}
+      />
+      <ResultsSection language={language} />
       <AnnouncementsSection
         announcements={announcements}
         t={t}
-        onSelectCourseForForm={(course) => onOpenEnquiry?.(course)}
+        onSelectCourseForForm={handleHomeEnquiryJump}
         onAskAnnouncement={(title) => handleOpenChat(`Tell me more about: ${title}`)}
       />
-      <TrainingHighlightsSection t={t} onOpenEnquiry={() => onOpenEnquiry?.()} />
-      <CoursesSection
+      <AboutLocationSection
+        settings={settings}
+        language={language}
         t={t}
-        onAskCourse={handleAskCourse}
-        onSelectCourseForForm={(course) => onOpenEnquiry?.(course)}
+        selectedCourse={homeSelectedCourse}
       />
-      <AboutLocationSection settings={settings} videos={videos} t={t} />
       <WhatsAppChatWidget
         isOpen={chatOpen}
         onToggle={() => setChatOpen((prev) => !prev)}
