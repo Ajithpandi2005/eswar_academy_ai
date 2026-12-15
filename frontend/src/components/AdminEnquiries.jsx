@@ -9,6 +9,7 @@ export default function AdminEnquiries({
   filters,
   onChangeFilters,
   onRefresh,
+  newEnquiryIds = null,
 }) {
   const [selectedId, setSelectedId] = useState(null);
   const [detail, setDetail] = useState(null);
@@ -199,10 +200,20 @@ export default function AdminEnquiries({
                 </td>
               </tr>
             ) : (
-              enquiries.map((item) => (
-                <tr key={item._id}>
-                  <th scope="row">{item.studentName}</th>
-                  <td data-label="Phone">{item.phone}</td>
+              enquiries.map((item) => {
+                const isNewArrival = Boolean(newEnquiryIds?.has?.(item._id));
+                return (
+                  <tr
+                    key={item._id}
+                    className={isNewArrival ? 'enquiry-row-new' : undefined}
+                  >
+                    <th scope="row">
+                      <span>{item.studentName}</span>
+                      {isNewArrival && (
+                        <span className="enquiry-new-badge">New</span>
+                      )}
+                    </th>
+                    <td data-label="Phone">{item.phone}</td>
                   <td data-label="Course">{item.course}</td>
                   <td data-label="Area / Language">
                     {item.areaOrTown || '—'} · {item.preferredLanguage}
@@ -239,7 +250,8 @@ export default function AdminEnquiries({
                     </div>
                   </td>
                 </tr>
-              ))
+                );
+              })
             )}
           </tbody>
         </table>

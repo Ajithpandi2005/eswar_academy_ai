@@ -307,22 +307,45 @@ class DataStore {
     status,
     search,
     handoffOnly,
+    since,
+    limit = 200,
   } = {}) {
+    if (process.env.VERCEL && !this.firestore) {
+      throw new Error('Firestore connection unavailable in production environment.');
+    }
+
+    const safeLimit = Math.min(Math.max(Number(limit) || 200, 1), 500);
+    const parsedSince =
+      since && !Number.isNaN(Date.parse(String(since)))
+        ? new Date(String(since)).toISOString()
+        : null;
+
     let list;
 
     if (this.firestore) {
-      const snap = await this.firestore
-        .collection(ENQUIRIES_COLLECTION)
-        .orderBy('createdAt', 'desc')
-        .get();
+      const col = this.firestore.collection(ENQUIRIES_COLLECTION);
+      const query = parsedSince
+        ? col.where('updatedAt', '>', parsedSince).orderBy('updatedAt', 'desc').limit(safeLimit)
+        : col.orderBy('createdAt', 'desc').limit(safeLimit);
+
+      const snap = await query.get();
 
       list = snap.docs.map((doc) => ({
         _id: doc.id,
         ...doc.data(),
       }));
-
     } else {
       list = [...this.memory.enquiries];
+      if (parsedSince) {
+        const sinceMs = Date.parse(parsedSince);
+        list = list.filter(
+          (item) => Date.parse(item.updatedAt || item.createdAt || '') > sinceMs
+        );
+      }
+      list.sort(
+        (a, b) => Date.parse(b.createdAt || '') - Date.parse(a.createdAt || '')
+      );
+      list = list.slice(0, safeLimit);
     }
 
     if (course && course !== 'All') {
@@ -394,12 +417,42 @@ class DataStore {
   }
 
   async createEnquiry(payload) {
+    if (process.env.VERCEL && !this.firestore) {
+      throw new Error('Firestore connection unavailable in production environment.');
+    }
+
     const docData = buildEnquiryDocument(payload);
+    const requestId =
+      typeof docData.clientRequestId === 'string'
+        ? docData.clientRequestId.trim()
+        : '';
 
     if (this.firestore) {
-      const ref = await this.firestore
-        .collection(ENQUIRIES_COLLECTION)
-        .add(docData);
+      const col = this.firestore.collection(ENQUIRIES_COLLECTION);
+      if (requestId) {
+        const ref = col.doc(requestId);
+        try {
+          await ref.create(docData);
+          return {
+            _id: ref.id,
+            ...docData,
+          };
+        } catch (err) {
+          if (err?.code === 6 || /ALREADY_EXISTS/i.test(err?.message || '')) {
+            const existingSnap = await ref.get();
+            if (existingSnap.exists) {
+              return {
+                _id: existingSnap.id,
+                ...existingSnap.data(),
+                _deduplicated: true,
+              };
+            }
+          }
+          throw err;
+        }
+      }
+
+      const ref = await col.add(docData);
 
       return {
         _id: ref.id,
@@ -407,8 +460,20 @@ class DataStore {
       };
     }
 
+    if (requestId) {
+      const existing = this.memory.enquiries.find(
+        (item) => item._id === requestId || item.clientRequestId === requestId
+      );
+      if (existing) {
+        return {
+          ...existing,
+          _deduplicated: true,
+        };
+      }
+    }
+
     const entry = {
-      _id: crypto.randomUUID(),
+      _id: requestId || crypto.randomUUID(),
       ...docData,
     };
 

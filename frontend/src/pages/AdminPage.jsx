@@ -55,9 +55,17 @@ export default function AdminPage({
   const [unreadCount, setUnreadCount] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [liveToast, setLiveToast] = useState(null);
+  const [syncStatus, setSyncStatus] = useState('live');
+  const [newEnquiryIds, setNewEnquiryIds] = useState(() => new Set());
 
   const seenNotificationIdsRef = useRef(new Set());
   const initialNotifySyncDoneRef = useRef(false);
+  const knownEnquiryIdsRef = useRef(new Set());
+  const initialEnquirySyncDoneRef = useRef(false);
+  const alertedEnquiryIdsRef = useRef(new Set());
+  const enquiriesCursorRef = useRef(null);
+  const filtersRef = useRef(null);
+  const consecutivePollFailuresRef = useRef(0);
 
   const [filters, setFilters] = useState({
     course: 'All',
@@ -65,6 +73,37 @@ export default function AdminPage({
     search: '',
     handoff: false,
   });
+  filtersRef.current = filters;
+
+  const triggerEnquiryAlert = useCallback(
+    (payload) => {
+      const dedupeKey = payload?.enquiryId || payload?._id || payload?.id;
+      if (dedupeKey && alertedEnquiryIdsRef.current.has(dedupeKey)) {
+        return;
+      }
+      if (dedupeKey) {
+        alertedEnquiryIdsRef.current.add(dedupeKey);
+      }
+      setLiveToast(payload);
+      if (soundEnabled) {
+        playCoachChime();
+      }
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        try {
+          new Notification(
+            `New ${payload.course || 'Academy'} Enquiry: ${payload.studentName}`,
+            {
+              body: `Phone: ${payload.phone} · ${payload.source}`,
+              icon: '/eswar-logo.png',
+            }
+          );
+        } catch {
+          // Ignore notification creation failure on restricted contexts
+        }
+      }
+    },
+    [soundEnabled]
+  );
 
   useEffect(() => {
     setAdminSettings((prev) => prev || settings);
@@ -97,7 +136,10 @@ export default function AdminPage({
       const unread = notifData?.unreadCount ?? list.filter((n) => !n.read).length;
 
       if (!initialNotifySyncDoneRef.current) {
-        list.forEach((n) => seenNotificationIdsRef.current.add(n.id));
+        list.forEach((n) => {
+          seenNotificationIdsRef.current.add(n.id);
+          if (n.enquiryId) alertedEnquiryIdsRef.current.add(n.enquiryId);
+        });
         initialNotifySyncDoneRef.current = true;
       } else {
         const newlyArrived = list.find(
@@ -106,32 +148,21 @@ export default function AdminPage({
         list.forEach((n) => seenNotificationIdsRef.current.add(n.id));
 
         if (newlyArrived) {
-          setLiveToast(newlyArrived);
-          if (soundEnabled) {
-            playCoachChime();
-          }
-          if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-            try {
-              new Notification(
-                `New ${newlyArrived.course || 'Academy'} Enquiry: ${newlyArrived.studentName}`,
-                {
-                  body: `Phone: ${newlyArrived.phone} · ${newlyArrived.source}`,
-                  icon: '/eswar-logo.png',
-                }
-              );
-            } catch {
-              // Ignore notification creation failure on restricted contexts
-            }
-          }
+          triggerEnquiryAlert(newlyArrived);
         }
       }
 
       setNotifications(list);
       setUnreadCount(unread);
-    } catch {
-      // Ignore silent polling errors
+    } catch (err) {
+      if (err?.status === 401) {
+        setAdminToken('');
+        setAdmin(null);
+      } else {
+        setSyncStatus('reconnecting');
+      }
     }
-  }, [admin, soundEnabled]);
+  }, [admin, triggerEnquiryAlert]);
 
   const loadDashboardData = useCallback(async () => {
     if (!admin) return;
@@ -143,7 +174,22 @@ export default function AdminPage({
         api.getAdminAnnouncements(),
         api.getAdminSettings().catch(() => null),
       ]);
-      setEnquiries(enqData.enquiries || []);
+      const loadedEnquiries = enqData.enquiries || [];
+      setEnquiries(loadedEnquiries);
+      loadedEnquiries.forEach((item) => {
+        knownEnquiryIdsRef.current.add(item._id);
+        if (!initialEnquirySyncDoneRef.current) {
+          alertedEnquiryIdsRef.current.add(item._id);
+        }
+      });
+      initialEnquirySyncDoneRef.current = true;
+      enquiriesCursorRef.current = enqData.serverTime || new Date().toISOString();
+      consecutivePollFailuresRef.current = 0;
+      setSyncStatus(
+        typeof document !== 'undefined' && document.visibilityState === 'hidden'
+          ? 'paused'
+          : 'live'
+      );
       setSummary(enqData.summary || null);
       setWhatsappStatus(waData);
       const nextVideos = vidData?.videos || [];
@@ -160,6 +206,8 @@ export default function AdminPage({
       if (err.status === 401) {
         setAdminToken('');
         setAdmin(null);
+      } else {
+        setSyncStatus('reconnecting');
       }
     }
   }, [admin, filters, onVideosUpdated, onAnnouncementsUpdated, syncNotifications]);
@@ -168,14 +216,134 @@ export default function AdminPage({
     loadDashboardData();
   }, [loadDashboardData]);
 
-  // Poll incoming Coach Enquiry notifications every 15s while Admin Dashboard is open
+  // Incremental live enquiry + notification polling (5s active, pause when hidden, 12-15s backoff on failure)
   useEffect(() => {
     if (!admin) return undefined;
-    const timer = window.setInterval(() => {
-      syncNotifications();
-    }, 15000);
-    return () => window.clearInterval(timer);
-  }, [admin, syncNotifications]);
+    let cancelled = false;
+    let timerId = null;
+    let pollInFlight = false;
+
+    const scheduleNext = (delayMs) => {
+      if (cancelled) return;
+      if (timerId !== null) window.clearTimeout(timerId);
+      timerId = window.setTimeout(runPoll, delayMs);
+    };
+
+    const runPoll = async () => {
+      if (cancelled || pollInFlight) return;
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+        setSyncStatus('paused');
+        return;
+      }
+
+      pollInFlight = true;
+      try {
+        const cursor = enquiriesCursorRef.current;
+        const activeFilters = filtersRef.current || filters;
+        const enqData = await api.getAdminEnquiries(
+          cursor ? { ...activeFilters, since: cursor } : activeFilters
+        );
+        if (cancelled) return;
+
+        const updates = enqData?.enquiries || [];
+        if (enqData?.summary) {
+          setSummary(enqData.summary);
+        }
+        if (enqData?.serverTime) {
+          enquiriesCursorRef.current = enqData.serverTime;
+        }
+
+        if (updates.length > 0) {
+          const freshIds = [];
+          let latestNewEnquiry = null;
+
+          updates.forEach((item) => {
+            const wasKnown = knownEnquiryIdsRef.current.has(item._id);
+            knownEnquiryIdsRef.current.add(item._id);
+            if (!wasKnown) {
+              freshIds.push(item._id);
+              if (!latestNewEnquiry && item.status === 'New') {
+                latestNewEnquiry = item;
+              }
+            }
+          });
+
+          if (freshIds.length > 0) {
+            setNewEnquiryIds((prev) => {
+              const next = new Set(prev);
+              freshIds.forEach((id) => next.add(id));
+              return next;
+            });
+          }
+
+          setEnquiries((prev) => {
+            const byId = new Map();
+            updates.forEach((item) => byId.set(item._id, item));
+            prev.forEach((item) => {
+              if (!byId.has(item._id)) byId.set(item._id, item);
+            });
+            const merged = Array.from(byId.values());
+            merged.sort(
+              (a, b) => Date.parse(b.createdAt || '') - Date.parse(a.createdAt || '')
+            );
+            return merged;
+          });
+
+          if (latestNewEnquiry) {
+            triggerEnquiryAlert({
+              ...latestNewEnquiry,
+              id: latestNewEnquiry._id,
+              enquiryId: latestNewEnquiry._id,
+            });
+          }
+        }
+
+        await syncNotifications();
+        if (cancelled) return;
+
+        consecutivePollFailuresRef.current = 0;
+        setSyncStatus('live');
+        scheduleNext(5000);
+      } catch (err) {
+        if (cancelled) return;
+        if (err?.status === 401) {
+          setAdminToken('');
+          setAdmin(null);
+          return;
+        }
+        consecutivePollFailuresRef.current += 1;
+        setSyncStatus('reconnecting');
+        const backoffMs = consecutivePollFailuresRef.current >= 2 ? 15000 : 12000;
+        scheduleNext(backoffMs);
+      } finally {
+        pollInFlight = false;
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        if (timerId !== null) {
+          window.clearTimeout(timerId);
+          timerId = null;
+        }
+        setSyncStatus('paused');
+      } else {
+        if (consecutivePollFailuresRef.current === 0) {
+          setSyncStatus('live');
+        }
+        runPoll();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    scheduleNext(5000);
+
+    return () => {
+      cancelled = true;
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      if (timerId !== null) window.clearTimeout(timerId);
+    };
+  }, [admin, filters, syncNotifications, triggerEnquiryAlert]);
 
   async function handleToggleChatbot() {
     const baseSettings = adminSettings || settings;
@@ -192,7 +360,12 @@ export default function AdminPage({
     setAdminToken('');
     setAdmin(null);
     initialNotifySyncDoneRef.current = false;
+    initialEnquirySyncDoneRef.current = false;
     seenNotificationIdsRef.current.clear();
+    knownEnquiryIdsRef.current.clear();
+    alertedEnquiryIdsRef.current.clear();
+    enquiriesCursorRef.current = null;
+    setNewEnquiryIds(new Set());
   }
 
   if (checkingAuth) {
@@ -326,6 +499,21 @@ export default function AdminPage({
           <Video size={17} aria-hidden="true" />
           <span>Videos ({videos.filter((v) => v.status === 'ready').length})</span>
         </button>
+
+        <span
+          className={`admin-sync-pill is-${syncStatus}`}
+          role="status"
+          aria-live="polite"
+        >
+          <span className="admin-sync-dot" aria-hidden="true" />
+          <span>
+            {syncStatus === 'reconnecting'
+              ? 'Reconnecting...'
+              : syncStatus === 'paused'
+                ? 'Sync Paused'
+                : 'Live Updates'}
+          </span>
+        </span>
       </div>
 
       {activeTab === 'overview' && (
@@ -359,6 +547,7 @@ export default function AdminPage({
           filters={filters}
           onChangeFilters={setFilters}
           onRefresh={loadDashboardData}
+          newEnquiryIds={newEnquiryIds}
         />
       )}
 

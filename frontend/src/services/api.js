@@ -199,6 +199,8 @@ export const api = {
     if (params.status && params.status !== 'All') qs.set('status', params.status);
     if (params.search) qs.set('search', params.search);
     if (params.handoff) qs.set('handoff', 'true');
+    if (params.since) qs.set('since', params.since);
+    if (params.limit) qs.set('limit', String(params.limit));
     const query = qs.toString();
     return request(`/api/enquiries/admin${query ? `?${query}` : ''}`, { auth: true });
   },

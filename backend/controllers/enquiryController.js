@@ -1,18 +1,45 @@
 import { store } from '../config/store.js';
 import { dispatchCoachNotification } from '../services/notifications/coachNotificationService.js';
 import {
-  cleanPhone,
+  cleanRequestId,
   cleanString,
   isValidCourse,
   isValidLanguage,
   isValidStatus,
+  isValidTenDigitPhone,
 } from '../utils/sanitize.js';
+
+function buildSummary(all) {
+  return {
+    total: all.length,
+    newCount: all.filter((e) => e.status === 'New').length,
+    followedUpCount: all.filter((e) =>
+      ['Contacted', 'Follow-up', 'Admitted'].includes(e.status)
+    ).length,
+    admittedCount: all.filter((e) => e.status === 'Admitted').length,
+    handoffCount: all.filter(
+      (e) => Boolean(e.humanHandoffRequested) && e.status !== 'Closed'
+    ).length,
+    byCourse: {
+      Police: all.filter((e) => e.course === 'Police').length,
+      Army: all.filter((e) => e.course === 'Army').length,
+      SSC: all.filter((e) => e.course === 'SSC').length,
+      General: all.filter((e) => e.course === 'General').length,
+    },
+  };
+}
 
 export async function submitPublicEnquiry(req, res) {
   try {
+    if (process.env.VERCEL && !store.firestore) {
+      return res.status(503).json({
+        error: 'Enquiry database is currently unavailable. Please try again shortly.',
+      });
+    }
+
     const body = req.body || {};
     const studentName = cleanString(body.studentName, 120);
-    const phone = cleanPhone(body.phone);
+    const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
     const course = isValidCourse(body.course) ? body.course : 'General';
     const preferredLanguage = isValidLanguage(body.preferredLanguage)
       ? body.preferredLanguage
@@ -21,6 +48,7 @@ export async function submitPublicEnquiry(req, res) {
     const message = cleanString(body.message, 1000);
     const consentGiven = Boolean(body.consentGiven);
     const humanHandoffRequested = Boolean(body.humanHandoffRequested);
+    const clientRequestId = cleanRequestId(body.clientRequestId);
 
     let age = null;
     if (body.age !== undefined && body.age !== null && body.age !== '') {
@@ -28,15 +56,19 @@ export async function submitPublicEnquiry(req, res) {
       if (Number.isInteger(parsedAge) && parsedAge >= 14 && parsedAge <= 60) {
         age = parsedAge;
       } else {
-        return res.status(400).json({ error: 'Age must be between 14 and 60 if provided.' });
+        return res
+          .status(400)
+          .json({ error: 'Age must be between 14 and 60 if provided.' });
       }
     }
 
     if (!studentName || studentName.length < 2) {
       return res.status(400).json({ error: 'Please enter your full name.' });
     }
-    if (!phone || phone.replace(/\D/g, '').length < 8) {
-      return res.status(400).json({ error: 'Please enter a valid phone or WhatsApp number.' });
+    if (!isValidTenDigitPhone(phone)) {
+      return res.status(400).json({
+        error: 'Enter a valid 10-digit mobile number (digits 0-9 only).',
+      });
     }
     if (!consentGiven) {
       return res
@@ -56,58 +88,143 @@ export async function submitPublicEnquiry(req, res) {
       status: 'New',
       source: 'Website Form',
       humanHandoffRequested,
+      ...(clientRequestId ? { clientRequestId } : {}),
     });
 
-    void dispatchCoachNotification(enquiry).catch((err) => {
-      console.error('[CoachNotify] Dispatch error:', err);
-    });
+    if (!enquiry._deduplicated) {
+      try {
+        await dispatchCoachNotification(enquiry);
+      } catch (notifyErr) {
+        console.error('[CoachNotify] Dispatch error:', {
+          enquiryId: enquiry._id,
+          message: notifyErr?.message,
+          code: notifyErr?.code,
+          stack: notifyErr?.stack,
+        });
+      }
+    }
 
-    return res.status(201).json({
+    const statusCode = enquiry._deduplicated ? 200 : 201;
+    return res.status(statusCode).json({
       message: 'Enquiry submitted successfully.',
+      deduplicated: Boolean(enquiry._deduplicated),
       enquiry: {
         _id: enquiry._id,
         studentName: enquiry.studentName,
+        phone: enquiry.phone,
         course: enquiry.course,
         status: enquiry.status,
         createdAt: enquiry.createdAt,
       },
     });
   } catch (err) {
-    console.error('[Enquiry] Create failed:', err);
-    return res.status(500).json({ error: 'Unable to save enquiry right now.' });
+    console.error('[Enquiry] Create failed:', {
+      message: err?.message,
+      code: err?.code,
+      stack: err?.stack,
+    });
+    const isUnavailable =
+      (process.env.VERCEL && !store.firestore) ||
+      /unavailable|not configured/i.test(err?.message || '');
+    return res.status(isUnavailable ? 503 : 500).json({
+      error: isUnavailable
+        ? 'Enquiry database is currently unavailable. Please try again shortly.'
+        : 'Unable to save enquiry right now.',
+    });
   }
 }
 
 export async function getAdminEnquiries(req, res) {
   try {
-    const { course = 'All', status = 'All', search = '', handoff = 'false' } = req.query;
+    if (process.env.VERCEL && !store.firestore) {
+      return res.status(503).json({
+        error: 'Enquiry database is currently unavailable.',
+      });
+    }
+
+    const {
+      course = 'All',
+      status = 'All',
+      search = '',
+      handoff = 'false',
+      since = '',
+      limit = '200',
+    } = req.query;
+
+    const cleanSearch = cleanString(search, 100);
+    const handoffOnly = handoff === 'true';
+    const safeLimit = Math.min(Math.max(Number(limit) || 200, 1), 500);
+    const sinceIso =
+      since && !Number.isNaN(Date.parse(String(since)))
+        ? new Date(String(since)).toISOString()
+        : null;
+
+    const queryStartedAt = new Date().toISOString();
+    const hasFilter =
+      course !== 'All' ||
+      status !== 'All' ||
+      Boolean(cleanSearch) ||
+      handoffOnly;
+
+    if (sinceIso) {
+      const touched = await store.listEnquiries({
+        since: sinceIso,
+        limit: safeLimit,
+      });
+
+      if (touched.length === 0) {
+        return res.json({
+          enquiries: [],
+          summary: null,
+          serverTime: queryStartedAt,
+          incremental: true,
+        });
+      }
+
+      const list = hasFilter
+        ? await store.listEnquiries({
+            course,
+            status,
+            search: cleanSearch,
+            handoffOnly,
+            since: sinceIso,
+            limit: safeLimit,
+          })
+        : touched;
+
+      const all = await store.listEnquiries({ limit: 500 });
+      return res.json({
+        enquiries: list,
+        summary: buildSummary(all),
+        serverTime: queryStartedAt,
+        incremental: true,
+      });
+    }
+
     const list = await store.listEnquiries({
       course,
       status,
-      search: cleanString(search, 100),
-      handoffOnly: handoff === 'true',
+      search: cleanSearch,
+      handoffOnly,
+      limit: safeLimit,
     });
 
-    const all = await store.listEnquiries({});
-    const summary = {
-      total: all.length,
-      newCount: all.filter((e) => e.status === 'New').length,
-      followedUpCount: all.filter((e) => ['Contacted', 'Follow-up', 'Admitted'].includes(e.status))
-        .length,
-      admittedCount: all.filter((e) => e.status === 'Admitted').length,
-      handoffCount: all.filter((e) => Boolean(e.humanHandoffRequested) && e.status !== 'Closed')
-        .length,
-      byCourse: {
-        Police: all.filter((e) => e.course === 'Police').length,
-        Army: all.filter((e) => e.course === 'Army').length,
-        SSC: all.filter((e) => e.course === 'SSC').length,
-        General: all.filter((e) => e.course === 'General').length,
-      },
-    };
+    const all = hasFilter
+      ? await store.listEnquiries({ limit: 500 })
+      : list;
 
-    return res.json({ enquiries: list, summary });
+    return res.json({
+      enquiries: list,
+      summary: buildSummary(all),
+      serverTime: queryStartedAt,
+      incremental: false,
+    });
   } catch (err) {
-    console.error('[Enquiry] List failed:', err);
+    console.error('[Enquiry] List failed:', {
+      message: err?.message,
+      code: err?.code,
+      stack: err?.stack,
+    });
     return res.status(500).json({ error: 'Failed to load enquiries.' });
   }
 }

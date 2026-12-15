@@ -1,6 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../services/api.js';
 
+const TEN_DIGIT_PHONE_RE = /^[0-9]{10}$/;
+
+function createRequestId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `enq_${crypto.randomUUID().replace(/-/g, '')}`;
+  }
+  return `enq_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+}
+
+function normalizePastedPhone(rawText) {
+  let digits = String(rawText || '').replace(/\D/g, '');
+  if (digits.length >= 12 && digits.startsWith('91')) {
+    digits = digits.slice(2);
+  } else if (digits.length >= 11 && digits.startsWith('0')) {
+    digits = digits.slice(1);
+  }
+  return digits.slice(0, 10);
+}
+
 export default function EnquiryFormSection({
   language,
   t,
@@ -16,9 +35,20 @@ export default function EnquiryFormSection({
   const [message, setMessage] = useState('');
   const [humanHandoffRequested, setHumanHandoffRequested] = useState(false);
   const [consentGiven, setConsentGiven] = useState(false);
+  const [phoneTouched, setPhoneTouched] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState({ type: '', text: '' });
   const formRef = useRef(null);
+  const submitLockRef = useRef(false);
+  const requestIdRef = useRef(createRequestId());
+
+  const phoneErrorText = phoneTouched
+    ? !phone
+      ? t.formPhoneRequired || t.formPhoneInvalid
+      : !TEN_DIGIT_PHONE_RE.test(phone)
+        ? t.formPhoneInvalid
+        : ''
+    : '';
 
   useEffect(() => {
     if (preselectedCourse) {
@@ -30,9 +60,37 @@ export default function EnquiryFormSection({
     setPreferredLanguage(language);
   }, [language]);
 
+  function handlePhoneChange(e) {
+    const digitsOnly = e.target.value.replace(/\D/g, '').slice(0, 10);
+    setPhone(digitsOnly);
+  }
+
+  function handlePhonePaste(e) {
+    const clipboardText = e.clipboardData?.getData('text') || '';
+    if (!clipboardText) return;
+    e.preventDefault();
+    const normalized = normalizePastedPhone(clipboardText);
+    setPhone(normalized);
+    setPhoneTouched(true);
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
+    if (submitting || submitLockRef.current) return;
+
     setFeedback({ type: '', text: '' });
+    setPhoneTouched(true);
+
+    const normalizedPhone = phone.replace(/\D/g, '');
+    if (!TEN_DIGIT_PHONE_RE.test(normalizedPhone)) {
+      const phoneEl = formRef.current?.querySelector('#enq-phone');
+      phoneEl?.focus();
+      setFeedback({
+        type: 'error',
+        text: !normalizedPhone ? t.formPhoneRequired || t.formPhoneInvalid : t.formPhoneInvalid,
+      });
+      return;
+    }
 
     if (formRef.current && !formRef.current.checkValidity()) {
       const firstInvalid = formRef.current.querySelector(':invalid');
@@ -41,11 +99,12 @@ export default function EnquiryFormSection({
       return;
     }
 
+    submitLockRef.current = true;
     setSubmitting(true);
     try {
-      await api.submitEnquiry({
+      const res = await api.submitEnquiry({
         studentName: studentName.trim(),
-        phone: phone.trim(),
+        phone: normalizedPhone,
         course,
         age: age ? Number(age) : null,
         areaOrTown: areaOrTown.trim(),
@@ -53,9 +112,16 @@ export default function EnquiryFormSection({
         message: message.trim(),
         humanHandoffRequested,
         consentGiven,
+        clientRequestId: requestIdRef.current,
       });
 
+      if (!res?.enquiry?._id) {
+        throw new Error(t.formSaveErrorFallback);
+      }
+
       setFeedback({ type: 'success', text: t.formSuccess });
+      requestIdRef.current = createRequestId();
+      setPhoneTouched(false);
       setStudentName('');
       setPhone('');
       setAge('');
@@ -64,8 +130,12 @@ export default function EnquiryFormSection({
       setHumanHandoffRequested(false);
       setConsentGiven(false);
     } catch (err) {
-      setFeedback({ type: 'error', text: err.message });
+      setFeedback({
+        type: 'error',
+        text: err?.message || t.formSaveErrorFallback,
+      });
     } finally {
+      submitLockRef.current = false;
       setSubmitting(false);
     }
   }
@@ -126,17 +196,28 @@ export default function EnquiryFormSection({
               id="enq-phone"
               name="phone"
               type="tel"
-              inputMode="tel"
+              inputMode="numeric"
               autoComplete="tel"
               enterKeyHint="next"
-              aria-describedby="enq-phone-hint"
-              className="form-control"
+              aria-invalid={Boolean(phoneErrorText)}
+              aria-describedby={
+                phoneErrorText ? 'enq-phone-hint enq-phone-error' : 'enq-phone-hint'
+              }
+              className={`form-control${phoneErrorText ? ' form-control-invalid' : ''}`}
               required
-              minLength={8}
-              maxLength={24}
+              minLength={10}
+              maxLength={10}
+              pattern="[0-9]{10}"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={handlePhoneChange}
+              onPaste={handlePhonePaste}
+              onBlur={() => setPhoneTouched(true)}
             />
+            {phoneErrorText && (
+              <p id="enq-phone-error" className="field-error-text" role="alert">
+                {phoneErrorText}
+              </p>
+            )}
             <span id="enq-phone-hint" className="form-hint">
               {t.formPhoneHint}
             </span>

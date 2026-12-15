@@ -4,7 +4,13 @@
 
 export function cleanString(value, maxLength = 500) {
   if (typeof value !== 'string') return '';
-  return value.replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, maxLength);
+  return value
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/[<>]/g, '')
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLength);
 }
 
 export function cleanPhone(value) {
@@ -13,6 +19,16 @@ export function cleanPhone(value) {
   // Allow leading + and digits, spaces, hyphens
   const sanitized = trimmed.replace(/[^\d+\-\s()]/g, '').slice(0, 24);
   return sanitized;
+}
+
+export function isValidTenDigitPhone(value) {
+  return typeof value === 'string' && /^[0-9]{10}$/.test(value.trim());
+}
+
+export function cleanRequestId(value) {
+  if (typeof value !== 'string') return '';
+  const trimmed = value.trim();
+  return /^[a-zA-Z0-9_-]{8,80}$/.test(trimmed) ? trimmed : '';
 }
 
 export function isValidCourse(course) {

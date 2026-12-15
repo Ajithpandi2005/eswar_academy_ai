@@ -6,7 +6,7 @@ export const ALLOWED_LANGUAGES = ['English', 'Tamil'];
 
 export function buildEnquiryDocument(payload) {
   const now = new Date().toISOString();
-  return {
+  const doc = {
     studentName: String(payload.studentName || '').trim(),
     phone: String(payload.phone || '').trim(),
     course: ALLOWED_COURSES.includes(payload.course) ? payload.course : 'General',
@@ -25,4 +25,8 @@ export function buildEnquiryDocument(payload) {
     createdAt: payload.createdAt || now,
     updatedAt: payload.updatedAt || now,
   };
+  if (payload.clientRequestId) {
+    doc.clientRequestId = String(payload.clientRequestId).trim();
+  }
+  return doc;
 }

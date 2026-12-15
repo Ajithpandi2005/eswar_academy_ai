@@ -2139,6 +2139,17 @@ a {
   color: var(--color-text-muted);
 }
 
+.field-error-text {
+  margin: 0.35rem 0 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.form-control.form-control-invalid {
+  border-color: var(--danger);
+}
+
 .form-control {
   font: inherit;
   font-size: max(1rem, 1em);
@@ -2497,6 +2508,38 @@ textarea.form-control {
   font-weight: 700;
 }
 
+.admin-sync-pill {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: rgba(255, 255, 255, 0.08);
+  color: #F8FAFC;
+  border: 1px solid rgba(201, 162, 75, 0.42);
+}
+
+.admin-sync-dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.admin-sync-pill.is-reconnecting {
+  background: rgba(201, 162, 75, 0.18);
+  color: #FDE68A;
+  border-color: var(--gold);
+}
+
+.admin-sync-pill.is-paused {
+  opacity: 0.78;
+}
+
 .admin-overview-stack {
   display: grid;
   gap: 1.35rem;
@@ -2650,6 +2693,27 @@ textarea.form-control {
   font-weight: 700;
   color: var(--navy);
   z-index: 1;
+}
+
+.data-table tbody tr.enquiry-row-new > td,
+.data-table tbody tr.enquiry-row-new > th {
+  background: rgba(201, 162, 75, 0.12);
+}
+
+.enquiry-new-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: 0.45rem;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--navy);
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  vertical-align: middle;
 }
 
 .status-badge {
