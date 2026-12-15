@@ -81,6 +81,17 @@ export default function WhatsAppChatWidget({
     const trimmed = textToSend.trim();
     if (!trimmed || loading) return;
 
+    if (trimmed.length > 500) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          text: t.chatbotTooLong || 'Please keep your message within 500 characters.',
+        },
+      ]);
+      return;
+    }
+
     setInput('');
     setMessages((prev) => [...prev, { role: 'user', text: trimmed }]);
     setLoading(true);
@@ -98,11 +109,20 @@ export default function WhatsAppChatWidget({
       }
       setHandoffRequested(Boolean(data.humanHandoffRequested));
     } catch (err) {
+      let friendlyText = `Unable to reach the assistant right now (${err.message}). Please use the enquiry form below.`;
+      if (err?.status === 429 || err?.code === 'RATE_LIMITED') {
+        const waitHint = err.retryAfterSeconds
+          ? ` (${Math.ceil(err.retryAfterSeconds / 60)} min)`
+          : '';
+        friendlyText = `${t.chatbotRateLimited}${waitHint}`;
+      } else if (err?.code === 'MESSAGE_TOO_LONG') {
+        friendlyText = t.chatbotTooLong;
+      }
       setMessages((prev) => [
         ...prev,
         {
           role: 'assistant',
-          text: `Unable to reach the assistant right now (${err.message}). Please use the enquiry form below.`,
+          text: friendlyText,
         },
       ]);
     } finally {
@@ -238,6 +258,7 @@ export default function WhatsAppChatWidget({
               id="chatbot-message-input"
               name="chatMessage"
               type="text"
+              maxLength={500}
               placeholder={t.chatbotInputPlaceholder}
               value={input}
               onChange={(e) => setInput(e.target.value)}

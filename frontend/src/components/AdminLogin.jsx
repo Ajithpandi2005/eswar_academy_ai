@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Eye,
@@ -9,6 +9,20 @@ import {
   User,
 } from 'lucide-react';
 import { api, setAdminToken } from '../services/api.js';
+import { TRANSLATIONS } from '../i18n/translations.js';
+
+function formatRetryWait(seconds, isTamil) {
+  if (!seconds || seconds <= 0) return '';
+  if (seconds >= 60) {
+    const mins = Math.ceil(seconds / 60);
+    return isTamil
+      ? `சுமார் ${mins} நிமிடம் (${seconds} வினாடிகள்) காத்திருக்கவும்.`
+      : `Please retry in ~${mins} min (${seconds}s).`;
+  }
+  return isTamil
+    ? `${seconds} வினாடிகளில் மீண்டும் முயற்சிக்கவும்.`
+    : `Please retry in ${seconds}s.`;
+}
 
 export default function AdminLogin({ onSuccess, onBackToSite }) {
   const [mode, setMode] = useState('login'); // 'login' | 'forgot'
@@ -24,11 +38,25 @@ export default function AdminLogin({ onSuccess, onBackToSite }) {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [retryWaitSeconds, setRetryWaitSeconds] = useState(0);
   const [successMsg, setSuccessMsg] = useState('');
+
+  const isTamil =
+    typeof document !== 'undefined' && document.documentElement?.lang === 'ta';
+  const adminLang = isTamil ? TRANSLATIONS.Tamil : TRANSLATIONS.English;
+
+  useEffect(() => {
+    if (retryWaitSeconds <= 0) return undefined;
+    const timer = window.setInterval(() => {
+      setRetryWaitSeconds((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [retryWaitSeconds > 0]);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
+    setRetryWaitSeconds(0);
     setSuccessMsg('');
     setLoading(true);
     try {
@@ -36,7 +64,13 @@ export default function AdminLogin({ onSuccess, onBackToSite }) {
       setAdminToken(data.token);
       onSuccess(data.admin);
     } catch (err) {
-      setError(err.message || 'Sign-in failed.');
+      if (err?.status === 429 || err?.code === 'RATE_LIMITED') {
+        const waitSec = Number(err.retryAfterSeconds) || 0;
+        setRetryWaitSeconds(waitSec);
+        setError(adminLang.adminLoginRateLimited || err.message);
+      } else {
+        setError(err.message || 'Sign-in failed.');
+      }
     } finally {
       setLoading(false);
     }
@@ -135,7 +169,12 @@ export default function AdminLogin({ onSuccess, onBackToSite }) {
 
             {error && (
               <div role="alert" className="alert alert-error">
-                {error}
+                <span>{error}</span>
+                {retryWaitSeconds > 0 && (
+                  <span style={{ display: 'block', marginTop: '0.25rem', fontWeight: 600 }}>
+                    {formatRetryWait(retryWaitSeconds, isTamil)}
+                  </span>
+                )}
               </div>
             )}
 

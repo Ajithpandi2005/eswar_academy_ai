@@ -1,6 +1,18 @@
 import crypto from 'node:crypto';
 import { store } from '../config/store.js';
 import { createAdminToken, timingSafeMatch, verifyAdminToken } from '../middleware/auth.js';
+import {
+  checkAdminLoginLockout,
+  getClientIp,
+  recordAdminLoginFailure,
+  resetAdminLoginFailures,
+} from '../services/rateLimitService.js';
+
+const FAILED_LOGIN_DELAY_MS = 380;
+
+function pause(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -27,23 +39,67 @@ function cleanAuthEnv(value, fallback = '') {
 
 export async function loginAdmin(req, res) {
   const { username = '', password = '' } = req.body || {};
+  const trimmedUsername = typeof username === 'string' ? username.trim() : '';
+  const rawPassword = typeof password === 'string' ? password : '';
   const expectedUser = cleanAuthEnv(process.env.ADMIN_USERNAME, 'admi@eswar');
+  const expectedFallbackPass = cleanAuthEnv(
+    process.env.ADMIN_PASSWORD,
+    'eswar-admin-change-me'
+  );
+  const clientIp = getClientIp(req);
+  const accountIdentifier = trimmedUsername.toLowerCase() || '__empty__';
 
-  if (!timingSafeMatch(username.trim(), expectedUser)) {
-    return res.status(401).json({ error: 'Invalid admin credentials.' });
+  const lockCheck = await checkAdminLoginLockout({
+    firestore: store.firestore,
+    clientIp,
+    accountIdentifier,
+  });
+
+  if (!lockCheck.allowed) {
+    const retryAfterSeconds = Math.max(1, Number(lockCheck.retryAfterSeconds) || 60);
+    res.set('Retry-After', String(retryAfterSeconds));
+    console.warn('[AdminAuth] Login blocked by lockout', {
+      reason: 'rate_limit',
+      exceededKeyTypes: lockCheck.exceededKeyTypes,
+      ipHashPrefix: lockCheck.ipHashPrefix,
+      acctHashPrefix: lockCheck.acctHashPrefix,
+      retryAfterSeconds,
+      timestamp: new Date().toISOString(),
+    });
+    return res.status(429).json({
+      code: 'RATE_LIMITED',
+      retryAfterSeconds,
+      error: 'Too many failed sign-in attempts. Please wait and try again later.',
+    });
   }
 
+  const usernameMatched = timingSafeMatch(trimmedUsername, expectedUser);
   const overrideHash = await store.getAdminPasswordOverride();
-  const isValid = overrideHash
-    ? verifyPasswordHash(password, overrideHash)
-    : timingSafeMatch(
-        password,
-        cleanAuthEnv(process.env.ADMIN_PASSWORD, 'eswar-admin-change-me')
-      );
+  const passwordMatched = overrideHash
+    ? verifyPasswordHash(rawPassword, overrideHash)
+    : timingSafeMatch(rawPassword, expectedFallbackPass);
 
-  if (!isValid) {
-    return res.status(401).json({ error: 'Invalid admin credentials.' });
+  if (!usernameMatched || !passwordMatched) {
+    await pause(FAILED_LOGIN_DELAY_MS);
+    const failureState = await recordAdminLoginFailure({
+      firestore: store.firestore,
+      clientIp,
+      accountIdentifier,
+    });
+    console.warn('[AdminAuth] Failed login attempt', {
+      reason: 'invalid_credentials',
+      ipHashPrefix: failureState.ipHashPrefix,
+      acctHashPrefix: failureState.acctHashPrefix,
+      timestamp: new Date().toISOString(),
+    });
+    return res.status(401).json({ error: 'Invalid credentials.' });
   }
+
+  await resetAdminLoginFailures({
+    firestore: store.firestore,
+    clientIp,
+    accountIdentifier,
+  });
 
   const token = createAdminToken({ username: expectedUser, role: 'admin' });
   return res.json({

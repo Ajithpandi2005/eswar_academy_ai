@@ -3,12 +3,20 @@ import crypto from 'node:crypto';
 export const RATE_LIMITS_COLLECTION = 'rateLimits';
 
 const TEN_MIN_MS = 10 * 60 * 1000;
+const FIFTEEN_MIN_MS = 15 * 60 * 1000;
 const ONE_HOUR_MS = 60 * 60 * 1000;
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 export const DEFAULT_IP_10M_LIMIT = 10;
 export const DEFAULT_IP_24H_LIMIT = 50;
 export const DEFAULT_PHONE_1H_LIMIT = 3;
+
+export const DEFAULT_ADMIN_IP_15M_LIMIT = 5;
+export const DEFAULT_ADMIN_ACCT_15M_LIMIT = 5;
+
+export const DEFAULT_CHAT_IP_10M_LIMIT = 20;
+export const DEFAULT_CHAT_IP_24H_LIMIT = 200;
+export const DEFAULT_CHAT_SESSION_1H_LIMIT = 30;
 
 const defaultMemoryBuckets = new Map();
 let warnedMissingProdSalt = false;
@@ -23,6 +31,11 @@ export function getRateLimitThresholds() {
     ip10m: parsePositiveIntEnv('RATE_LIMIT_IP_10M', DEFAULT_IP_10M_LIMIT),
     ip24h: parsePositiveIntEnv('RATE_LIMIT_IP_24H', DEFAULT_IP_24H_LIMIT),
     phone1h: parsePositiveIntEnv('RATE_LIMIT_PHONE_1H', DEFAULT_PHONE_1H_LIMIT),
+    adminIp15m: parsePositiveIntEnv('RATE_LIMIT_ADMIN_IP_15M', DEFAULT_ADMIN_IP_15M_LIMIT),
+    adminAcct15m: parsePositiveIntEnv('RATE_LIMIT_ADMIN_ACCT_15M', DEFAULT_ADMIN_ACCT_15M_LIMIT),
+    chatIp10m: parsePositiveIntEnv('RATE_LIMIT_CHAT_IP_10M', DEFAULT_CHAT_IP_10M_LIMIT),
+    chatIp24h: parsePositiveIntEnv('RATE_LIMIT_CHAT_IP_24H', DEFAULT_CHAT_IP_24H_LIMIT),
+    chatSession1h: parsePositiveIntEnv('RATE_LIMIT_CHAT_SESSION_1H', DEFAULT_CHAT_SESSION_1H_LIMIT),
   };
 }
 
@@ -75,41 +88,129 @@ export function hashIdentifier(namespace, value) {
     .digest('hex');
 }
 
-function buildWindowSpecs(ipHash, phoneHash, nowMs) {
-  const limits = getRateLimitThresholds();
-  const bucket10m = Math.floor(nowMs / TEN_MIN_MS);
-  const bucket24h = Math.floor(nowMs / ONE_DAY_MS);
-  const bucket1h = Math.floor(nowMs / ONE_HOUR_MS);
-
-  return [
-    {
-      id: `ip10m_${ipHash}_${bucket10m}`,
-      keyType: 'ip_10m',
-      limit: limits.ip10m,
-      windowMs: TEN_MIN_MS,
-      bucket: bucket10m,
-      expiresAtMs: (bucket10m + 1) * TEN_MIN_MS + 5 * 60 * 1000,
-    },
-    {
-      id: `ip24h_${ipHash}_${bucket24h}`,
-      keyType: 'ip_24h',
-      limit: limits.ip24h,
-      windowMs: ONE_DAY_MS,
-      bucket: bucket24h,
-      expiresAtMs: (bucket24h + 1) * ONE_DAY_MS + ONE_HOUR_MS,
-    },
-    {
-      id: `ph1h_${phoneHash}_${bucket1h}`,
-      keyType: 'phone_1h',
-      limit: limits.phone1h,
-      windowMs: ONE_HOUR_MS,
-      bucket: bucket1h,
-      expiresAtMs: (bucket1h + 1) * ONE_HOUR_MS + 15 * 60 * 1000,
-    },
-  ];
+function makeFixedWindowSpec({ prefix, hash, keyType, limit, windowMs, nowMs, ttlMarginMs }) {
+  const bucket = Math.floor(nowMs / windowMs);
+  return {
+    id: `${prefix}_${hash}_${bucket}`,
+    keyType,
+    limit,
+    windowMs,
+    bucket,
+    expiresAtMs: (bucket + 1) * windowMs + ttlMarginMs,
+  };
 }
 
-function applyMemoryRateLimits(specs, nowMs, memoryBuckets) {
+function buildEnquiryWindowSpecs(clientIp, phone, nowMs) {
+  const limits = getRateLimitThresholds();
+  const ipHash = hashIdentifier('ip', clientIp);
+  const phoneHash = hashIdentifier('phone', phone);
+
+  return {
+    ipHashPrefix: ipHash.slice(0, 12),
+    specs: [
+      makeFixedWindowSpec({
+        prefix: 'ip10m',
+        hash: ipHash,
+        keyType: 'ip_10m',
+        limit: limits.ip10m,
+        windowMs: TEN_MIN_MS,
+        nowMs,
+        ttlMarginMs: 5 * 60 * 1000,
+      }),
+      makeFixedWindowSpec({
+        prefix: 'ip24h',
+        hash: ipHash,
+        keyType: 'ip_24h',
+        limit: limits.ip24h,
+        windowMs: ONE_DAY_MS,
+        nowMs,
+        ttlMarginMs: ONE_HOUR_MS,
+      }),
+      makeFixedWindowSpec({
+        prefix: 'ph1h',
+        hash: phoneHash,
+        keyType: 'phone_1h',
+        limit: limits.phone1h,
+        windowMs: ONE_HOUR_MS,
+        nowMs,
+        ttlMarginMs: 15 * 60 * 1000,
+      }),
+    ],
+  };
+}
+
+function buildChatWindowSpecs(clientIp, sessionId, nowMs) {
+  const limits = getRateLimitThresholds();
+  const ipHash = hashIdentifier('chat_ip', clientIp);
+  const sessHash = hashIdentifier('chat_session', sessionId);
+
+  return {
+    ipHashPrefix: ipHash.slice(0, 12),
+    specs: [
+      makeFixedWindowSpec({
+        prefix: 'chatip10m',
+        hash: ipHash,
+        keyType: 'chat_ip_10m',
+        limit: limits.chatIp10m,
+        windowMs: TEN_MIN_MS,
+        nowMs,
+        ttlMarginMs: 5 * 60 * 1000,
+      }),
+      makeFixedWindowSpec({
+        prefix: 'chatip24h',
+        hash: ipHash,
+        keyType: 'chat_ip_24h',
+        limit: limits.chatIp24h,
+        windowMs: ONE_DAY_MS,
+        nowMs,
+        ttlMarginMs: ONE_HOUR_MS,
+      }),
+      makeFixedWindowSpec({
+        prefix: 'chatsess1h',
+        hash: sessHash,
+        keyType: 'chat_session_1h',
+        limit: limits.chatSession1h,
+        windowMs: ONE_HOUR_MS,
+        nowMs,
+        ttlMarginMs: 15 * 60 * 1000,
+      }),
+    ],
+  };
+}
+
+function buildAdminLoginSpecs(clientIp, accountIdentifier, nowMs) {
+  const limits = getRateLimitThresholds();
+  const ipHash = hashIdentifier('admin_ip', clientIp);
+  const normalizedAcct = String(accountIdentifier || '').trim().toLowerCase() || '__empty__';
+  const acctHash = hashIdentifier('admin_acct', normalizedAcct);
+
+  return {
+    ipHashPrefix: ipHash.slice(0, 12),
+    acctHashPrefix: acctHash.slice(0, 12),
+    specs: [
+      makeFixedWindowSpec({
+        prefix: 'admip15m',
+        hash: ipHash,
+        keyType: 'admin_ip_15m',
+        limit: limits.adminIp15m,
+        windowMs: FIFTEEN_MIN_MS,
+        nowMs,
+        ttlMarginMs: 5 * 60 * 1000,
+      }),
+      makeFixedWindowSpec({
+        prefix: 'admacct15m',
+        hash: acctHash,
+        keyType: 'admin_acct_15m',
+        limit: limits.adminAcct15m,
+        windowMs: FIFTEEN_MIN_MS,
+        nowMs,
+        ttlMarginMs: 5 * 60 * 1000,
+      }),
+    ],
+  };
+}
+
+function applyMemoryWindowOps(specs, { incrementOnAllow, forceIncrement }, nowMs, memoryBuckets) {
   for (const [key, entry] of memoryBuckets.entries()) {
     if (entry.expiresAtMs <= nowMs) {
       memoryBuckets.delete(key);
@@ -125,7 +226,7 @@ function applyMemoryRateLimits(specs, nowMs, memoryBuckets) {
     }
   }
 
-  if (exceeded.length > 0) {
+  if (exceeded.length > 0 && !forceIncrement) {
     const retryAfterSeconds = Math.max(
       ...exceeded.map((spec) =>
         Math.max(1, Math.ceil(((spec.bucket + 1) * spec.windowMs - nowMs) / 1000))
@@ -138,35 +239,38 @@ function applyMemoryRateLimits(specs, nowMs, memoryBuckets) {
     };
   }
 
-  for (const spec of specs) {
-    const existing = memoryBuckets.get(spec.id);
-    memoryBuckets.set(spec.id, {
-      count: (existing ? existing.count : 0) + 1,
-      expiresAtMs: spec.expiresAtMs,
-    });
+  if (incrementOnAllow || forceIncrement) {
+    for (const spec of specs) {
+      const existing = memoryBuckets.get(spec.id);
+      memoryBuckets.set(spec.id, {
+        count: (existing ? existing.count : 0) + 1,
+        expiresAtMs: spec.expiresAtMs,
+      });
+    }
   }
 
   return { allowed: true };
 }
 
-export async function checkAndConsumeEnquiryRateLimits({
+async function runWindowedRateLimit({
   firestore,
-  clientIp,
-  phone,
-  nowMs = Date.now(),
+  specs,
+  ipHashPrefix,
+  nowMs,
+  incrementOnAllow = true,
+  forceIncrement = false,
   memoryBuckets = defaultMemoryBuckets,
+  contextTag = 'RateLimit',
 }) {
-  const ipHash = hashIdentifier('ip', clientIp);
-  const phoneHash = hashIdentifier('phone', phone);
-  const specs = buildWindowSpecs(ipHash, phoneHash, nowMs);
-
   try {
     if (!firestore) {
-      const memResult = applyMemoryRateLimits(specs, nowMs, memoryBuckets);
-      return {
-        ...memResult,
-        ipHashPrefix: ipHash.slice(0, 12),
-      };
+      const memResult = applyMemoryWindowOps(
+        specs,
+        { incrementOnAllow, forceIncrement },
+        nowMs,
+        memoryBuckets
+      );
+      return { ...memResult, ipHashPrefix };
     }
 
     const col = firestore.collection(RATE_LIMITS_COLLECTION);
@@ -183,7 +287,7 @@ export async function checkAndConsumeEnquiryRateLimits({
         return count;
       });
 
-      if (exceeded.length > 0) {
+      if (exceeded.length > 0 && !forceIncrement) {
         const retryAfterSeconds = Math.max(
           ...exceeded.map((spec) =>
             Math.max(1, Math.ceil(((spec.bucket + 1) * spec.windowMs - nowMs) / 1000))
@@ -196,31 +300,30 @@ export async function checkAndConsumeEnquiryRateLimits({
         };
       }
 
-      const nowDate = new Date(nowMs);
-      specs.forEach((spec, idx) => {
-        tx.set(
-          refs[idx],
-          {
-            keyType: spec.keyType,
-            bucket: spec.bucket,
-            count: currentCounts[idx] + 1,
-            updatedAt: nowDate,
-            expiresAt: new Date(spec.expiresAtMs),
-          },
-          { merge: true }
-        );
-      });
+      if (incrementOnAllow || forceIncrement) {
+        const nowDate = new Date(nowMs);
+        specs.forEach((spec, idx) => {
+          tx.set(
+            refs[idx],
+            {
+              keyType: spec.keyType,
+              bucket: spec.bucket,
+              count: currentCounts[idx] + 1,
+              updatedAt: nowDate,
+              expiresAt: new Date(spec.expiresAtMs),
+            },
+            { merge: true }
+          );
+        });
+      }
 
-      return { allowed: true };
+      return { allowed: true, counts: currentCounts.map((c) => (incrementOnAllow || forceIncrement ? c + 1 : c)) };
     });
 
-    return {
-      ...result,
-      ipHashPrefix: ipHash.slice(0, 12),
-    };
+    return { ...result, ipHashPrefix };
   } catch (err) {
-    console.error('[RateLimit] Check failed — failing open:', {
-      ipHashPrefix: ipHash.slice(0, 12),
+    console.error(`[${contextTag}] Check failed — failing open:`, {
+      ipHashPrefix,
       message: err?.message,
       code: err?.code,
       stack: err?.stack,
@@ -228,7 +331,124 @@ export async function checkAndConsumeEnquiryRateLimits({
     return {
       allowed: true,
       failedOpen: true,
-      ipHashPrefix: ipHash.slice(0, 12),
+      ipHashPrefix,
     };
+  }
+}
+
+export async function checkAndConsumeEnquiryRateLimits({
+  firestore,
+  clientIp,
+  phone,
+  nowMs = Date.now(),
+  memoryBuckets = defaultMemoryBuckets,
+}) {
+  const { specs, ipHashPrefix } = buildEnquiryWindowSpecs(clientIp, phone, nowMs);
+  return runWindowedRateLimit({
+    firestore,
+    specs,
+    ipHashPrefix,
+    nowMs,
+    incrementOnAllow: true,
+    memoryBuckets,
+    contextTag: 'RateLimit:Enquiry',
+  });
+}
+
+export async function checkAndConsumeChatRateLimits({
+  firestore,
+  clientIp,
+  sessionId,
+  nowMs = Date.now(),
+  memoryBuckets = defaultMemoryBuckets,
+}) {
+  const { specs, ipHashPrefix } = buildChatWindowSpecs(clientIp, sessionId, nowMs);
+  return runWindowedRateLimit({
+    firestore,
+    specs,
+    ipHashPrefix,
+    nowMs,
+    incrementOnAllow: true,
+    memoryBuckets,
+    contextTag: 'RateLimit:Chat',
+  });
+}
+
+export async function checkAdminLoginLockout({
+  firestore,
+  clientIp,
+  accountIdentifier,
+  nowMs = Date.now(),
+  memoryBuckets = defaultMemoryBuckets,
+}) {
+  const { specs, ipHashPrefix, acctHashPrefix } = buildAdminLoginSpecs(
+    clientIp,
+    accountIdentifier,
+    nowMs
+  );
+  const res = await runWindowedRateLimit({
+    firestore,
+    specs,
+    ipHashPrefix,
+    nowMs,
+    incrementOnAllow: false,
+    memoryBuckets,
+    contextTag: 'RateLimit:AdminAuth',
+  });
+  return { ...res, acctHashPrefix };
+}
+
+export async function recordAdminLoginFailure({
+  firestore,
+  clientIp,
+  accountIdentifier,
+  nowMs = Date.now(),
+  memoryBuckets = defaultMemoryBuckets,
+}) {
+  const { specs, ipHashPrefix, acctHashPrefix } = buildAdminLoginSpecs(
+    clientIp,
+    accountIdentifier,
+    nowMs
+  );
+  const res = await runWindowedRateLimit({
+    firestore,
+    specs,
+    ipHashPrefix,
+    nowMs,
+    incrementOnAllow: true,
+    forceIncrement: true,
+    memoryBuckets,
+    contextTag: 'RateLimit:AdminAuth',
+  });
+  return { ...res, acctHashPrefix };
+}
+
+export async function resetAdminLoginFailures({
+  firestore,
+  clientIp,
+  accountIdentifier,
+  nowMs = Date.now(),
+  memoryBuckets = defaultMemoryBuckets,
+}) {
+  const { specs, ipHashPrefix, acctHashPrefix } = buildAdminLoginSpecs(
+    clientIp,
+    accountIdentifier,
+    nowMs
+  );
+  try {
+    if (!firestore) {
+      specs.forEach((spec) => memoryBuckets.delete(spec.id));
+      return { reset: true, ipHashPrefix, acctHashPrefix };
+    }
+    const col = firestore.collection(RATE_LIMITS_COLLECTION);
+    await Promise.all(specs.map((spec) => col.doc(spec.id).delete().catch(() => {})));
+    return { reset: true, ipHashPrefix, acctHashPrefix };
+  } catch (err) {
+    console.error('[RateLimit:AdminAuth] Reset failed:', {
+      ipHashPrefix,
+      acctHashPrefix,
+      message: err?.message,
+    });
+    return { reset: false, ipHashPrefix, acctHashPrefix };
   }
 }

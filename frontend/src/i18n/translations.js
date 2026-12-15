@@ -264,6 +264,9 @@ export const TRANSLATIONS = {
     chatbotInputPlaceholder: 'Ask about Police, Army, SSC, physical standards, hostel, fees...',
     chatbotSend: 'Send',
     chatbotPaused: 'AI Assistant is currently paused by admin',
+    chatbotRateLimited: 'Too many chat messages right now. Please wait a few minutes and try again.',
+    chatbotTooLong: 'Please keep your message within 500 characters.',
+    adminLoginRateLimited: 'Too many failed sign-in attempts. Please wait before trying again.',
     quickPrompts: [
       'Hi',
       'Police Training',
@@ -634,6 +637,11 @@ export const TRANSLATIONS = {
     chatbotInputPlaceholder: 'Police, Army, SSC, உடற்தகுதி, ஹாஸ்டல், கட்டணம் பற்றிக் கேட்கவும்...',
     chatbotSend: 'அனுப்பு',
     chatbotPaused: 'AI உதவியாளர் தற்போது நிர்வாகியால் இடைநிறுத்தப்பட்டுள்ளது',
+    chatbotRateLimited:
+      'அதிக எண்ணிக்கையிலான செய்திகள் அனுப்பப்பட்டுள்ளன. தயவுசெய்து சில நிமிடங்களுக்குப் பிறகு மீண்டும் முயற்சிக்கவும்.',
+    chatbotTooLong: 'தயவுசெய்து உங்கள் செய்தியை 500 எழுத்துகளுக்குள் சுருக்கமாக உள்ளிடவும்.',
+    adminLoginRateLimited:
+      'பலமுறை தவறான உள்நுழைவு முயற்சிகள் செய்யப்பட்டுள்ளன. தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.',
     quickPrompts: [
       'வணக்கம்',
       'Police Training',

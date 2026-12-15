@@ -239,11 +239,41 @@ function answerGroundedTopic(text, settings, lang) {
   return null;
 }
 
+const DEFAULT_OPENAI_HISTORY_LIMIT = 10;
+const DEFAULT_OPENAI_MAX_TOKENS = 320;
+const DEFAULT_OPENAI_TIMEOUT_MS = 8000;
+const OPENAI_MAX_RETRIES = 1;
+
+function parseBoundedIntEnv(name, fallback, min, max) {
+  const parsed = Number(process.env[name]);
+  if (!Number.isInteger(parsed)) return fallback;
+  return Math.min(Math.max(parsed, min), max);
+}
+
 async function tryOpenAIReply({ text, settings, conversation, lang }) {
   const apiKey = process.env.OPENAI_API_KEY?.trim();
   if (!apiKey) return null;
 
   const model = process.env.OPENAI_MODEL?.trim() || 'gpt-4o-mini';
+  const historyLimit = parseBoundedIntEnv(
+    'CHAT_OPENAI_HISTORY_LIMIT',
+    DEFAULT_OPENAI_HISTORY_LIMIT,
+    1,
+    15
+  );
+  const maxTokens = parseBoundedIntEnv(
+    'CHAT_OPENAI_MAX_TOKENS',
+    DEFAULT_OPENAI_MAX_TOKENS,
+    60,
+    500
+  );
+  const timeoutMs = parseBoundedIntEnv(
+    'CHAT_OPENAI_TIMEOUT_MS',
+    DEFAULT_OPENAI_TIMEOUT_MS,
+    2000,
+    15000
+  );
+
   const systemPrompt = [
     `You are the official bilingual (Tamil and English) WhatsApp/Web AI Enquiry Assistant for ${settings.academyName}.`,
     'STRICT GROUNDING RULES:',
@@ -267,36 +297,61 @@ async function tryOpenAIReply({ text, settings, conversation, lang }) {
     }),
   ].join('\n');
 
-  const recentMessages = (conversation.messages || []).slice(-6).map((m) => ({
-    role: m.role === 'assistant' ? 'assistant' : 'user',
-    content: m.text,
-  }));
+  const recentMessages = (conversation.messages || [])
+    .slice(-historyLimit)
+    .map((m) => ({
+      role: m.role === 'assistant' ? 'assistant' : 'user',
+      content: cleanString(String(m.text || ''), 500),
+    }))
+    .filter((m) => m.content);
 
-  try {
-    const resp = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      signal: AbortSignal.timeout(8000),
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.2,
-        max_tokens: 350,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          ...recentMessages,
-          { role: 'user', content: text },
-        ],
-      }),
-    });
-    if (!resp.ok) return null;
-    const data = await resp.json();
-    return data.choices?.[0]?.message?.content?.trim() || null;
-  } catch {
-    return null;
+  const payload = JSON.stringify({
+    model,
+    temperature: 0.2,
+    max_tokens: maxTokens,
+    messages: [
+      { role: 'system', content: systemPrompt },
+      ...recentMessages,
+      { role: 'user', content: text },
+    ],
+  });
+
+  for (let attempt = 0; attempt <= OPENAI_MAX_RETRIES; attempt += 1) {
+    try {
+      const resp = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        signal: AbortSignal.timeout(timeoutMs),
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: payload,
+      });
+
+      if (resp.ok) {
+        const data = await resp.json();
+        return data.choices?.[0]?.message?.content?.trim() || null;
+      }
+
+      const retryable = resp.status === 429 || resp.status >= 500;
+      console.warn('[OpenAI] Non-OK response:', { status: resp.status, attempt });
+      if (!retryable || attempt >= OPENAI_MAX_RETRIES) {
+        return null;
+      }
+    } catch (err) {
+      console.warn('[OpenAI] Request failed:', {
+        attempt,
+        name: err?.name,
+        message: err?.message,
+      });
+      if (attempt >= OPENAI_MAX_RETRIES) {
+        return null;
+      }
+    }
+    await new Promise((r) => setTimeout(r, 300));
   }
+
+  return null;
 }
 
 export async function handleChatMessage({
