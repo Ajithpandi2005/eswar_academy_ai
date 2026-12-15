@@ -36,11 +36,13 @@ export default function EnquiryFormSection({
   const [humanHandoffRequested, setHumanHandoffRequested] = useState(false);
   const [consentGiven, setConsentGiven] = useState(false);
   const [phoneTouched, setPhoneTouched] = useState(false);
+  const [website, setWebsite] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState({ type: '', text: '' });
   const formRef = useRef(null);
   const submitLockRef = useRef(false);
   const requestIdRef = useRef(createRequestId());
+  const formStartedAtRef = useRef(Date.now());
 
   const phoneErrorText = phoneTouched
     ? !phone
@@ -113,6 +115,8 @@ export default function EnquiryFormSection({
         humanHandoffRequested,
         consentGiven,
         clientRequestId: requestIdRef.current,
+        website,
+        formStartedAt: formStartedAtRef.current,
       });
 
       if (!res?.enquiry?._id) {
@@ -122,6 +126,7 @@ export default function EnquiryFormSection({
       setFeedback({ type: 'success', text: t.formSuccess });
       requestIdRef.current = createRequestId();
       setPhoneTouched(false);
+      setWebsite('');
       setStudentName('');
       setPhone('');
       setAge('');
@@ -130,9 +135,13 @@ export default function EnquiryFormSection({
       setHumanHandoffRequested(false);
       setConsentGiven(false);
     } catch (err) {
+      const errorText =
+        err?.status === 429 || err?.code === 'RATE_LIMITED'
+          ? t.formRateLimited || err?.message || t.formSaveErrorFallback
+          : err?.message || t.formSaveErrorFallback;
       setFeedback({
         type: 'error',
-        text: err?.message || t.formSaveErrorFallback,
+        text: errorText,
       });
     } finally {
       submitLockRef.current = false;
@@ -156,6 +165,19 @@ export default function EnquiryFormSection({
       </div>
 
       <div className="form-card-body">
+
+          <div className="hp-field-wrap" aria-hidden="true">
+            <label htmlFor="enq-website">Website</label>
+            <input
+              id="enq-website"
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+            />
+          </div>
 
           {feedback.text && (
             <div

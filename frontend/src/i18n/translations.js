@@ -241,6 +241,8 @@ export const TRANSLATIONS = {
     formPhoneRequired: 'Mobile number is required (10 digits).',
     formSaveErrorFallback:
       'Unable to save enquiry right now. Your details are kept below — please try again.',
+    formRateLimited:
+      'Too many requests. Please try again after a few minutes.',
     formCourse: 'Preferred Training Programme',
     formAge: 'Age (Optional)',
     formAgeHint: 'Voluntary — helps staff share relevant guidance.',
@@ -607,6 +609,8 @@ export const TRANSLATIONS = {
     formPhoneRequired: 'மொபைல் எண் கட்டாயம் (10 இலக்கங்கள்).',
     formSaveErrorFallback:
       'தற்போது உங்கள் விசாரணையைச் சேமிக்க முடியவில்லை. நீங்கள் உள்ளிட்ட விவரங்கள் பாதுகாப்பாக உள்ளன — மீண்டும் முயற்சிக்கவும்.',
+    formRateLimited:
+      'அதிக முறை முயற்சி செய்யப்பட்டுள்ளது. தயவுசெய்து சில நிமிடங்களுக்குப் பிறகு மீண்டும் முயற்சிக்கவும்.',
     formCourse: 'விரும்பும் பயிற்சிப் பிரிவு',
     formAge: 'வயது (விருப்பப்பட்டால்)',
     formAgeHint: 'விருப்பத் தகவல் — சரியான வழிகாட்டுதலுக்கு உதவும்.',

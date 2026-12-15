@@ -1,5 +1,11 @@
+import crypto from 'node:crypto';
 import { store } from '../config/store.js';
 import { dispatchCoachNotification } from '../services/notifications/coachNotificationService.js';
+import {
+  checkAndConsumeEnquiryRateLimits,
+  getClientIp,
+  hashIdentifier,
+} from '../services/rateLimitService.js';
 import {
   cleanRequestId,
   cleanString,
@@ -8,6 +14,34 @@ import {
   isValidStatus,
   isValidTenDigitPhone,
 } from '../utils/sanitize.js';
+
+const MIN_FILL_MS = 3000;
+const MAX_FORM_AGE_MS = 24 * 60 * 60 * 1000;
+
+function parseFormStartedAt(raw) {
+  if (raw === undefined || raw === null || raw === '') return NaN;
+  if (typeof raw === 'number') return raw;
+  if (typeof raw === 'string') {
+    const asNum = Number(raw);
+    if (Number.isFinite(asNum)) return asNum;
+    const parsed = Date.parse(raw);
+    return Number.isFinite(parsed) ? parsed : NaN;
+  }
+  return NaN;
+}
+
+function buildSilentBotResponse(body, clientRequestId) {
+  return {
+    message: 'Enquiry submitted successfully.',
+    enquiry: {
+      _id: clientRequestId || `enq_${crypto.randomUUID().replace(/-/g, '')}`,
+      studentName: cleanString(body?.studentName, 120) || 'Student',
+      course: isValidCourse(body?.course) ? body.course : 'General',
+      status: 'New',
+      createdAt: new Date().toISOString(),
+    },
+  };
+}
 
 function buildSummary(all) {
   return {
@@ -38,6 +72,34 @@ export async function submitPublicEnquiry(req, res) {
     }
 
     const body = req.body || {};
+    const clientRequestId = cleanRequestId(body.clientRequestId);
+    const clientIp = getClientIp(req);
+    const ipHashPrefix = hashIdentifier('ip', clientIp).slice(0, 12);
+
+    // 1. Honeypot check: silent 201 without saving or notifying coach
+    const honeypotValue = typeof body.website === 'string' ? body.website.trim() : '';
+    if (honeypotValue.length > 0) {
+      console.warn('[EnquirySpam] Blocked public submission', {
+        reason: 'honeypot',
+        ipHashPrefix,
+      });
+      return res.status(201).json(buildSilentBotResponse(body, clientRequestId));
+    }
+
+    // 2. Minimum fill-time check (< 3s triggers silent bot handling; absurd/future/>24h ignored)
+    const startedMs = parseFormStartedAt(body.formStartedAt);
+    if (Number.isFinite(startedMs)) {
+      const elapsedMs = Date.now() - startedMs;
+      if (elapsedMs >= 0 && elapsedMs <= MAX_FORM_AGE_MS && elapsedMs < MIN_FILL_MS) {
+        console.warn('[EnquirySpam] Blocked public submission', {
+          reason: 'min_fill_time',
+          elapsedMs,
+          ipHashPrefix,
+        });
+        return res.status(201).json(buildSilentBotResponse(body, clientRequestId));
+      }
+    }
+
     const studentName = cleanString(body.studentName, 120);
     const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
     const course = isValidCourse(body.course) ? body.course : 'General';
@@ -48,7 +110,6 @@ export async function submitPublicEnquiry(req, res) {
     const message = cleanString(body.message, 1000);
     const consentGiven = Boolean(body.consentGiven);
     const humanHandoffRequested = Boolean(body.humanHandoffRequested);
-    const clientRequestId = cleanRequestId(body.clientRequestId);
 
     let age = null;
     if (body.age !== undefined && body.age !== null && body.age !== '') {
@@ -74,6 +135,46 @@ export async function submitPublicEnquiry(req, res) {
       return res
         .status(400)
         .json({ error: 'Consent is required before storing your contact details.' });
+    }
+
+    // 3. Idempotent retry check BEFORE rate limit consumption so retries never double-count
+    if (clientRequestId) {
+      const existingEnquiry = await store.getEnquiryById(clientRequestId);
+      if (existingEnquiry) {
+        return res.status(200).json({
+          message: 'Enquiry submitted successfully.',
+          deduplicated: true,
+          enquiry: {
+            _id: existingEnquiry._id,
+            studentName: existingEnquiry.studentName,
+            phone: existingEnquiry.phone,
+            course: existingEnquiry.course,
+            status: existingEnquiry.status,
+            createdAt: existingEnquiry.createdAt,
+          },
+        });
+      }
+    }
+
+    // 4. Serverless-safe Firestore rate limits (fail-open if Firestore check errors)
+    const rateResult = await checkAndConsumeEnquiryRateLimits({
+      firestore: store.firestore,
+      clientIp,
+      phone,
+    });
+    if (!rateResult.allowed) {
+      const retryAfterSeconds = Math.max(1, Number(rateResult.retryAfterSeconds) || 60);
+      res.set('Retry-After', String(retryAfterSeconds));
+      console.warn('[RateLimit] Public enquiry blocked', {
+        ipHashPrefix: rateResult.ipHashPrefix,
+        exceededKeyTypes: rateResult.exceededKeyTypes,
+        retryAfterSeconds,
+      });
+      return res.status(429).json({
+        code: 'RATE_LIMITED',
+        retryAfterSeconds,
+        error: 'Too many requests. Please try again after a few minutes.',
+      });
     }
 
     const enquiry = await store.createEnquiry({

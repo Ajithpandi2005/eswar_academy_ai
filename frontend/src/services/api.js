@@ -127,6 +127,12 @@ async function request(path, options = {}) {
             : `Request failed (${res.status})`;
         const err = new Error(data?.error || fallbackMessage);
         err.status = res.status;
+        if (data?.code) err.code = data.code;
+        const retryHeader = res.headers.get('retry-after');
+        const retrySeconds =
+          data?.retryAfterSeconds ??
+          (retryHeader && Number.isFinite(Number(retryHeader)) ? Number(retryHeader) : null);
+        if (retrySeconds) err.retryAfterSeconds = retrySeconds;
         throw err;
       }
 
