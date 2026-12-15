@@ -3,7 +3,6 @@ import PublicLayout from '../layouts/PublicLayout.jsx';
 import Hero from '../components/Hero.jsx';
 import CoursesSection from '../components/CoursesSection.jsx';
 import TrainingHighlightsSection from '../components/TrainingHighlightsSection.jsx';
-import FacilitiesGallerySection from '../components/FacilitiesGallerySection.jsx';
 import ResultsSection from '../components/ResultsSection.jsx';
 import AnnouncementsSection from '../components/AnnouncementsSection.jsx';
 import AboutLocationSection from '../components/AboutLocationSection.jsx';
@@ -35,7 +34,7 @@ export default function HomePage({
 
     // Assign clean staggered delays per grid/container group
     const groups = document.querySelectorAll(
-      '.courses-grid, .pillars-grid, .conditioning-strip, .facilities-grid, .facilities-videos-grid, .results-records-grid, .testimonials-grid, .announcements-grid'
+      '.courses-grid, .pillars-grid, .conditioning-strip, .facilities-videos-grid, .results-records-grid, .testimonials-grid, .announcements-grid'
     );
     groups.forEach((group) => {
       const cards = group.querySelectorAll(':scope > .reveal-card');
@@ -134,11 +133,6 @@ export default function HomePage({
         t={t}
         onOpenEnquiry={() => handleHomeEnquiryJump()}
       />
-      <FacilitiesGallerySection
-        language={language}
-        videos={videos}
-        t={t}
-      />
       <ResultsSection language={language} />
       <AnnouncementsSection
         announcements={announcements}
@@ -148,6 +142,7 @@ export default function HomePage({
       />
       <AboutLocationSection
         settings={settings}
+        videos={videos}
         language={language}
         t={t}
         selectedCourse={homeSelectedCourse}

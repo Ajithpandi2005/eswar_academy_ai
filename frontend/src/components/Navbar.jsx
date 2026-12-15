@@ -153,13 +153,12 @@ export default function Navbar({
   const navItems = [
     { href: '#courses', label: t.navCourses },
     { href: '#pillars', label: isTamil ? 'சிறப்பம்சங்கள்' : 'Why Us' },
-    { href: '#facilities', label: isTamil ? 'பயிற்சி வசதிகள்' : 'Facilities' },
+    { href: '#announcements', label: t.navAnnouncements },
     { href: '#location', label: isTamil ? 'முகவரி' : 'Location' },
     { href: '#/about-coach', label: t.navAboutCoach },
   ];
 
   const mobileExtraItems = [
-    { href: '#announcements', label: t.navAnnouncements },
     { href: '#/enquiry', label: t.navEnquiry },
   ];
 

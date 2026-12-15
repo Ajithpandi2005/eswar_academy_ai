@@ -105,11 +105,6 @@ export default function Footer({
                 </a>
               </li>
               <li>
-                <a href="#facilities" onClick={(e) => handleSectionLink(e, '#facilities')}>
-                  {isTamil ? 'பயிற்சி வசதிகள்' : 'Facilities & Gallery'}
-                </a>
-              </li>
-              <li>
                 <a href="#announcements" onClick={(e) => handleSectionLink(e, '#announcements')}>
                   {t.navAnnouncements}
                 </a>
