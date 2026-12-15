@@ -792,11 +792,13 @@ a {
 .hero-stage {
   position: relative;
   z-index: 1;
+  inline-size: min(1320px, 100% - clamp(1.25rem, 3.5vw, 2rem));
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   flex: 1 1 auto;
   align-items: center;
-  gap: clamp(2rem, 4vw, 3.5rem);
+  justify-content: space-between;
+  gap: clamp(2rem, 5vw, 4.5rem);
   padding-block: clamp(2.5rem, 5.5vw, 4.5rem);
 }
 
@@ -807,7 +809,15 @@ a {
 .hero-emblem-showcase {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
+  justify-self: end;
+}
+
+@media (max-width: 960px) {
+  .hero-emblem-showcase {
+    justify-content: center;
+    justify-self: center;
+  }
 }
 
 .hero-emblem-ring {
