@@ -29,9 +29,13 @@ export default function PublicLayout({
       <main>{children}</main>
       <Footer
         settings={settings}
+        language={language}
         t={t}
+        currentView={currentView}
         onOpenAdmin={onOpenAdmin}
+        onOpenEnquiry={onOpenEnquiry}
         onOpenAboutCoach={onOpenAboutCoach}
+        onNavigateSection={onNavigateSection}
       />
     </div>
   );

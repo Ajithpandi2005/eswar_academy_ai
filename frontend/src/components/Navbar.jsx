@@ -148,25 +148,31 @@ export default function Navbar({
     }
   }
 
+  const isTamil = language === 'Tamil';
+
   const navItems = [
-    { href: '#announcements', label: t.navAnnouncements },
-    { href: '#pillars', label: t.navPillars },
     { href: '#courses', label: t.navCourses },
-    { href: '#location', label: t.navLocation },
+    { href: '#pillars', label: isTamil ? 'சிறப்பம்சங்கள்' : 'Why Us' },
+    { href: '#facilities', label: isTamil ? 'பயிற்சி வசதிகள்' : 'Facilities' },
+    { href: '#location', label: isTamil ? 'முகவரி' : 'Location' },
     { href: '#/about-coach', label: t.navAboutCoach },
+  ];
+
+  const mobileExtraItems = [
+    { href: '#announcements', label: t.navAnnouncements },
     { href: '#/enquiry', label: t.navEnquiry },
   ];
 
   return (
     <header ref={headerRef} className={`site-header${isWide ? ' is-wide' : ''}`}>
-      <div className="header-ribbon" aria-hidden="true" />
+      <div className="tricolour-hairline" aria-hidden="true" />
       <div className="container header-inner">
         <a href="#top" className="brand" onClick={(e) => handleNavClick(e, '#top')}>
           <img
             src="/eswar-logo.png"
             alt="Eswar Army Academy Logo"
-            width="48"
-            height="48"
+            width="44"
+            height="44"
             className="academy-logo academy-logo-nav"
           />
           <span className="brand-text">
@@ -187,9 +193,9 @@ export default function Navbar({
               onClick={supportsPopover ? undefined : handleFallbackToggle}
             >
               {menuOpen ? (
-                <X size={17} aria-hidden="true" />
+                <X size={18} aria-hidden="true" />
               ) : (
-                <Menu size={17} aria-hidden="true" />
+                <Menu size={18} aria-hidden="true" />
               )}
               <span>{t.navMenuLabel || 'Menu'}</span>
             </button>
@@ -197,13 +203,29 @@ export default function Navbar({
             <ul id="site-menu" ref={menuRef} className="site-menu">
               {navItems.map((item) => {
                 const isCurrent =
-                  item.href === '#/enquiry'
-                    ? currentView === 'enquiry'
-                    : item.href === '#/about-coach'
-                      ? currentView === 'about-coach'
-                      : currentView === 'public' && activeHash === item.href;
+                  item.href === '#/about-coach'
+                    ? currentView === 'about-coach'
+                    : currentView === 'public' && activeHash === item.href;
                 return (
                   <li key={item.href}>
+                    <a
+                      href={item.href}
+                      className="nav-link"
+                      aria-current={isCurrent ? 'page' : undefined}
+                      onClick={(e) => handleNavClick(e, item.href)}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                );
+              })}
+              {mobileExtraItems.map((item) => {
+                const isCurrent =
+                  item.href === '#/enquiry'
+                    ? currentView === 'enquiry'
+                    : currentView === 'public' && activeHash === item.href;
+                return (
+                  <li key={item.href} className="menu-mobile-only">
                     <a
                       href={item.href}
                       className="nav-link"
@@ -219,6 +241,16 @@ export default function Navbar({
                 <button
                   type="button"
                   className="btn btn-primary btn-sm menu-admin-btn"
+                  onClick={() => {
+                    closeMenu();
+                    onOpenEnquiry?.();
+                  }}
+                >
+                  <span>{t.navEnquiry}</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm menu-admin-btn"
                   onClick={() => {
                     closeMenu();
                     onOpenAdmin();
@@ -242,13 +274,23 @@ export default function Navbar({
               <span>{t.langSwitchLabel}</span>
             </button>
 
+            <a
+              href="#/enquiry"
+              className="btn btn-primary btn-sm btn-nav-enquire"
+              aria-current={currentView === 'enquiry' ? 'page' : undefined}
+              onClick={(e) => handleNavClick(e, '#/enquiry')}
+            >
+              {t.navEnquiry}
+            </a>
+
             <button
               type="button"
-              className="btn btn-primary btn-sm btn-nav-admin"
+              className="btn-nav-admin-icon"
               onClick={onOpenAdmin}
+              aria-label={t.navAdmin}
+              title={t.navAdmin}
             >
-              <Lock size={15} aria-hidden="true" />
-              <span>{t.navAdmin}</span>
+              <Lock size={16} aria-hidden="true" />
             </button>
           </div>
         </div>

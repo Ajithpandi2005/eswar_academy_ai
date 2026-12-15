@@ -1,53 +1,180 @@
-import { Award, Flame, MapPin, Phone, User } from 'lucide-react';
+import { Award, Clock, Lock, MapPin, MessageCircle, Phone, ShieldCheck, User } from 'lucide-react';
 
-export default function Footer({ settings, t, onOpenAdmin, onOpenAboutCoach }) {
+export default function Footer({
+  settings,
+  language = 'English',
+  t,
+  currentView = 'public',
+  onOpenAdmin,
+  onOpenEnquiry,
+  onOpenAboutCoach,
+  onNavigateSection,
+}) {
+  const isTamil = language === 'Tamil';
+  const academyName = settings?.academyName || 'ESWAR ARMY AND POLICE ACADEMY';
   const googleMapsUrl =
     settings?.googleMapsUrl || 'https://maps.app.goo.gl/K5pD86WKWCwFrZ2i6';
+  const whatsappNumber = (settings?.whatsappNumber || '9940719961').replace(/\D/g, '');
+  const phoneNumber = settings?.humanSupportContact || '8754881981';
+
+  function handleSectionLink(e, href) {
+    if (href === '#/enquiry') {
+      e.preventDefault();
+      onOpenEnquiry?.();
+      return;
+    }
+    if (href === '#/about-coach') {
+      e.preventDefault();
+      onOpenAboutCoach?.();
+      return;
+    }
+    if (currentView !== 'public' && onNavigateSection) {
+      e.preventDefault();
+      onNavigateSection(href);
+    }
+  }
 
   return (
     <footer className="site-footer">
+      <div className="tricolour-hairline" aria-hidden="true" />
       <div className="container">
-        <div className="footer-grid">
-          {/* Motivational Block */}
-          <div className="footer-motivation-box reveal-card reveal-left">
-            <div className="badge-3d badge-3d-crimson" style={{ marginBlockEnd: '0.8rem' }}>
-              <Flame size={14} aria-hidden="true" />
-              <span>{t.footerMotivationTitle}</span>
-            </div>
-            <blockquote className="footer-quote">{t.footerMotivationQuote}</blockquote>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', marginBlockStart: '1rem' }}>
+        <div className="footer-columns">
+          {/* Column 1: Brand & Mission */}
+          <div className="footer-col footer-col-brand">
+            <div className="footer-brand-lockup">
               <img
                 src="/eswar-logo.png"
                 alt="Eswar Army Academy Logo"
-                width="48"
-                height="48"
+                width="52"
+                height="52"
                 loading="lazy"
                 className="academy-logo academy-logo-footer"
               />
               <div>
-                <strong style={{ color: '#fff', display: 'block', fontSize: '1rem' }}>
-                  {settings?.academyName || 'ESWAR ARMY AND POLICE ACADEMY'}
-                </strong>
-                <small style={{ color: '#cbd5e1' }}>{t.footerRights}</small>
+                <p className="footer-brand-title">{academyName}</p>
+                <p className="footer-brand-subtitle">{t.brandSubtitle}</p>
               </div>
+            </div>
+
+            <blockquote className="footer-quote">{t.footerMotivationQuote}</blockquote>
+
+            <div className="footer-social-row" aria-label={isTamil ? 'தொடர்பு இணைப்புகள்' : 'Academy Links'}>
+              <a
+                href={`https://wa.me/91${whatsappNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-icon-link"
+                aria-label="WhatsApp"
+                title={`WhatsApp: ${whatsappNumber}`}
+              >
+                <MessageCircle size={17} aria-hidden="true" />
+              </a>
+              <a
+                href={`tel:${phoneNumber}`}
+                className="footer-icon-link"
+                aria-label={isTamil ? 'தொலைபேசி' : 'Call Academy'}
+                title={phoneNumber}
+              >
+                <Phone size={17} aria-hidden="true" />
+              </a>
+              <a
+                href={googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-icon-link"
+                aria-label="Google Maps"
+                title={isTamil ? 'வரைபடத்தில் பார்க்க' : 'View on Google Maps'}
+              >
+                <MapPin size={17} aria-hidden="true" />
+              </a>
             </div>
           </div>
 
-          {/* Coach Details Card */}
-          <aside className="footer-coach-card reveal-card reveal-right" aria-label={t.footerCoachHeading}>
-            <div className="badge-3d badge-3d-gold" style={{ marginBlockEnd: '0.75rem' }}>
-              <Award size={14} aria-hidden="true" />
-              <span>{t.footerCoachHeading}</span>
+          {/* Column 2: Quick Links */}
+          <nav className="footer-col" aria-label={isTamil ? 'விரைவு இணைப்புகள்' : 'Quick Links'}>
+            <h3 className="footer-col-heading">{isTamil ? 'விரைவு இணைப்புகள்' : 'Quick Links'}</h3>
+            <ul className="footer-link-list">
+              <li>
+                <a href="#courses" onClick={(e) => handleSectionLink(e, '#courses')}>
+                  {t.navCourses}
+                </a>
+              </li>
+              <li>
+                <a href="#pillars" onClick={(e) => handleSectionLink(e, '#pillars')}>
+                  {isTamil ? 'சிறப்பம்சங்கள்' : 'Why Choose Us'}
+                </a>
+              </li>
+              <li>
+                <a href="#facilities" onClick={(e) => handleSectionLink(e, '#facilities')}>
+                  {isTamil ? 'பயிற்சி வசதிகள்' : 'Facilities & Gallery'}
+                </a>
+              </li>
+              <li>
+                <a href="#announcements" onClick={(e) => handleSectionLink(e, '#announcements')}>
+                  {t.navAnnouncements}
+                </a>
+              </li>
+              <li>
+                <a href="#/about-coach" onClick={(e) => handleSectionLink(e, '#/about-coach')}>
+                  {t.navAboutCoach}
+                </a>
+              </li>
+              <li>
+                <a href="#/enquiry" onClick={(e) => handleSectionLink(e, '#/enquiry')}>
+                  {t.navEnquiry}
+                </a>
+              </li>
+            </ul>
+          </nav>
+
+          {/* Column 3: Training Programmes & Timings */}
+          <div className="footer-col">
+            <h3 className="footer-col-heading">{t.coursesHeading}</h3>
+            <ul className="footer-link-list">
+              <li>
+                <a href="#courses" onClick={(e) => handleSectionLink(e, '#courses')}>
+                  {t.courseLabels?.Police || 'Police Training'}
+                </a>
+              </li>
+              <li>
+                <a href="#courses" onClick={(e) => handleSectionLink(e, '#courses')}>
+                  {t.courseLabels?.Army || 'Army Training'}
+                </a>
+              </li>
+              <li>
+                <a href="#courses" onClick={(e) => handleSectionLink(e, '#courses')}>
+                  {t.courseLabels?.SSC || 'SSC Coaching'}
+                </a>
+              </li>
+            </ul>
+
+            {settings?.openingHours && (
+              <div className="footer-meta-item">
+                <Clock size={15} aria-hidden="true" />
+                <span>{settings.openingHours}</span>
+              </div>
+            )}
+
+            <div className="footer-meta-item">
+              <ShieldCheck size={15} aria-hidden="true" />
+              <span>{t.footerMotivationTitle}</span>
             </div>
+          </div>
+
+          {/* Column 4: Leadership & Contact */}
+          <aside className="footer-col footer-coach-card" aria-label={t.footerCoachHeading}>
+            <span className="section-eyebrow section-eyebrow-light">
+              <Award size={13} aria-hidden="true" />
+              <span>{t.footerCoachHeading}</span>
+            </span>
 
             <div className="coach-header-row">
-              <div className="coach-portrait-3d-wrap">
+              <div className="coach-portrait-frame">
                 <img
                   src="/coach-eswaran.jpg"
                   alt={t.footerCoachName}
-                  width="96"
-                  height="96"
+                  width="76"
+                  height="76"
                   loading="lazy"
                   className="coach-portrait-img"
                 />
@@ -62,7 +189,7 @@ export default function Footer({ settings, t, onOpenAdmin, onOpenAboutCoach }) {
 
             {settings?.humanSupportContact && (
               <div className="coach-contact-line">
-                <Phone size={15} aria-hidden="true" />
+                <Phone size={14} aria-hidden="true" />
                 <span>{settings.humanSupportContact}</span>
               </div>
             )}
@@ -71,10 +198,10 @@ export default function Footer({ settings, t, onOpenAdmin, onOpenAboutCoach }) {
               {onOpenAboutCoach && (
                 <button
                   type="button"
-                  className="btn btn-crimson btn-sm"
+                  className="btn btn-primary btn-sm"
                   onClick={onOpenAboutCoach}
                 >
-                  <User size={15} aria-hidden="true" />
+                  <User size={14} aria-hidden="true" />
                   <span>{t.footerViewCoach}</span>
                 </button>
               )}
@@ -82,16 +209,25 @@ export default function Footer({ settings, t, onOpenAdmin, onOpenAboutCoach }) {
                 href={googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-primary btn-sm"
+                className="btn btn-secondary btn-sm"
               >
-                <MapPin size={15} aria-hidden="true" />
+                <MapPin size={14} aria-hidden="true" />
                 <span>Google Maps</span>
               </a>
-              <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenAdmin}>
-                {t.navAdmin}
-              </button>
             </div>
           </aside>
+        </div>
+
+        <div className="footer-bottom-bar">
+          <small className="footer-copyright">{t.footerRights}</small>
+          <button
+            type="button"
+            className="footer-admin-link"
+            onClick={onOpenAdmin}
+          >
+            <Lock size={13} aria-hidden="true" />
+            <span>{t.navAdmin}</span>
+          </button>
         </div>
       </div>
     </footer>
