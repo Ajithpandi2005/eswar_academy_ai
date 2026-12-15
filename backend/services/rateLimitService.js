@@ -18,6 +18,9 @@ export const DEFAULT_CHAT_IP_10M_LIMIT = 20;
 export const DEFAULT_CHAT_IP_24H_LIMIT = 200;
 export const DEFAULT_CHAT_SESSION_1H_LIMIT = 30;
 
+export const DEFAULT_WA_SENDER_1H_LIMIT = 30;
+export const DEFAULT_CHAT_DAILY_GLOBAL_CAP = 2000;
+
 const defaultMemoryBuckets = new Map();
 let warnedMissingProdSalt = false;
 
@@ -36,6 +39,11 @@ export function getRateLimitThresholds() {
     chatIp10m: parsePositiveIntEnv('RATE_LIMIT_CHAT_IP_10M', DEFAULT_CHAT_IP_10M_LIMIT),
     chatIp24h: parsePositiveIntEnv('RATE_LIMIT_CHAT_IP_24H', DEFAULT_CHAT_IP_24H_LIMIT),
     chatSession1h: parsePositiveIntEnv('RATE_LIMIT_CHAT_SESSION_1H', DEFAULT_CHAT_SESSION_1H_LIMIT),
+    waSender1h: parsePositiveIntEnv('RATE_LIMIT_WA_SENDER_1H', DEFAULT_WA_SENDER_1H_LIMIT),
+    chatDailyGlobalCap: parsePositiveIntEnv(
+      'CHAT_DAILY_GLOBAL_CAP',
+      DEFAULT_CHAT_DAILY_GLOBAL_CAP
+    ),
   };
 }
 
@@ -450,5 +458,200 @@ export async function resetAdminLoginFailures({
       message: err?.message,
     });
     return { reset: false, ipHashPrefix, acctHashPrefix };
+  }
+}
+
+export async function checkAndConsumeWhatsAppSenderAiQuota({
+  firestore,
+  senderId,
+  nowMs = Date.now(),
+  memoryBuckets = defaultMemoryBuckets,
+}) {
+  const limit = getRateLimitThresholds().waSender1h;
+  const senderHash = hashIdentifier('wa_sender', senderId);
+  const bucket = Math.floor(nowMs / ONE_HOUR_MS);
+  const docId = `wasnd1h_${senderHash}_${bucket}`;
+  const expiresAtMs = (bucket + 1) * ONE_HOUR_MS + 15 * 60 * 1000;
+
+  try {
+    if (!firestore) {
+      const existing = memoryBuckets.get(docId);
+      const count = existing && existing.expiresAtMs > nowMs ? existing.count : 0;
+      const noticeSent = Boolean(existing && existing.expiresAtMs > nowMs && existing.noticeSent);
+      if (count >= limit) {
+        if (!noticeSent) {
+          memoryBuckets.set(docId, { count, noticeSent: true, expiresAtMs });
+          return { allowed: false, shouldNotify: true, count, limit };
+        }
+        return { allowed: false, shouldNotify: false, count, limit };
+      }
+      memoryBuckets.set(docId, { count: count + 1, noticeSent, expiresAtMs });
+      return { allowed: true, count: count + 1, limit };
+    }
+
+    const ref = firestore.collection(RATE_LIMITS_COLLECTION).doc(docId);
+    const txRes = await firestore.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      const data = snap.exists ? snap.data() || {} : {};
+      const count = Number(data.count || 0);
+      const noticeSent = Boolean(data.noticeSent);
+      const nowDate = new Date(nowMs);
+
+      if (count >= limit) {
+        if (!noticeSent) {
+          tx.set(
+            ref,
+            {
+              keyType: 'wa_sender_1h',
+              bucket,
+              count,
+              noticeSent: true,
+              updatedAt: nowDate,
+              expiresAt: new Date(expiresAtMs),
+            },
+            { merge: true }
+          );
+          return { allowed: false, shouldNotify: true, count, limit };
+        }
+        return { allowed: false, shouldNotify: false, count, limit };
+      }
+
+      tx.set(
+        ref,
+        {
+          keyType: 'wa_sender_1h',
+          bucket,
+          count: count + 1,
+          noticeSent,
+          updatedAt: nowDate,
+          expiresAt: new Date(expiresAtMs),
+        },
+        { merge: true }
+      );
+      return { allowed: true, count: count + 1, limit };
+    });
+
+    return txRes;
+  } catch (err) {
+    console.error('[RateLimit:WhatsAppSender] Check failed — failing open:', {
+      senderHashPrefix: senderHash.slice(0, 12),
+      message: err?.message,
+      code: err?.code,
+    });
+    return { allowed: true, failedOpen: true, limit };
+  }
+}
+
+export async function checkAndConsumeGlobalOpenAiCap({
+  firestore,
+  nowMs = Date.now(),
+  memoryBuckets = defaultMemoryBuckets,
+}) {
+  const cap = getRateLimitThresholds().chatDailyGlobalCap;
+  const utcDay = new Date(nowMs).toISOString().slice(0, 10);
+  const docId = `openai_global_${utcDay}`;
+  const dayStartMs = Date.UTC(
+    new Date(nowMs).getUTCFullYear(),
+    new Date(nowMs).getUTCMonth(),
+    new Date(nowMs).getUTCDate()
+  );
+  const expiresAtMs = dayStartMs + 2 * ONE_DAY_MS;
+  const threshold80 = Math.ceil(cap * 0.8);
+
+  try {
+    let outcome;
+
+    if (!firestore) {
+      const existing = memoryBuckets.get(docId);
+      const data = existing && existing.expiresAtMs > nowMs ? existing : { count: 0, warned80: false, warned100: false };
+      if (data.count >= cap) {
+        const triggerWarn100 = !data.warned100;
+        if (triggerWarn100) {
+          memoryBuckets.set(docId, { ...data, warned100: true, expiresAtMs });
+        }
+        outcome = { allowed: false, capReached: true, count: data.count, cap, utcDay, triggerWarn100 };
+      } else {
+        const nextCount = data.count + 1;
+        const triggerWarn80 = nextCount >= threshold80 && !data.warned80;
+        memoryBuckets.set(docId, {
+          count: nextCount,
+          warned80: data.warned80 || triggerWarn80,
+          warned100: Boolean(data.warned100),
+          expiresAtMs,
+        });
+        outcome = { allowed: true, count: nextCount, cap, utcDay, triggerWarn80 };
+      }
+    } else {
+      const ref = firestore.collection(RATE_LIMITS_COLLECTION).doc(docId);
+      outcome = await firestore.runTransaction(async (tx) => {
+        const snap = await tx.get(ref);
+        const data = snap.exists ? snap.data() || {} : {};
+        const count = Number(data.count || 0);
+        const warned80 = Boolean(data.warned80);
+        const warned100 = Boolean(data.warned100);
+        const nowDate = new Date(nowMs);
+
+        if (count >= cap) {
+          const triggerWarn100 = !warned100;
+          if (triggerWarn100) {
+            tx.set(
+              ref,
+              {
+                keyType: 'openai_global_daily',
+                day: utcDay,
+                count,
+                warned80,
+                warned100: true,
+                updatedAt: nowDate,
+                expiresAt: new Date(expiresAtMs),
+              },
+              { merge: true }
+            );
+          }
+          return { allowed: false, capReached: true, count, cap, utcDay, triggerWarn100 };
+        }
+
+        const nextCount = count + 1;
+        const triggerWarn80 = nextCount >= threshold80 && !warned80;
+        tx.set(
+          ref,
+          {
+            keyType: 'openai_global_daily',
+            day: utcDay,
+            count: nextCount,
+            warned80: warned80 || triggerWarn80,
+            warned100,
+            updatedAt: nowDate,
+            expiresAt: new Date(expiresAtMs),
+          },
+          { merge: true }
+        );
+        return { allowed: true, count: nextCount, cap, utcDay, triggerWarn80 };
+      });
+    }
+
+    if (outcome.triggerWarn80) {
+      console.warn('[OpenAICap] WARNING: Daily global OpenAI usage reached 80% threshold', {
+        utcDay,
+        count: outcome.count,
+        cap,
+      });
+    }
+    if (outcome.triggerWarn100) {
+      console.error('[OpenAICap] CRITICAL: Daily global OpenAI cap (100%) reached', {
+        utcDay,
+        count: outcome.count,
+        cap,
+      });
+    }
+
+    return outcome;
+  } catch (err) {
+    console.error('[OpenAICap] Global cap check failed — failing open:', {
+      utcDay,
+      message: err?.message,
+      code: err?.code,
+    });
+    return { allowed: true, failedOpen: true, cap, utcDay };
   }
 }

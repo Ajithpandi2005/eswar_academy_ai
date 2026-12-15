@@ -1,8 +1,16 @@
 import { store } from '../../config/store.js';
 import { cleanPhone, cleanString } from '../../utils/sanitize.js';
 import { dispatchCoachNotification } from '../notifications/coachNotificationService.js';
+import {
+  checkAndConsumeGlobalOpenAiCap,
+  checkAndConsumeWhatsAppSenderAiQuota,
+} from '../rateLimitService.js';
 
 const TAMIL_REGEX = /[\u0B80-\u0BFF]/;
+
+function countMessageLinks(text) {
+  return (String(text || '').match(/(?:https?:\/\/|www\.)[^\s<>"']+/gi) || []).length;
+}
 
 function detectCourse(text) {
   const lower = text.toLowerCase();
@@ -252,7 +260,14 @@ function parseBoundedIntEnv(name, fallback, min, max) {
 
 async function tryOpenAIReply({ text, settings, conversation, lang }) {
   const apiKey = process.env.OPENAI_API_KEY?.trim();
-  if (!apiKey) return null;
+  if (!apiKey) return { capReached: false, reply: null };
+
+  const capResult = await checkAndConsumeGlobalOpenAiCap({
+    firestore: store.firestore,
+  });
+  if (!capResult.allowed) {
+    return { capReached: true, reply: null };
+  }
 
   const model = process.env.OPENAI_MODEL?.trim() || 'gpt-4o-mini';
   const historyLimit = parseBoundedIntEnv(
@@ -330,13 +345,16 @@ async function tryOpenAIReply({ text, settings, conversation, lang }) {
 
       if (resp.ok) {
         const data = await resp.json();
-        return data.choices?.[0]?.message?.content?.trim() || null;
+        return {
+          capReached: false,
+          reply: data.choices?.[0]?.message?.content?.trim() || null,
+        };
       }
 
       const retryable = resp.status === 429 || resp.status >= 500;
       console.warn('[OpenAI] Non-OK response:', { status: resp.status, attempt });
       if (!retryable || attempt >= OPENAI_MAX_RETRIES) {
-        return null;
+        return { capReached: false, reply: null };
       }
     } catch (err) {
       console.warn('[OpenAI] Request failed:', {
@@ -345,13 +363,13 @@ async function tryOpenAIReply({ text, settings, conversation, lang }) {
         message: err?.message,
       });
       if (attempt >= OPENAI_MAX_RETRIES) {
-        return null;
+        return { capReached: false, reply: null };
       }
     }
     await new Promise((r) => setTimeout(r, 300));
   }
 
-  return null;
+  return { capReached: false, reply: null };
 }
 
 export async function handleChatMessage({
@@ -361,9 +379,11 @@ export async function handleChatMessage({
   preferredLanguage,
   externalMessageId = null,
 }) {
-  const cleanText = cleanString(messageText, 1000);
+  const cleanText = cleanString(messageText, channel === 'web' ? 500 : 1000);
   if (!cleanText) {
-    throw new Error('Message text is required');
+    const err = new Error('Message text is required');
+    err.statusCode = 400;
+    throw err;
   }
 
   const settings = await store.getSettings();
@@ -413,6 +433,32 @@ export async function handleChatMessage({
       messages,
     });
     return { reply, conversation: updated, chatbotEnabled: false };
+  }
+
+  // Refuse messages containing > 2 links before prompt/OpenAI
+  const linkCount = countMessageLinks(cleanText);
+  if (linkCount > 2) {
+    console.warn('[ChatSpam] Blocked message with >2 links', { channel, linkCount });
+    reply =
+      lang === 'Tamil'
+        ? 'பாதுகாப்பு காரணங்களுக்காக, ஒரு செய்தியில் அதிகபட்சமாக 2 இணையதள இணைப்புகள் (links) மட்டுமே அனுமதிக்கப்படும். தயவுசெய்து இணைப்புகளை நீக்கி உங்கள் கேள்வியைக் கேட்கவும் அல்லது விசாரணைப் படிவத்தைப் பயன்படுத்தவும்.'
+        : 'For security reasons, messages with more than 2 links cannot be processed. Please resend your question without extra links or use our student enquiry form.';
+    messages.push({ role: 'assistant', text: reply, timestamp: new Date().toISOString() });
+    const updated = await store.upsertConversation(sessionId, {
+      channel,
+      language: lang,
+      selectedCourse,
+      humanHandoffRequested,
+      enquiryId,
+      draftEnquiry: draft,
+      messages,
+    });
+    return {
+      reply,
+      conversation: updated,
+      chatbotEnabled: true,
+      enquirySaved: Boolean(enquiryId && draft.step === 'idle'),
+    };
   }
 
   // Human handoff request at any step
@@ -605,14 +651,54 @@ export async function handleChatMessage({
     } else if (groundedAnswer) {
       reply = groundedAnswer;
     } else {
-      const openAiReply = await tryOpenAIReply({ text: cleanText, settings, conversation, lang });
-      if (openAiReply) {
-        reply = openAiReply;
-      } else {
-        reply =
-          lang === 'Tamil'
-            ? 'இந்தத் தகவல் எங்கள் உறுதிப்படுத்தப்பட்ட தரவுகளில் இல்லை. எங்கள் அகாடமி குழு இதை உறுதிப்படுத்தும். பயிற்சி விவரங்களுக்கு Police, Army, அல்லது SSC எனத் தட்டச்சு செய்யவும் அல்லது "பணியாளருடன் பேச" எனக் கேளுங்கள்.'
-            : 'I can only share verified academy information, and our team will confirm this detail for you. Ask about Police, Army, SSC, location, or type "register" to leave an enquiry (or "talk to staff" for human assistance).';
+      let handleViaOpenAi = true;
+
+      if (channel === 'whatsapp') {
+        const senderId = String(sessionId || '').startsWith('wa:')
+          ? String(sessionId).slice(3)
+          : String(sessionId || '');
+        const waQuota = await checkAndConsumeWhatsAppSenderAiQuota({
+          firestore: store.firestore,
+          senderId,
+        });
+        if (!waQuota.allowed) {
+          handleViaOpenAi = false;
+          if (!waQuota.shouldNotify) {
+            return {
+              reply: '',
+              suppressReply: true,
+              conversation,
+              chatbotEnabled: true,
+              enquirySaved: Boolean(enquiryId && draft.step === 'idle'),
+            };
+          }
+          reply =
+            lang === 'Tamil'
+              ? 'நீங்கள் பல கேள்விகளை அனுப்பியுள்ளீர்கள். சற்று நேரம் கழித்து மீண்டும் முயற்சிக்கவும், அல்லது நேரடி உதவிக்கு "பணியாளருடன் பேச" எனத் தட்டச்சு செய்யவும்.'
+              : 'You have reached the hourly AI reply limit on WhatsApp. Please try again later, or type "register" to submit your enquiry to our team.';
+        }
+      }
+
+      if (handleViaOpenAi) {
+        const openAiResult = await tryOpenAIReply({
+          text: cleanText,
+          settings,
+          conversation,
+          lang,
+        });
+        if (openAiResult.capReached) {
+          reply =
+            lang === 'Tamil'
+              ? 'இன்றைய தானியங்கி AI பதில்களின் வரம்பு முடிந்துவிட்டது. தயவுசெய்து இணையதளத்தில் உள்ள விசாரணைப் படிவத்தை (Enquiry Form) பயன்படுத்தவும், அல்லது Police, Army, SSC எனத் தட்டச்சு செய்யவும்.'
+              : 'Our automated AI assistant has reached today’s daily limit. Please submit your details using our Student Enquiry Form (or type "register", "Police", "Army", or "SSC") and our team will assist you directly.';
+        } else if (openAiResult.reply) {
+          reply = openAiResult.reply;
+        } else {
+          reply =
+            lang === 'Tamil'
+              ? 'இந்தத் தகவல் எங்கள் உறுதிப்படுத்தப்பட்ட தரவுகளில் இல்லை. எங்கள் அகாடமி குழு இதை உறுதிப்படுத்தும். பயிற்சி விவரங்களுக்கு Police, Army, அல்லது SSC எனத் தட்டச்சு செய்யவும் அல்லது "பணியாளருடன் பேச" எனக் கேளுங்கள்.'
+              : 'I can only share verified academy information, and our team will confirm this detail for you. Ask about Police, Army, SSC, location, or type "register" to leave an enquiry (or "talk to staff" for human assistance).';
+        }
       }
     }
   }

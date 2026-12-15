@@ -13,8 +13,10 @@ dotenv.config({
 
 import { store } from './config/store.js';
 import { warnIfRateLimitSaltMissing } from './services/rateLimitService.js';
+import { warnIfWhatsAppSecretMissing } from './routes/whatsappRoutes.js';
 
 warnIfRateLimitSaltMissing();
+warnIfWhatsAppSecretMissing();
 
 import authRoutes from './routes/authRoutes.js';
 import enquiryRoutes from './routes/enquiryRoutes.js';
@@ -131,7 +133,10 @@ const globalJsonParser = express.json({
 });
 
 app.use((req, res, next) => {
-  if (req.path === '/api/enquiries/public' && req.method === 'POST') {
+  if (
+    req.method === 'POST' &&
+    (req.path === '/api/enquiries/public' || req.path === '/api/whatsapp/webhook')
+  ) {
     return next();
   }
   return globalJsonParser(req, res, next);

@@ -67,8 +67,14 @@ export async function postWebChatMessage(req, res) {
       messages: result.conversation?.messages || [],
     });
   } catch (err) {
-    console.error('[Chat] Error:', err);
-    return res.status(400).json({ error: err.message || 'Chat request failed.' });
+    console.error('[Chat] Error:', {
+      message: err?.message,
+      code: err?.code,
+    });
+    if (err?.statusCode === 400) {
+      return res.status(400).json({ error: 'Invalid chat message request.' });
+    }
+    return res.status(500).json({ error: 'Unable to process your message right now. Please try again.' });
   }
 }
 
