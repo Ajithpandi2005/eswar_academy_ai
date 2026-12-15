@@ -56,6 +56,7 @@ export default function Footer({
               </div>
             </div>
 
+            <p className="footer-dual-line">{t.aboutPhysicalAcademicLine}</p>
             <blockquote className="footer-quote">{t.footerMotivationQuote}</blockquote>
 
             <div className="footer-social-row" aria-label={isTamil ? 'தொடர்பு இணைப்புகள்' : 'Academy Links'}>

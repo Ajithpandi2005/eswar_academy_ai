@@ -130,6 +130,7 @@ export default function AboutCoachPage({
 
               <h1 id="about-coach-heading">{t.aboutCoachTitle}</h1>
               <p className="coach-details-subtitle">{t.aboutCoachSubtitle}</p>
+              <p className="coach-dual-note">{t.aboutPhysicalAcademicLine}</p>
 
               <div className="coach-story-box">
                 <p>{t.aboutCoachStoryP1}</p>

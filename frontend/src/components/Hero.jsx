@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Award, ClipboardList, MessageSquare, ShieldCheck, Users } from 'lucide-react';
+import { Activity, Award, BookOpen, ClipboardList, MessageSquare, ShieldCheck, Users } from 'lucide-react';
 
 function AnimatedCount({ target, suffix = '' }) {
   const [value, setValue] = useState(target);
@@ -91,7 +91,19 @@ export default function Hero({ settings, language = 'English', t, onOpenChat, on
           </div>
 
           <h1 className="hero-title">{t.heroTitle}</h1>
+          <p className="hero-dual-support">{t.heroSupportLine}</p>
           <p className="hero-subtitle">{t.heroSubtitle}</p>
+
+          <div className="hero-track-chips" aria-label={t.bodyMindHeading}>
+            <span className="hero-track-chip">
+              <Activity size={14} aria-hidden="true" />
+              <span>{t.chipPhysicalTraining}</span>
+            </span>
+            <span className="hero-track-chip">
+              <BookOpen size={14} aria-hidden="true" />
+              <span>{t.chipAcademicCoaching}</span>
+            </span>
+          </div>
 
           <div className="hero-actions">
             <a

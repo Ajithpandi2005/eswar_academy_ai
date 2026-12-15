@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import PublicLayout from '../layouts/PublicLayout.jsx';
 import Hero from '../components/Hero.jsx';
+import CompleteTrainingSection from '../components/CompleteTrainingSection.jsx';
 import CoursesSection from '../components/CoursesSection.jsx';
 import TrainingHighlightsSection from '../components/TrainingHighlightsSection.jsx';
 import AnnouncementsSection from '../components/AnnouncementsSection.jsx';
@@ -33,7 +34,7 @@ export default function HomePage({
 
     // Assign clean staggered delays per grid/container group
     const groups = document.querySelectorAll(
-      '.courses-grid, .pillars-grid, .conditioning-strip, .facilities-videos-grid, .announcements-grid'
+      '.dual-training-grid, .courses-grid, .pillars-grid, .conditioning-strip, .facilities-videos-grid, .announcements-grid'
     );
     groups.forEach((group) => {
       const cards = group.querySelectorAll(':scope > .reveal-card');
@@ -121,6 +122,11 @@ export default function HomePage({
         t={t}
         onOpenChat={() => handleOpenChat()}
         onOpenEnquiry={() => handleHomeEnquiryJump()}
+      />
+      <CompleteTrainingSection
+        t={t}
+        onOpenEnquiry={() => handleHomeEnquiryJump()}
+        onOpenChat={() => handleOpenChat()}
       />
       <AnnouncementsSection
         announcements={announcements}

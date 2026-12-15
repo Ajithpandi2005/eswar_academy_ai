@@ -90,6 +90,8 @@ export default function EnquiryPage({
                 <h2>{t.enquirySideTitle}</h2>
               </div>
 
+              <p className="enquiry-dual-note">{t.aboutPhysicalAcademicLine}</p>
+
               <ul className="enquiry-side-list">
                 {(t.enquirySidePoints || []).map((point) => (
                   <li key={point}>

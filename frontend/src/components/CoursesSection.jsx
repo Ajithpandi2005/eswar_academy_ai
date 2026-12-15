@@ -1,4 +1,4 @@
-import { ShieldCheck, Medal, BookOpenCheck, MessageSquare, ArrowRight } from 'lucide-react';
+import { Activity, ShieldCheck, Medal, BookOpenCheck, MessageSquare, ArrowRight } from 'lucide-react';
 
 const COURSE_META = [
   {
@@ -6,24 +6,24 @@ const COURSE_META = [
     icon: ShieldCheck,
     image: '/course-police-3d.jpg',
     shortTag: 'TNUSRB / State Police',
-    enFocus: 'Physical events (1500m, rope climb, long jump) & TNUSRB written coaching.',
-    taFocus: 'உடற்தகுதி நிகழ்வுகள் (1500 மீ, கயிறு ஏறுதல்) மற்றும் TNUSRB எழுத்துத் தேர்வு பயிற்சி.',
+    enFocus: 'Combined physical conditioning and written examination coaching for Police aspirants.',
+    taFocus: 'காவல்துறைத் தேர்வர்களுக்கு உடற்தகுதிப் பயிற்சி மற்றும் எழுத்துத் தேர்வு வழிகாட்டுதல்.',
   },
   {
     key: 'Army',
     icon: Medal,
     image: '/course-army-3d.jpg',
     shortTag: 'Indian Army / Agniveer',
-    enFocus: '1600m rally sprint pacing, pull-up mastery, and Agniveer CEE written readiness.',
-    taFocus: '1600 மீ ஓட்டம், புல்-அப்ஸ் மற்றும் Agniveer CEE எழுத்துத் தேர்வுக்கான சிறப்புப் பயிற்சி.',
+    enFocus: 'Combined physical conditioning and written examination coaching for Army aspirants.',
+    taFocus: 'இந்திய ராணுவத் தேர்வர்களுக்கு உடற்தகுதிப் பயிற்சி மற்றும் எழுத்துத் தேர்வு வழிகாட்டுதல்.',
   },
   {
     key: 'SSC',
     icon: BookOpenCheck,
     image: '/course-ssc-3d.jpg',
     shortTag: 'SSC GD / CHSL / CGL',
-    enFocus: 'Structured CBT mock practice, reasoning, aptitude & CAPF PET physical conditioning.',
-    taFocus: 'SSC CBT தேர்வுப் பயிற்சி, கணிதம், காரணவியல் மற்றும் CAPF உடற்தகுதிப் பயிற்சி.',
+    enFocus: 'Combined physical conditioning and written examination coaching for SSC aspirants.',
+    taFocus: 'SSC தேர்வர்களுக்கு உடற்தகுதிப் பயிற்சி மற்றும் எழுத்துத் தேர்வு வழிகாட்டுதல்.',
   },
 ];
 
@@ -72,6 +72,17 @@ export default function CoursesSection({
                 </div>
                 <span className="course-icon" aria-hidden="true">
                   <Icon size={22} />
+                </span>
+              </div>
+
+              <div className="course-dual-tags" aria-label={t.bodyMindHeading}>
+                <span className="course-dual-tag">
+                  <Activity size={13} aria-hidden="true" />
+                  <span>{t.chipPhysicalTraining}</span>
+                </span>
+                <span className="course-dual-tag">
+                  <BookOpenCheck size={13} aria-hidden="true" />
+                  <span>{t.chipWrittenExam}</span>
                 </span>
               </div>
 

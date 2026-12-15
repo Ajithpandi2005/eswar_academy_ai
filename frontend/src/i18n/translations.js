@@ -68,7 +68,7 @@ export const TRANSLATIONS = {
       },
       {
         title: 'Defence Preparation',
-        desc: 'Focused readiness for Army, Police & SSC tracks.',
+        desc: 'Physical fitness and written exam coaching under one roof.',
         image: '/pillars/pillar-defence.jpg',
         badge: 'All-Round Prep',
         longDesc:
@@ -340,6 +340,26 @@ export const TRANSLATIONS = {
         caption: 'Proud Army uniform portrait reflecting the lifelong discipline behind Eswar Academy.',
       },
     ],
+    heroSupportLine:
+      'Complete preparation for Police, Army and SSC: Physical Training + Written Exam Coaching.',
+    chipPhysicalTraining: 'Physical Training',
+    chipAcademicCoaching: 'Academic Coaching',
+    chipWrittenExam: 'Written Exam Coaching',
+    bodyMindEyebrow: 'Dual-Track Preparation',
+    bodyMindHeading: 'Complete Training: Body and Mind',
+    bodyMindSubheading:
+      'Structured physical conditioning and written examination coaching combined under one academy for Police, Army, and SSC aspirants.',
+    bodyMindPhysicalTitle: 'Physical Training',
+    bodyMindPhysicalDesc:
+      'Daily structured drills, running training, strength training, endurance development, and regimented discipline aligned with Police, Army, and SSC physical standards.',
+    bodyMindPhysicalPlaceholder: '[Placeholder: Add exact physical events & ground schedule]',
+    bodyMindAcademicTitle: 'Academic Coaching / Written Exam Preparation',
+    bodyMindAcademicDesc:
+      'Dedicated classroom and written examination coaching for Police, Army, and SSC aspirants to prepare alongside daily physical training.',
+    bodyMindAcademicPlaceholder: '[Placeholder: Add exact subjects & classroom schedule]',
+    bodyMindConnector: 'One academy. Complete preparation.',
+    aboutPhysicalAcademicLine:
+      'ESWAR ARMY AND POLICE ACADEMY provides both physical training and academic written exam coaching for Police, Army, and SSC aspirants.',
   },
   Tamil: {
     brandSubtitle: 'உங்கள் கனவு, எங்கள் இலக்கு · 2016 முதல்',
@@ -410,7 +430,7 @@ export const TRANSLATIONS = {
       },
       {
         title: 'பாதுகாப்புப் பயிற்சி (Defence Prep)',
-        desc: 'ராணுவம், போலீஸ் மற்றும் SSC பிரிவுகளுக்கான முழுமையான தயாரிப்பு.',
+        desc: 'உடற்தகுதிப் பயிற்சியும் எழுத்துத் தேர்வுப் பயிற்சியும் ஒரே கூரையின் கீழ்.',
         image: '/pillars/pillar-defence.jpg',
         badge: 'முழுப் பயிற்சி',
         longDesc:
@@ -682,5 +702,27 @@ export const TRANSLATIONS = {
         caption: 'அகாடமியின் ஒழுக்கத்திற்கும் உறுதிக்கும் அடித்தளமாக இருக்கும் பெருமைமிகு ராணுவச் சீருடைப் படம்.',
       },
     ],
+    heroSupportLine:
+      'போலீஸ், இந்திய ராணுவம் மற்றும் SSC தேர்வுகளுக்கான முழுமையான பயிற்சி: உடற்தகுதிப் பயிற்சி + எழுத்துத் தேர்வுப் பயிற்சி.',
+    chipPhysicalTraining: 'உடற்தகுதிப் பயிற்சி',
+    chipAcademicCoaching: 'எழுத்துத் தேர்வுப் பயிற்சி',
+    chipWrittenExam: 'எழுத்துத் தேர்வுப் பயிற்சி',
+    bodyMindEyebrow: 'இருவழி முழுமையான தயாரிப்பு',
+    bodyMindHeading: 'முழுமையான பயிற்சி: உடல் வலிமை & அறிவுத் திறன்',
+    bodyMindSubheading:
+      'போலீஸ், இந்திய ராணுவம் மற்றும் SSC மாணவர்களுக்கு மைதான உடற்தகுதிப் பயிற்சியும் எழுத்துத் தேர்வுப் பயிற்சியும் ஒரே அகாடமியில் வழங்கப்படுகின்றன.',
+    bodyMindPhysicalTitle: 'உடற்தகுதிப் பயிற்சி',
+    bodyMindPhysicalDesc:
+      'போலீஸ், இந்திய ராணுவம் மற்றும் SSC உடற்தகுதித் தரநிலைக்கேற்ப தினசரி ஓட்டப் பயிற்சி, வலிமைப் பயிற்சி, சகிப்புத்தன்மை மற்றும் கட்டுப்பாடான ஒழுக்கப் பயிற்சிகள் வழங்கப்படுகின்றன.',
+    bodyMindPhysicalPlaceholder:
+      '[நிரப்ப வேண்டும்: துல்லியமான உடற்தகுதி நிகழ்வுகள் & மைதான நேரத்தைச் சேர்க்கவும்]',
+    bodyMindAcademicTitle: 'எழுத்துத் தேர்வுப் பயிற்சி (Academic Coaching)',
+    bodyMindAcademicDesc:
+      'தினசரி உடற்தகுதிப் பயிற்சியுடன் சேர்த்து போலீஸ், இந்திய ராணுவம் மற்றும் SSC போட்டித் தேர்வுகளுக்கான முழுமையான எழுத்துத் தேர்வு வழிகாட்டுதல் வழங்கப்படுகிறது.',
+    bodyMindAcademicPlaceholder:
+      '[நிரப்ப வேண்டும்: பாடத்திட்டப் பிரிவுகள் & வகுப்பு நேர அட்டவணையைச் சேர்க்கவும்]',
+    bodyMindConnector: 'ஒரே அகாடமி. முழுமையான தயாரிப்பு.',
+    aboutPhysicalAcademicLine:
+      'ESWAR ARMY AND POLICE ACADEMY போலீஸ், இந்திய ராணுவம் மற்றும் SSC மாணவர்களுக்கு உடற்தகுதிப் பயிற்சி மற்றும் எழுத்துத் தேர்வுப் பயிற்சி ஆகிய இரண்டையும் ஒருங்கே வழங்குகிறது.',
   },
 };
