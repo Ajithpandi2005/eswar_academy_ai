@@ -122,6 +122,12 @@ export default function HomePage({
         onOpenChat={() => handleOpenChat()}
         onOpenEnquiry={() => handleHomeEnquiryJump()}
       />
+      <AnnouncementsSection
+        announcements={announcements}
+        t={t}
+        onSelectCourseForForm={handleHomeEnquiryJump}
+        onAskAnnouncement={(title) => handleOpenChat(`Tell me more about: ${title}`)}
+      />
       <CoursesSection
         language={language}
         t={t}
@@ -131,12 +137,6 @@ export default function HomePage({
       <TrainingHighlightsSection
         t={t}
         onOpenEnquiry={() => handleHomeEnquiryJump()}
-      />
-      <AnnouncementsSection
-        announcements={announcements}
-        t={t}
-        onSelectCourseForForm={handleHomeEnquiryJump}
-        onAskAnnouncement={(title) => handleOpenChat(`Tell me more about: ${title}`)}
       />
       <AboutLocationSection
         settings={settings}

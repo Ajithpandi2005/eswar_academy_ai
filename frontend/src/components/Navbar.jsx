@@ -151,9 +151,9 @@ export default function Navbar({
   const isTamil = language === 'Tamil';
 
   const navItems = [
+    { href: '#announcements', label: t.navAnnouncements },
     { href: '#courses', label: t.navCourses },
     { href: '#pillars', label: isTamil ? 'சிறப்பம்சங்கள்' : 'Why Us' },
-    { href: '#announcements', label: t.navAnnouncements },
     { href: '#location', label: isTamil ? 'முகவரி' : 'Location' },
     { href: '#/about-coach', label: t.navAboutCoach },
   ];
