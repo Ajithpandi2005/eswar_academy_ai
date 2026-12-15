@@ -1,53 +1,119 @@
 :root {
-  /* ESWAR Academy — Indian Tricolour Colour Theme */
-  --color-primary: #0B1F3A;
-  --color-primary-dark: #061426;
-  --color-primary-soft: #183657;
+  /* ========================================================================
+     ESWAR ACADEMY — Institutional Design System Tokens
+     ======================================================================== */
 
-  --color-saffron: #FF9933;
-  --color-saffron-light: #FFF1E2;
+  /* 1. Brand & Accent Colours (Strictly Limited) */
+  --color-navy-950: #061326;
+  --color-navy-900: #0B1F3A;
+  --color-navy-800: #132D52;
+  --color-navy-700: #1D3E6E;
 
-  --color-green: #138808;
-  --color-green-light: #EAF5E8;
+  --color-gold-600: #B08B36;
+  --color-gold-500: #C9A24B;
+  --color-gold-400: #D8B76A;
+  --color-gold-100: #F7F1E3;
 
-  --color-chakra-blue: #000080;
+  --color-olive-900: #273828;
+  --color-olive-700: #39503B;
+  --color-olive-100: #EDF2ED;
 
-  --color-background: #F7F9FC;
+  /* Tricolour Hairline Details Only (Never large colour blocks) */
+  --color-tricolour-saffron: #FF9933;
+  --color-tricolour-white: #FFFFFF;
+  --color-tricolour-green: #138808;
+  --tricolour-hairline: linear-gradient(90deg, #FF9933 0%, #FFFFFF 50%, #138808 100%);
+
+  /* 2. Neutrals */
+  --color-bg: #F8FAFC;
   --color-surface: #FFFFFF;
-  --color-border: #E5EAF0;
+  --color-surface-muted: #F1F5F9;
+  --color-border: #E2E8F0;
+  --color-border-strong: #CBD5E1;
+  --color-text: #111827;
+  --color-text-muted: #475569;
 
-  --color-text: #17212F;
-  --color-text-muted: #64748B;
+  /* 3. Semantic Status */
+  --color-success: #15803D;
+  --color-success-bg: #DCFCE7;
+  --color-danger: #B91C1C;
+  --color-danger-bg: #FEF2F2;
 
-  /* Semantic Theme Aliases */
-  --bg: var(--color-background);
+  /* 4. Typography Stacks */
+  --font-brand: 'Cinzel', 'Noto Serif Tamil', Georgia, serif;
+  --font-heading: 'Playfair Display', 'Noto Serif Tamil', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
+
+  /* Fluid Type Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: clamp(1.45rem, 1.2rem + 1vw, 1.85rem);
+  --text-3xl: clamp(1.8rem, 1.35rem + 1.6vw, 2.55rem);
+  --text-hero: clamp(2.25rem, 1.5rem + 2.8vw, 3.85rem);
+
+  /* 5. Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3.5rem;
+  --space-16: clamp(3.5rem, 6.5vw, 5.5rem);
+
+  /* 6. Radii, Shadows & Motion */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 2px 10px rgba(6, 19, 38, 0.06);
+  --shadow-md: 0 12px 32px rgba(6, 19, 38, 0.1);
+  --shadow-lg: 0 24px 52px rgba(6, 19, 38, 0.18);
+
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-base: 260ms;
+  --duration-slow: 560ms;
+
+  /* 7. Legacy Token Aliases (Keep components stable across phases) */
+  --color-primary: var(--color-navy-900);
+  --color-primary-dark: var(--color-navy-950);
+  --color-primary-soft: var(--color-navy-800);
+  --color-saffron: var(--color-gold-500);
+  --color-saffron-light: var(--color-gold-100);
+  --color-green: var(--color-olive-700);
+  --color-green-light: var(--color-olive-100);
+  --color-chakra-blue: var(--color-navy-800);
+  --color-background: var(--color-bg);
+  --bg: var(--color-bg);
   --surface: var(--color-surface);
-  --surface-alt: #EDF2F8;
-  --navy: var(--color-primary);
-  --navy-soft: var(--color-primary-soft);
-  --olive: var(--color-green);
-  --olive-light: var(--color-green-light);
-  --crimson: #138808;
-  --crimson-dark: #0E6906;
-  --gold: var(--color-saffron);
-  --gold-soft: var(--color-saffron-light);
-  --chakra: var(--color-chakra-blue);
-  --wa-dark: #0B1F3A;
-  --wa-teal: #138808;
-  --wa-bubble: #EAF5E8;
+  --surface-alt: var(--color-surface-muted);
+  --navy: var(--color-navy-900);
+  --navy-soft: var(--color-navy-800);
+  --olive: var(--color-olive-700);
+  --olive-light: var(--color-olive-100);
+  --crimson: var(--color-navy-900);
+  --crimson-dark: var(--color-navy-950);
+  --gold: var(--color-gold-500);
+  --gold-soft: var(--color-gold-100);
+  --chakra: var(--color-navy-800);
+  --wa-dark: var(--color-navy-900);
+  --wa-teal: var(--color-navy-800);
+  --wa-bubble: var(--color-surface-muted);
   --text: var(--color-text);
   --text-muted: var(--color-text-muted);
   --border: var(--color-border);
-  --border-strong: #CBD5E1;
-  --danger: #DC2626;
-  --danger-bg: #FEF2F2;
-  --success: var(--color-green);
-  --success-bg: var(--color-green-light);
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --shadow-sm: 0 2px 8px rgba(11, 31, 58, 0.06);
-  --shadow-md: 0 10px 30px rgba(11, 31, 58, 0.12);
+  --border-strong: var(--color-border-strong);
+  --danger: var(--color-danger);
+  --danger-bg: var(--color-danger-bg);
+  --success: var(--color-success);
+  --success-bg: var(--color-success-bg);
 }
 
 *,
@@ -70,26 +136,49 @@ html {
 body {
   margin: 0;
   overflow-x: clip;
-  font-family: 'Inter', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
-  background-color: var(--color-background);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='1.1' fill='%230B1F3A' fill-opacity='0.045'/%3E%3C/svg%3E"),
-    radial-gradient(circle at 8% 12%, rgba(255, 153, 51, 0.07), transparent 36%),
-    radial-gradient(circle at 92% 38%, rgba(19, 136, 8, 0.06), transparent 40%),
-    radial-gradient(circle at 88% 88%, rgba(0, 0, 128, 0.04), transparent 34%),
-    linear-gradient(180deg, #FFFFFF 0%, #F7F9FC 55%, #FFFFFF 100%);
-  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  background-color: var(--color-bg);
+  color: var(--color-text);
   line-height: 1.65;
   min-block-size: 100dvh;
+  -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
 }
 
 h1,
 h2,
 h3,
+h4 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
 .brand-title,
+.section-eyebrow {
+  font-family: var(--font-brand);
+}
+
+.section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-gold-600);
+}
+
+.tricolour-hairline {
+  block-size: 2px;
+  inline-size: 100%;
+  background: var(--tricolour-hairline);
+}
+
 .btn {
-  font-family: 'Outfit', 'Noto Sans Tamil', system-ui, sans-serif;
+  font-family: var(--font-body);
 }
 
 img,
