@@ -6,6 +6,7 @@ import CoursesSection from '../components/CoursesSection.jsx';
 import TrainingHighlightsSection from '../components/TrainingHighlightsSection.jsx';
 import AnnouncementsSection from '../components/AnnouncementsSection.jsx';
 import AboutLocationSection from '../components/AboutLocationSection.jsx';
+import AcademyVideosSection from '../components/AcademyVideosSection.jsx';
 import WhatsAppChatWidget from '../components/WhatsAppChatWidget.jsx';
 
 export default function HomePage({
@@ -123,11 +124,6 @@ export default function HomePage({
         onOpenChat={() => handleOpenChat()}
         onOpenEnquiry={() => handleHomeEnquiryJump()}
       />
-      <CompleteTrainingSection
-        t={t}
-        onOpenEnquiry={() => handleHomeEnquiryJump()}
-        onOpenChat={() => handleOpenChat()}
-      />
       <AnnouncementsSection
         announcements={announcements}
         t={t}
@@ -146,10 +142,19 @@ export default function HomePage({
       />
       <AboutLocationSection
         settings={settings}
-        videos={videos}
         language={language}
         t={t}
         selectedCourse={homeSelectedCourse}
+      />
+      <CompleteTrainingSection
+        t={t}
+        onOpenEnquiry={() => handleHomeEnquiryJump()}
+        onOpenChat={() => handleOpenChat()}
+      />
+      <AcademyVideosSection
+        videos={videos}
+        language={language}
+        t={t}
       />
       <WhatsAppChatWidget
         isOpen={chatOpen}
