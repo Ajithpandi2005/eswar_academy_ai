@@ -71,20 +71,6 @@ export default function AboutCoachPage({
       onNavigateSection={onNavigateSection}
     >
       <div className="about-coach-stage">
-        {/* Layered 2D Tactical Graphic Design Backdrop */}
-        <div className="coach-graphic-backdrop" aria-hidden="true">
-          <div className="coach-graphic-grid" />
-          <div className="coach-graphic-orb coach-graphic-orb-gold" />
-          <div className="coach-graphic-orb coach-graphic-orb-emerald" />
-          <div className="coach-graphic-ring coach-graphic-ring-outer" />
-          <div className="coach-graphic-ring coach-graphic-ring-inner" />
-          <img
-            src="/eswar-logo.png"
-            alt=""
-            className="coach-graphic-crest-watermark"
-          />
-        </div>
-
         <div className="container about-coach-content">
           <div className="coach-page-topbar">
             <button

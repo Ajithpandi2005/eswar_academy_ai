@@ -9,7 +9,7 @@
   --color-navy-800: #132D52;
   --color-navy-700: #1D3E6E;
 
-  --color-gold-600: #B08B36;
+  --color-gold-600: #85641A;
   --color-gold-500: #C9A24B;
   --color-gold-400: #D8B76A;
   --color-gold-100: #F7F1E3;
@@ -156,12 +156,82 @@ body {
   overflow-x: clip;
   font-family: var(--font-body);
   font-size: var(--text-base);
-  background-color: var(--color-bg);
+  background-color: var(--color-navy-950);
   color: var(--color-text);
   line-height: 1.65;
   min-block-size: 100dvh;
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
+}
+
+/* Global Single Fixed Public Background Layer (No iOS background-attachment:fixed bugs) */
+.public-site-shell {
+  position: relative;
+  isolation: isolate;
+  min-block-size: 100dvh;
+}
+
+.public-main-stage {
+  position: relative;
+  z-index: 1;
+}
+
+.site-bg-fixed {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  inline-size: 100%;
+  block-size: 100lvh;
+  min-block-size: 100svh;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: #061326;
+}
+
+.site-bg-picture {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.site-bg-photo {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(0.7) brightness(0.8);
+  transform: translate3d(0, 0, 0) scale(1.01);
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  @keyframes siteBgGentleScale {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1.01);
+    }
+    100% {
+      transform: translate3d(0, 0, 0) scale(1.05);
+    }
+  }
+
+  .site-bg-photo {
+    animation: siteBgGentleScale 32s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+}
+
+.site-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(6, 19, 38, 0.82), rgba(11, 31, 58, 0.90));
+  pointer-events: none;
+}
+
+@media (prefers-reduced-data: reduce) {
+  .site-bg-picture {
+    display: none;
+  }
 }
 
 h1,
@@ -753,6 +823,7 @@ a {
 /* Hero Section — Full-Screen Cinematic Navy & Brass Command */
 .hero-cinematic {
   position: relative;
+  z-index: 1;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -1126,8 +1197,8 @@ a {
 
 /* Training Pillars & Conditioning Section — Clean Navy & Gold Institutional Cards */
 .pillars-section {
-  background-color: var(--color-surface);
-  border-block-end: 1px solid var(--color-border);
+  background: transparent;
+  border: 0;
 }
 
 .pillars-grid {
@@ -1244,12 +1315,78 @@ a {
 
 /* Sections & Headings */
 .section {
-  padding-block: var(--section-padding-y);
+  padding-block: clamp(1.35rem, 3vw, 2.5rem);
 }
 
 .section-alt {
-  background-color: var(--color-background);
-  border-block-start: 1px solid var(--color-border);
+  background: transparent;
+  border: 0;
+}
+
+/* Semi-Opaque Readability Panels Over Global Navy Background */
+.public-site-shell .announcements-section > .container,
+.public-site-shell .courses-section > .container,
+.public-site-shell .pillars-section > .container,
+.public-site-shell #location > .container,
+.public-site-shell #videos > .container,
+.public-site-shell .enquiry-page-main > .container,
+.public-site-shell .about-coach-stage > .about-coach-content {
+  background: rgba(248, 250, 252, 0.94);
+  border: 1px solid rgba(203, 213, 225, 0.72);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.25rem, 3.2vw, 2.75rem);
+  box-shadow: var(--shadow-md);
+}
+
+.public-site-shell .dual-training-section > .container {
+  background: rgba(11, 31, 58, 0.88);
+  border: 1px solid rgba(201, 162, 75, 0.36);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.25rem, 3.2vw, 2.75rem);
+  box-shadow: var(--shadow-lg);
+  color: #FFFFFF;
+}
+
+.public-site-shell .dual-training-section .section-eyebrow {
+  color: var(--color-gold-400);
+}
+
+.public-site-shell .dual-training-section .section-head h2 {
+  color: #FFFFFF;
+}
+
+.public-site-shell .dual-training-section .section-head p {
+  color: rgba(248, 250, 252, 0.88);
+}
+
+.public-site-shell .dual-training-section .dual-connector-text {
+  color: var(--color-gold-400);
+}
+
+.public-site-shell .dual-training-section .dual-training-actions .btn-outline {
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.38);
+}
+
+.public-site-shell .dual-training-section .dual-training-actions .btn-outline:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: var(--color-gold);
+}
+
+@media (max-width: 640px) {
+  .public-site-shell .announcements-section > .container,
+  .public-site-shell .courses-section > .container,
+  .public-site-shell .pillars-section > .container,
+  .public-site-shell #location > .container,
+  .public-site-shell #videos > .container,
+  .public-site-shell .enquiry-page-main > .container,
+  .public-site-shell .about-coach-stage > .about-coach-content,
+  .public-site-shell .dual-training-section > .container {
+    inline-size: min(var(--container-max), 100% - 0.85rem);
+    padding: 1.25rem 1rem;
+    border-radius: var(--radius-md);
+  }
 }
 
 .section-head {
@@ -1284,8 +1421,8 @@ a {
 
 /* Complete Training: Body and Mind Section */
 .dual-training-section {
-  background-color: var(--color-surface);
-  border-block: 1px solid var(--color-border);
+  background: transparent;
+  border: 0;
 }
 
 .dual-training-grid {
@@ -1636,8 +1773,8 @@ a {
 
 /* Courses Grid — Crisp Off-White Institutional Cards */
 .courses-section {
-  background-color: var(--color-background);
-  border-block-end: 1px solid var(--color-border);
+  background: transparent;
+  border: 0;
 }
 
 .courses-grid {
@@ -2046,7 +2183,7 @@ a {
 
 /* Student Enquiry Form — Crisp Surface & Navy Header */
 .enquiry-section-highlight {
-  background-color: var(--color-background);
+  background: transparent;
 }
 
 .form-card {
@@ -2818,6 +2955,8 @@ textarea.form-control {
 }
 
 .site-footer {
+  position: relative;
+  z-index: 1;
   background: linear-gradient(180deg, #061326 0%, #0B1F3A 100%);
   color: rgba(248, 250, 252, 0.84);
   padding-block-end: 2rem;
@@ -3380,8 +3519,8 @@ textarea.form-control {
 
 /* Daily Announcements, Fee Discounts & Defence Vacancies */
 .announcements-section {
-  background-color: var(--color-surface);
-  border-block-end: 1px solid var(--color-border);
+  background: transparent;
+  border: 0;
 }
 
 .announcements-header-row {
@@ -3643,8 +3782,7 @@ body {
 .announcements-section,
 #location,
 .site-footer {
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 620px;
+  content-visibility: visible;
 }
 
 @media (pointer: coarse) {
@@ -4456,38 +4594,21 @@ dialog.pillar-modal::backdrop {
   }
 }
 
-/* About Coach Page — Refined Off-White, Deep Navy & Gold Accents */
+/* About Coach Page — Unified Global Background + Off-White Panel */
 .about-coach-stage {
   position: relative;
   overflow: hidden;
-  padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2.75rem, 6vw, 4.75rem);
-  background:
-    linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+  padding-block: clamp(1.35rem, 3vw, 2.5rem);
+  background: transparent;
   color: var(--color-text);
 }
 
-.coach-graphic-backdrop {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 0;
-  opacity: 0.3;
-}
-
+.coach-graphic-backdrop,
 .coach-graphic-grid,
 .coach-graphic-orb,
-.coach-graphic-ring {
-  display: none;
-}
-
+.coach-graphic-ring,
 .coach-graphic-crest-watermark {
-  position: absolute;
-  inset-block-start: 12%;
-  inset-inline-end: 5%;
-  inline-size: min(360px, 44vw);
-  block-size: auto;
-  opacity: 0.035;
+  display: none;
 }
 
 .about-coach-content {
@@ -5048,4 +5169,23 @@ dialog.coach-lightbox-dialog::backdrop {
   background: var(--color-olive-tint);
   color: var(--color-olive);
   border: 1px solid rgba(39, 56, 40, 0.25);
+}
+
+@media print {
+  .site-bg-fixed,
+  .chatbot-fab,
+  .chatbot-panel,
+  .hero-media-layer {
+    display: none !important;
+  }
+
+  body,
+  .public-site-shell,
+  .public-site-shell .section > .container,
+  .public-site-shell .about-coach-stage > .about-coach-content {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    border-color: #CBD5E1 !important;
+  }
 }
